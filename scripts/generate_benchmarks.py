@@ -3,7 +3,7 @@ import os
 import re # Modulo per le espressioni regolari (necessario per il parsing)
 
 # --- CONFIGURAZIONE FILE INPUT ---
-INPUT_FILE_PATH = os.path.join("scripts", "parma_live.dzn")
+INPUT_FILE_PATH = "parma_live.dzn"
 OUTPUT_DIR = "instances"
 NUM_INSTANCES = 100
 
