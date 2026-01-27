@@ -1,122 +1,111 @@
-include "globals.mzn"; % Include la libreria standard per i vincoli globali (necessaria per 'alldifferent')
+include "globals.mzn";
 
-% --- PARAMETRI DI INPUT ---
-int: K;       % Numero di veicoli (auto) disponibili
-int: N_USERS; % Numero di utenti
-int: C;       % Capacità massima di ogni veicolo (es. 4 posti)
+% ==========================================
+% 1. PARAMETRI DI INPUT (Dal file .dzn)
+% ==========================================
 
-% --- DEFINIZIONE DELLA STRUTTURA DEI NODI ---
-int: N_TASKS = 2 * N_USERS; % Totale task: ogni utente ha un viaggio di andata (Out) e uno di ritorno (In)
+int: K;          % Numero Auto
+int: N_USERS;    % Numero Utenti
+int: C;          % Capacità (4 posti)
 
-% Il grafo contiene: i Task + 1 nodo Start per ogni auto + 1 nodo End per ogni auto
-% Indici 1..N_TASKS: I task veri e propri (Clienti)
-% Indici N_TASKS+1 .. N_TASKS+K: I depositi di partenza (uno specifico per ogni auto)
-% Indici N_TASKS+K+1 .. N_TASKS+2*K: I depositi di arrivo (uno specifico per ogni auto)
-int: N_NODES = N_TASKS + 2*K; 
+% Dati della Mappa Reale (11x11)
+% Questi sono i dati che prima davano errore: ora li dichiariamo correttamente.
+array[1..11, 1..11] of float: real_dist;
+array[1..11, 1..11] of int: real_time;
 
-% Definizione degli insiemi (Set) per facilitare la scrittura dei vincoli
-set of int: TASKS = 1..N_TASKS;                 % Insieme degli indici dei task
-set of int: STARTS = N_TASKS+1 .. N_TASKS+K;    % Insieme degli indici di Start
-set of int: ENDS = N_TASKS+K+1 .. N_TASKS+2*K;  % Insieme degli indici di End
-set of int: NODES = 1..N_NODES;                 % Insieme di tutti i nodi
+% Dati Specifici dell'Istanza (Task)
+% Definiamo i nodi del grafo logico
+int: N_TASKS = 2 * N_USERS;
+int: N_NODES = N_TASKS + 2*K;
 
-% --- LETTURA DATI GREZZI (RAW) DAL FILE .DZN ---
-% Questi array contengono i dati letti dal file, che ha solo un nodo Start e un nodo End generici
-array[NODES] of int: early_time_raw;   % Orario minimo di inizio servizio
-array[NODES] of int: late_time_raw;    % Orario massimo di inizio servizio
-array[NODES] of int: service_time_raw; % Tempo necessario per salita/discesa passeggero
-array[NODES] of int: demand_raw;       % Passeggeri: +1 (sale), -1 (scende)
-array[NODES, NODES] of int: travel_time_raw; % Matrice dei tempi di percorrenza
-array[NODES, NODES] of float: dist_raw;      % Matrice delle distanze
+set of int: TASKS = 1..N_TASKS;
+set of int: STARTS = N_TASKS+1 .. N_TASKS+K;
+set of int: ENDS = N_TASKS+K+1 .. N_TASKS+2*K;
+set of int: NODES = 1..N_NODES;
 
-% --- FUNZIONE DI MAPPING ---
-% Questa funzione è CRUCIALE. Serve perché nel modello abbiamo K nodi di partenza, 
-% ma nel file dati (raw) ne abbiamo solo uno fisico (l'Hub).
-% La funzione dice: "Se sei un nodo Start virtuale (es. Start auto 3), 
-% prendi i dati dal nodo Start fisico (Hub) del file input".
-function int: map_id(int: i) = 
-  if i <= N_TASKS then i                                    % Se è un task, l'ID rimane uguale
-  else if i <= N_TASKS+K then N_TASKS+1                     % Tutti i nodi START virtuali mappano all'unico Start fisico
-  else N_TASKS+2 endif endif;                               % Tutti i nodi END virtuali mappano all'unico End fisico
+% Parametri per ogni nodo del grafo
+array[NODES] of int: node_location; % Mappatura: Nodo Grafo -> Nodo Reale (1..11)
+array[NODES] of int: early_time;    % Finestra temporale: apertura
+array[NODES] of int: late_time;     % Finestra temporale: chiusura
+array[NODES] of int: demand;        % +1 (sale), -1 (scende), 0 (deposito)
+array[NODES] of int: service;       % Tempo di servizio (es. 2 min)
 
-% --- ESPANSIONE DEI DATI ---
-% Qui creiamo gli array effettivi usati dal solver, mappando i dati grezzi sui nodi virtuali duplicati
-array[NODES] of int: early_time = [ early_time_raw[map_id(i)] | i in NODES ];
-array[NODES] of int: late_time = [ late_time_raw[map_id(i)] | i in NODES ];
-array[NODES] of int: service = [ service_time_raw[map_id(i)] | i in NODES ];
-array[NODES] of int: q = [ demand_raw[map_id(i)] | i in NODES ];
-% Creiamo le matrici complete usando la mappatura per righe e colonne
-array[NODES, NODES] of int: time_matrix = array2d(NODES, NODES, [ travel_time_raw[map_id(i), map_id(j)] | i,j in NODES ]);
-array[NODES, NODES] of float: dist_matrix = array2d(NODES, NODES, [ dist_raw[map_id(i), map_id(j)] | i,j in NODES ]);
+% ==========================================
+% 2. VARIABILI DECISIONALI
+% ==========================================
 
-% --- VARIABILI DECISIONALI ---
-array[NODES] of var NODES: next;              % next[i] indica il nodo visitato subito dopo i
-array[NODES] of var STARTS union TASKS: pred; % pred[i] indica il nodo visitato subito prima di i
-array[NODES] of var 1..K: vehicle;            % vehicle[i] indica quale auto serve il nodo i
-array[NODES] of var 0..1440: arrival;         % arrival[i] è l'orario di arrivo al nodo i (in minuti)
-array[NODES] of var 0..C: load;               % load[i] è il carico dell'auto (passeggeri a bordo) al nodo i
+array[NODES] of var NODES: next;         % Percorso: quale nodo visito dopo i?
+array[NODES] of var 1..K: vehicle;       % Assegnamento: quale veicolo serve il nodo i?
+array[NODES] of var 0..1440: arrival;    % Tempo: a che ora arrivo al nodo i?
+array[NODES] of var 0..C: load;          % Carico: quanti passeggeri ho a bordo?
 
-% --- VINCOLI ---
+% ==========================================
+% 3. VINCOLI
+% ==========================================
 
-% 1. STRUTTURA DEL PERCORSO (Circuit/Path)
-constraint alldifferent(next); % Ogni nodo deve avere un successore diverso (evita biforcazioni)
-constraint alldifferent(pred); % Ogni nodo deve avere un predecessore diverso
+% --- A. Routing (Percorso) ---
+constraint alldifferent(next); % Circuito: tutti i nodi visitati una volta
 
-% Vincolo di consistenza: se vado da A a B (next[A]=B), allora il predecessore di B deve essere A
+% I nodi END sono dei "pozzi": puntano a se stessi per chiudere il giro
+constraint forall(i in ENDS)(next[i] = i);
+
+% Nessun nodo (tranne gli End stessi) può puntare a uno Start
 constraint forall(i in TASKS union STARTS)(
-  pred[next[i]] = i
+    not (next[i] in STARTS)
 );
 
-% Gestione dei nodi END (Pozzi):
-% Un nodo END punta a se stesso. Questo serve a chiudere il percorso dell'auto.
-constraint forall(i in ENDS)(next[i] = i); 
-
-% Nessun nodo può avere come successore un nodo START (i nodi START sono punti di origine)
-constraint forall(i in NODES)(next[i] in TASKS union ENDS);
-
-% 2. ASSEGNAMENTO VEICOLI
+% --- B. Assegnamento Veicoli ---
+% Fissiamo i veicoli per i depositi
 constraint forall(k in 1..K)(
-  vehicle[N_TASKS+k] = k /\        % Il nodo Start numero k deve essere servito dall'auto k
-  vehicle[N_TASKS+K+k] = k         % Il nodo End numero k deve essere servito dall'auto k
+    vehicle[N_TASKS + k] = k /\          % Il deposito Start k appartiene al veicolo k
+    vehicle[N_TASKS + K + k] = k         % Il deposito End k appartiene al veicolo k
 );
 
-% Propagazione del veicolo: se l'auto X serve il nodo i, deve servire anche il nodo successivo
+% Propagazione: se vado da i a next[i], il veicolo deve essere lo stesso
 constraint forall(i in TASKS union STARTS)(
-  vehicle[next[i]] = vehicle[i]   
+    vehicle[next[i]] = vehicle[i]
 );
 
-% 3. TEMPI E FINESTRE TEMPORALI (Time Windows)
+% --- C. Tempi e Finestre Temporali ---
 constraint forall(i in NODES)(
-  arrival[i] >= early_time[i] /\   % L'arrivo non può essere prima dell'apertura della finestra
-  arrival[i] <= late_time[i]       % L'arrivo non può essere dopo la chiusura della finestra
+    arrival[i] >= early_time[i] /\
+    arrival[i] <= late_time[i]
 );
 
-% Calcolo dinamico dell'orario:
-% L'arrivo al prossimo nodo >= Arrivo attuale + Tempo servizio + Tempo viaggio
+% Calcolo orario arrivo al prossimo nodo (Lookup sulla matrice reale)
 constraint forall(i in TASKS union STARTS)(
-  arrival[next[i]] >= arrival[i] + service[i] + time_matrix[i, next[i]]
+    arrival[next[i]] >= arrival[i] + service[i] + 
+        real_time[node_location[i], node_location[next[i]]]
 );
 
-% 4. CAPACITÀ (Load Constraints)
-% I veicoli partono dai depositi Start con carico 0 (vuoti)
-constraint forall(k in 1..K)(load[N_TASKS+k] = 0); 
+% --- D. Capacità ---
+% I veicoli partono vuoti
+constraint forall(k in STARTS)(load[k] = 0);
 
-% Aggiornamento del carico lungo il percorso:
-% Carico al prossimo nodo = Carico attuale + variazione (+1 se sale, -1 se scende)
+% Aggiornamento carico passeggeri
 constraint forall(i in TASKS union STARTS)(
-  load[next[i]] = load[i] + q[next[i]]
+    load[next[i]] = load[i] + demand[next[i]]
 );
 
-% 5. PRECEDENZE LOGICHE (Stesso utente)
-% Questo vincolo assicura che il viaggio di andata (i) avvenga PRIMA del viaggio di ritorno (i + N_USERS)
-% per lo stesso utente. È logico: non puoi tornare a casa prima di essere andato al lavoro.
+% --- E. Precedenze (Opzionale ma consigliato) ---
+% L'andata (i) deve avvenire prima del ritorno (i + N_USERS) dello stesso utente
 constraint forall(i in 1..N_USERS)(
-   arrival[i] < arrival[i+N_USERS]
+    arrival[i] < arrival[i+N_USERS]
 );
 
-% --- OBIETTIVO ---
-% Minimizzare la distanza totale percorsa da tutte le auto.
-% Somma la distanza tra ogni nodo 'i' e il suo successore 'next[i]'
-var float: total_dist = sum(i in TASKS union STARTS)(dist_matrix[i, next[i]]);
+% ==========================================
+% 4. OBIETTIVO
+% ==========================================
 
-solve minimize total_dist; % Chiede al solver di trovare la soluzione che minimizza total_dist
+% Somma delle distanze reali percorse
+var float: total_dist = sum(i in TASKS union STARTS)(
+    real_dist[node_location[i], node_location[next[i]]]
+);
+
+solve 
+    :: int_search(next, first_fail, indomain_random, complete)
+    minimize total_dist;
+
+output [
+    "Distanza Totale: " ++ show(total_dist) ++ "\n"
+];
