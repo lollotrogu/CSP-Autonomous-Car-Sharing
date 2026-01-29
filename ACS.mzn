@@ -24,10 +24,14 @@ set of int: ENDS = N_TASKS+K+1 .. N_TASKS+2*K;
 set of int: NODES = 1..N_NODES;
 
 % Parametri per ogni nodo del grafo
-array[NODES] of int: node_location; % Mappatura: Nodo Grafo -> Nodo Reale (1..11)
-array[NODES] of int: early_time;    % Finestra temporale: apertura
-array[NODES] of int: late_time;     % Finestra temporale: chiusura
+% Mappatura: Nodo Grafo -> Nodo Reale (1..11)
+array[NODES] of int: node_location; % assegna a ogni task un luogo geografico
+array[NODES] of int: early_time;    % orario minimo in cui posso arrivare
+array[NODES] of int: late_time;     % orario massimo in cui posso ripartire
+%demand: per ogni nodo del grafo, segniamo se sale, scende o semplicemente si ferma
+%gestisce la capacità della macchina
 array[NODES] of int: demand;        % +1 (sale), -1 (scende), 0 (deposito)
+%tempo del servizio 
 array[NODES] of int: service;       % Tempo di servizio (es. 2 min)
 
 % ==========================================
