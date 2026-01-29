@@ -14,30 +14,30 @@ array[1..11, 1..11] of float: real_dist;
 array[1..11, 1..11] of int: real_time;
 
 % Dati Specifici dell'Istanza (Task)
-% Definiamo i nodi del grafo logico
-int: N_TASKS = 2 * N_USERS;
-int: N_NODES = N_TASKS + 2*K;
+% Definiamo i nodi del grafo logico (massimi teorici, caso peggiore) 
+int: N_TotalTrip = 2 * N_USERS; % Number of trip (go + back) for each user 
+int: N_EVENTS = N_TotalTrip + 2*K; % Number of events in the day (events for each car and each user)
 
-set of int: TASKS = 1..N_TASKS;
-set of int: STARTS = N_TASKS+1 .. N_TASKS+K;
-set of int: ENDS = N_TASKS+K+1 .. N_TASKS+2*K;
-set of int: NODES = 1..N_NODES;
+set of int: TotalTrip = 1..N_TotalTrip; % valore effettivo dei viaggi effettuatu andata e ritorno  (range che puo assumere) 
+set of int: STARTS = N_TotalTrip+1 .. N_TotalTrip+K; %numero partenze giornata
+set of int: ENDS = N_TotalTrip+K+1 .. N_TotalTrip+2*K;
+set of int: EVENTS = 1..N_EVENTS; % valore effettivo eventi  (range che puo assumere)
 
 % Parametri per ogni nodo del grafo
-array[NODES] of int: node_location; % Mappatura: Nodo Grafo -> Nodo Reale (1..11)
-array[NODES] of int: early_time;    % Finestra temporale: apertura
-array[NODES] of int: late_time;     % Finestra temporale: chiusura
-array[NODES] of int: demand;        % +1 (sale), -1 (scende), 0 (deposito)
-array[NODES] of int: service;       % Tempo di servizio (es. 2 min)
+array[EVENTS] of int: node_location; % Mappatura: Nodo Grafo -> Nodo Reale (1..11)
+array[EVENTS] of int: early_time;    % Finestra temporale: apertura
+array[EVENTS] of int: late_time;     % Finestra temporale: chiusura
+array[EVENTS] of int: demand;        % +1 (sale), -1 (scende), 0 (deposito)
+array[EVENTS] of int: service;       % Tempo di servizio (es. 2 min)
 
 % ==========================================
 % 2. VARIABILI DECISIONALI
 % ==========================================
 
-array[NODES] of var NODES: next;         % Percorso: quale nodo visito dopo i?
-array[NODES] of var 1..K: vehicle;       % Assegnamento: quale veicolo serve il nodo i?
-array[NODES] of var 0..1440: arrival;    % Tempo: a che ora arrivo al nodo i?
-array[NODES] of var 0..C: load;          % Carico: quanti passeggeri ho a bordo?
+array[EVENTS] of var EVENTS: next;         % Percorso: quale nodo visito dopo i?
+array[EVENTS] of var 1..K: vehicle;       % Assegnamento: quale veicolo serve il nodo i?
+array[EVENTS] of var 0..1440: arrival;    % Tempo: a che ora arrivo al nodo i?
+array[EVENTS] of var 0..C: load;          % Carico: quanti passeggeri ho a bordo?
 
 % ==========================================
 % 3. VINCOLI
@@ -50,30 +50,30 @@ constraint alldifferent(next); % Circuito: tutti i nodi visitati una volta
 constraint forall(i in ENDS)(next[i] = i);
 
 % Nessun nodo (tranne gli End stessi) può puntare a uno Start
-constraint forall(i in TASKS union STARTS)(
+constraint forall(i in TotalTrip union STARTS)(
     not (next[i] in STARTS)
 );
 
 % --- B. Assegnamento Veicoli ---
 % Fissiamo i veicoli per i depositi
 constraint forall(k in 1..K)(
-    vehicle[N_TASKS + k] = k /\          % Il deposito Start k appartiene al veicolo k
-    vehicle[N_TASKS + K + k] = k         % Il deposito End k appartiene al veicolo k
+    vehicle[N_TotalTrip + k] = k /\          % Il deposito Start k appartiene al veicolo k
+    vehicle[N_TotalTrip + K + k] = k         % Il deposito End k appartiene al veicolo k
 );
 
 % Propagazione: se vado da i a next[i], il veicolo deve essere lo stesso
-constraint forall(i in TASKS union STARTS)(
+constraint forall(i in TotalTrip union STARTS)(
     vehicle[next[i]] = vehicle[i]
 );
 
 % --- C. Tempi e Finestre Temporali ---
-constraint forall(i in NODES)(
+constraint forall(i in EVENTS)(
     arrival[i] >= early_time[i] /\
     arrival[i] <= late_time[i]
 );
 
 % Calcolo orario arrivo al prossimo nodo (Lookup sulla matrice reale)
-constraint forall(i in TASKS union STARTS)(
+constraint forall(i in TotalTrip union STARTS)(
     arrival[next[i]] >= arrival[i] + service[i] + 
         real_time[node_location[i], node_location[next[i]]]
 );
@@ -83,7 +83,7 @@ constraint forall(i in TASKS union STARTS)(
 constraint forall(k in STARTS)(load[k] = 0);
 
 % Aggiornamento carico passeggeri
-constraint forall(i in TASKS union STARTS)(
+constraint forall(i in TotalTrip union STARTS)(
     load[next[i]] = load[i] + demand[next[i]]
 );
 
@@ -98,7 +98,7 @@ constraint forall(i in 1..N_USERS)(
 % ==========================================
 
 % Somma delle distanze reali percorse
-var float: total_dist = sum(i in TASKS union STARTS)(
+var float: total_dist = sum(i in TotalTrip union STARTS)(
     real_dist[node_location[i], node_location[next[i]]]
 );
 
