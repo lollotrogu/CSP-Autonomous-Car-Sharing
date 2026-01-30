@@ -2,40 +2,43 @@ import random
 import os
 import re
 
-# --- CONFIGURAZIONE FILE INPUT ---
-INPUT_FILE_PATH = os.path.join("scripts", "parma_live.dzn")
-OUTPUT_DIR = "instances" # As""sicuriamoci che vada nella cartella corretta
-NUM_INSTANCES = 100
+# --- CONFIGURAZIONE ---
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+INPUT_FILE_PATH = os.path.join(SCRIPT_DIR, "parma_live.dzn")
+OUTPUT_DIR = os.path.join(SCRIPT_DIR, "instances")
+NUM_INSTANCES = 50  # Puoi metterne 100 se vuoi
 
+# --- FUNZIONI DI LETTURA E FORMATTAZIONE ---
 def load_dzn_data(filepath):
-    """Legge i dati dal file parma_live.dzn"""
     if not os.path.exists(filepath):
-        # Fallback: se lo script è nella stessa cartella di parma_live
-        filepath = "parma_live.dzn"
-        if not os.path.exists(filepath):
-            raise FileNotFoundError(f"Errore: Impossibile trovare {filepath}")
+        print(f"ERRORE: Non trovo {filepath}")
+        return [], []
 
     with open(filepath, "r") as f:
         content = f.read()
 
     def parse_matrix(var_name, is_float=False):
+        # Regex robusta per trovare array 2D in formato MiniZinc
         pattern = f"{var_name}\\s*=\\s*\\[\\|(.*?)\\|\\];"
         match = re.search(pattern, content, re.DOTALL)
         if not match:
-            raise ValueError(f"Variabile '{var_name}' non trovata.")
+             pattern = f"{var_name}\\s*=\\s*\\[(.*?)\\];"
+             match = re.search(pattern, content, re.DOTALL)
         
-        raw_data = match.group(1)
-        rows_str = raw_data.split('|')
+        if not match: return []
+        
+        raw_data = match.group(1).replace('|', '')
+        # Pulisce e splitta
+        values = [x.strip() for x in raw_data.replace('\n', ',').split(',') if x.strip()]
+        
+        # Ricostruisce la matrice 11x11
         matrix = []
-        for row_str in rows_str:
-            if not row_str.strip(): continue
-            values = []
-            for x in row_str.split(','):
-                x = x.strip()
-                if x:
-                    values.append(float(x) if is_float else int(x))
-            if values:
-                matrix.append(values)
+        row = []
+        for x in values:
+            row.append(float(x) if is_float else int(x))
+            if len(row) == 11:
+                matrix.append(row)
+                row = []
         return matrix
 
     dist_matrix = parse_matrix("dist", is_float=True)
@@ -43,97 +46,127 @@ def load_dzn_data(filepath):
     return dist_matrix, time_matrix
 
 def matrix_to_dzn(matrix):
-    """
-    Formatta correttamente una lista di liste Python in formato MiniZinc 2D.
-    Input: [[1, 2], [3, 4]]
-    Output: "[| 1, 2 | 3, 4 |]"
-    """
+    """Formatta la matrice per il file .dzn [| ... | ... |]"""
     rows = []
     for row in matrix:
-        # Converte ogni elemento in stringa e unisce con virgola
         rows.append(", ".join(str(x) for x in row))
-    # Unisce le righe con il separatore verticale
     return "[| " + " | ".join(rows) + " |]"
 
-# --- CARICAMENTO DATI ---
+# Caricamento dati statici (Mappa Parma)
 REAL_DIST, REAL_TIME = load_dzn_data(INPUT_FILE_PATH)
 
+# --- GENERAZIONE ISTANZA ---
 def generate_instance(filename, k_cars, t_users):
+    
+    # Strutture dati
     node_locations = []
     early = []
     late = []
     demand = []
     service = []
     
-    user_requests = [] 
-
-    # 1. Genera Richieste
+    # Generiamo le richieste astratte per ogni utente
+    requests = []
     for _ in range(t_users):
-        dest_loc = random.randint(2, 11) 
-        req_arrival_time = random.randint(480, 1140) 
-        stay_duration = random.randint(60, 240)
-        user_requests.append({"dest": dest_loc, "y": req_arrival_time, "z": stay_duration})
+        dest = random.randint(2, 11)   # Destinazione casuale (non Hub)
+        t_target = random.randint(480, 1000) # Orario target andata (es. 08:00 - 16:00)
+        stay = random.randint(120, 360)      # Durata permanenza (2h - 6h)
+        requests.append({"dest": dest, "time": t_target, "stay": stay})
 
-    # 2. Outbound
-    for req in user_requests:
-        y = req["y"]
-        node_locations.append(req["dest"]) 
-        early.append(y - 30)
-        late.append(y)
-        demand.append(-1)
+    # =========================================================================
+    # COSTRUZIONE ARRAY SEQUENZIALI (Deve matchare 1..N, N+1..2N, ecc.)
+    # =========================================================================
+
+    # 1. PICKUP ANDATA (Indices 1..N) - Presso Hub
+    for r in requests:
+        node_locations.append(1)         # Hub
+        # Deve essere pronto un po' prima dell'arrivo target
+        pickup_time = r["time"] - 45     
+        early.append(pickup_time - 30)
+        late.append(pickup_time + 30)
+        demand.append(1)                 # Sale
         service.append(2)
 
-    # 3. Inbound
-    for req in user_requests:
-        y = req["y"]
-        z = req["z"]
-        departure_time = y + z
-        node_locations.append(req["dest"]) 
-        early.append(departure_time)       
-        late.append(departure_time + 30)   
-        demand.append(1)  
-        service.append(2) 
+    # 2. DROP ANDATA (Indices N+1..2N) - Presso Destinazione
+    for r in requests:
+        node_locations.append(r["dest"]) # Destinazione
+        # Target time
+        early.append(r["time"] - 15)
+        late.append(r["time"] + 30)
+        demand.append(-1)                # Scende
+        service.append(2)
 
-    # 4. Start Depots
+    # 3. PICKUP RITORNO (Indices 2N+1..3N) - Presso Destinazione
+    for r in requests:
+        node_locations.append(r["dest"]) # Destinazione
+        # Tempo di ripartenza = Arrivo + Sosta
+        start_return = r["time"] + r["stay"]
+        early.append(start_return - 15)
+        late.append(start_return + 45)
+        demand.append(1)                 # Sale
+        service.append(2)
+
+    # 4. DROP RITORNO (Indices 3N+1..4N) - Presso Hub
+    for r in requests:
+        node_locations.append(1)         # Hub
+        # Arrivo previsto all'Hub
+        arrival_hub = r["time"] + r["stay"] + 30 # Stima viaggio ritorno
+        early.append(arrival_hub - 30)
+        late.append(1440)                # Fine giornata (largo)
+        demand.append(-1)                # Scende
+        service.append(2)
+
+    # 5. STARTS (Indices 4N+1 .. 4N+K)
     for _ in range(k_cars):
-        node_locations.append(1)
+        node_locations.append(1)         # Hub
         early.append(0)
         late.append(1440)
-        demand.append(0)
+        demand.append(0)                 # Carico nullo alla creazione
         service.append(0)
 
-    # 5. End Depots
+    # 6. ENDS (Indices 4N+K+1 .. 4N+2K)
     for _ in range(k_cars):
-        node_locations.append(1)
+        node_locations.append(1)         # Hub
         early.append(0)
         late.append(1440)
-        demand.append(0)
+        demand.append(0)                 # Carico nullo alla fine
         service.append(0)
 
-    # Scrittura file
+    # --- SCRITTURA FILE .DZN ---
     with open(os.path.join(OUTPUT_DIR, filename), "w") as f:
         f.write(f"K = {k_cars};\n")
         f.write(f"N_USERS = {t_users};\n")
         f.write(f"C = 4;\n\n")
         
-        # USA LA NUOVA FUNZIONE DI FORMATTAZIONE QUI:
+        # Matrici statiche
         f.write(f"real_dist = {matrix_to_dzn(REAL_DIST)};\n")
         f.write(f"real_time = {matrix_to_dzn(REAL_TIME)};\n\n")
         
+        # Array dinamici
         f.write(f"node_location = {str(node_locations)};\n")
         f.write(f"early_time = {str(early)};\n")
         f.write(f"late_time = {str(late)};\n")
         f.write(f"demand = {str(demand)};\n")
         f.write(f"service = {str(service)};\n")
 
-# --- MAIN ---
+# --- MAIN LOOP ---
 if not os.path.exists(OUTPUT_DIR):
     os.makedirs(OUTPUT_DIR)
 
-print(f"Rigenerazione istanze corrette in {OUTPUT_DIR}...")
-for i in range(1, NUM_INSTANCES + 1):
-    k = 2 + int(i / 15)
-    t = 3 + int(i / 3.5)
-    generate_instance(f"inst_{i:03d}.dzn", k, t)
+print(f"Generazione istanze allineate al modello in: {OUTPUT_DIR}")
 
-print("Fatto! Ora puoi rilanciare MiniZinc.")
+for i in range(1, NUM_INSTANCES + 1):
+    # Logica complessità incrementale
+    # K (auto) aumenta ogni 15 istanze
+    # T (utenti) aumenta gradualmente
+    k = 2 + int(i / 15)
+    t = 2 + int(i / 5)  # Parte da 2 utenti, sale piano
+    
+    filename = f"inst_{i:03d}.dzn"
+    generate_instance(filename, k, t)
+    
+    # Debug print per la prima istanza
+    if i == 1:
+        print(f" -> Generata {filename}: K={k}, Users={t} (Totale Eventi attesi: {4*t + 2*k})")
+
+print("Fatto. Ora puoi lanciare il benchmark.")
