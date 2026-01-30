@@ -24,12 +24,11 @@ set of int: ENDS = N_TotalTrip+K+1 .. N_TotalTrip+2*K;
 set of int: EVENTS = 1..N_EVENTS; % valore effettivo eventi  (range che puo assumere)
 
 % Parametri per ogni nodo del grafo
-array[NODES] of int: node_location; % Mappatura: Nodo Grafo -> Nodo Reale (1..11)
-array[NODES] of int: early_time;    % Finestra temporale: apertura
-array[NODES] of int: late_time;     % Finestra temporale: chiusura
-array[NODES] of int: demand;        % +1 (sale), -1 (scende), 0 (deposito)
-array[NODES] of int: service;       % Tempo di servizio (es. 2 min)
-
+array[EVENTS] of int: node_location; % Mappatura: Nodo Grafo -> Nodo Reale (1..11)
+array[EVENTS] of int: early_time;    % Finestra temporale: apertura
+array[EVENTS] of int: late_time;     % Finestra temporale: chiusura
+array[EVENTS] of int: demand;        % +1 (sale), -1 (scende), 0 (deposito)
+array[EVENTS] of int: service;       % Tempo di servizio (es. 2 min)
 % ==========================================
 % 2. VARIABILI DECISIONALI
 % ==========================================
