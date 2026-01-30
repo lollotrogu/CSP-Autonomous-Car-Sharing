@@ -43,20 +43,21 @@ array[EVENTS] of var 0..C: load;          % Carico: quanti passeggeri ho a bordo
 % ==========================================
 
 % --- A. Routing (Percorso) ---
-constraint alldifferent(next); % Circuito: tutti i nodi visitati una volta
+constraint alldifferent(next); % proibisce a due (o piu) eventi di avere stesso evento successivo
+                               %ad esempio se evento = scarica utente1 a B, ovviamente non puo essere fatto un altra volta da un altro evento
 
-% I nodi END sono dei "pozzi": puntano a se stessi per chiudere il giro
+% I nodi END sono dei vicoli ciechi: puntano a se stessi per chiudere il giro
 constraint forall(i in ENDS)(next[i] = i);
 
-% Nessun nodo (tranne gli End stessi) può puntare a uno Start
+% Nessun evento (tranne gli End stessi) può avere come successore uno Start
 constraint forall(i in TotalTrip union STARTS)(
     not (next[i] in STARTS)
 );
 
 % --- B. Assegnamento Veicoli ---
-% Fissiamo i veicoli per i depositi
+% ad ogni veicolo k viene fissato il proprio start e end
 constraint forall(k in 1..K)(
-    vehicle[N_TotalTrip + k] = k /\          % Il deposito Start k appartiene al veicolo k
+    vehicle[N_TotalTrip + k] = k /\          % Il deposito Start k appartiene al veicolo k, se k è 1 conviciamoci del fatto che corrisponde al punto start 1
     vehicle[N_TotalTrip + K + k] = k         % Il deposito End k appartiene al veicolo k
 );
 
@@ -66,6 +67,7 @@ constraint forall(i in TotalTrip union STARTS)(
 );
 
 % --- C. Tempi e Finestre Temporali ---
+%il tempo di arrivo deve essere:
 constraint forall(i in EVENTS)(
     arrival[i] >= early_time[i] /\
     arrival[i] <= late_time[i]
@@ -81,13 +83,13 @@ constraint forall(i in TotalTrip union STARTS)(
 % I veicoli partono vuoti
 constraint forall(k in STARTS)(load[k] = 0);
 
-% Aggiornamento carico passeggeri
+% Aggiornamento carico passeggeri (load)
 constraint forall(i in TotalTrip union STARTS)(
     load[next[i]] = load[i] + demand[next[i]]
 );
 
 % --- E. Precedenze (Opzionale ma consigliato) ---
-% L'andata (i) deve avvenire prima del ritorno (i + N_USERS) dello stesso utente
+% L'andata (i) deve avvenire prima del ritorno (i + N_USERS) dello stesso utente 
 constraint forall(i in 1..N_USERS)(
     arrival[i] < arrival[i+N_USERS]
 );
