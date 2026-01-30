@@ -71,6 +71,7 @@ constraint forall(i in TotalTrip union STARTS)(
 );
 
 % --- NUOVO!!!: Stesso veicolo per Pickup e Drop ---
+%la macchina che ti prende su è la stessa che ti lascia giù
 constraint forall(i in 1..N_USERS)(
     vehicle[i] = vehicle[i + N_USERS] /\           % Andata
     vehicle[i + 2*N_USERS] = vehicle[i + 3*N_USERS] % Ritorno
@@ -90,6 +91,7 @@ constraint forall(i in TotalTrip union STARTS)(
 );
 
 % --- NUOVO: Precedenza Pickup -> Drop ---
+%per far si che il tempo di arrivo al drop sia dopo il pickup
 constraint forall(i in 1..N_USERS)(
     arrival[i + N_USERS] >= arrival[i] + service[i] + real_time[node_location[i], node_location[i+N_USERS]] /\ % Andata
     arrival[i + 3*N_USERS] >= arrival[i + 2*N_USERS] + service[i+2*N_USERS] + real_time[node_location[i+2*N_USERS], node_location[i+3*N_USERS]] % Ritorno
