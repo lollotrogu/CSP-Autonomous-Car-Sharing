@@ -13,9 +13,11 @@ int: C;          % Capacità (4 posti)
 array[1..11, 1..11] of float: real_dist;
 array[1..11, 1..11] of int: real_time;
 
-% Dati Specifici dell'Istanza (Task)
-% Definiamo i nodi del grafo logico (massimi teorici, caso peggiore) 
-int: N_TotalTrip = 2 * N_USERS; % Number of trip (go + back) for each user 
+% LOGICA -NODI/EVENTI
+% Definiamo i nodi del grafo logico
+% Ogni utente ha 4 eventi: 
+% 1..N: Pickup Andata | N+1..2N: Drop Andata | 2N+1..3N: Pickup Ritorno | 3N+1..4N: Drop Ritorno
+int: N_TotalTrip = 4 * N_USERS; % Number of operation (pickup - dropoff - pickup - dropoff ) for each user 
 int: N_EVENTS = N_TotalTrip + 2*K; % Number of events in the day (events for each car and each user)
 
 set of int: TotalTrip = 1..N_TotalTrip; % valore effettivo dei viaggi effettuatu andata e ritorno  (range che puo assumere) 
@@ -43,13 +45,14 @@ array[EVENTS] of var 0..C: load;          % Carico: quanti passeggeri ho a bordo
 % ==========================================
 
 % --- A. Routing (Percorso) ---
-constraint alldifferent(next); % proibisce a due (o piu) eventi di avere stesso evento successivo
-                               %ad esempio se evento = scarica utente1 a B, ovviamente non puo essere fatto un altra volta da un altro evento
+% Applichiamo alldifferent solo a chi "esce" da un nodo. 
+% Questo permette ai nodi ENDS di essere raggiunti.
+constraint alldifferent([next[i] | i in TotalTrip union STARTS]);
 
 % I nodi END sono dei vicoli ciechi: puntano a se stessi per chiudere il giro
 constraint forall(i in ENDS)(next[i] = i);
 
-% Nessun evento (tranne gli End stessi) può avere come successore uno Start
+% Nessun evento può avere come successore uno Start
 constraint forall(i in TotalTrip union STARTS)(
     not (next[i] in STARTS)
 );
@@ -66,6 +69,12 @@ constraint forall(i in TotalTrip union STARTS)(
     vehicle[next[i]] = vehicle[i]
 );
 
+% --- NUOVO!!!: Stesso veicolo per Pickup e Drop ---
+constraint forall(i in 1..N_USERS)(
+    vehicle[i] = vehicle[i + N_USERS] /\           % Andata
+    vehicle[i + 2*N_USERS] = vehicle[i + 3*N_USERS] % Ritorno
+);
+
 % --- C. Tempi e Finestre Temporali ---
 %il tempo di arrivo deve essere:
 constraint forall(i in EVENTS)(
@@ -79,6 +88,12 @@ constraint forall(i in TotalTrip union STARTS)(
         real_time[node_location[i], node_location[next[i]]]
 );
 
+% --- NUOVO: Precedenza Pickup -> Drop ---
+constraint forall(i in 1..N_USERS)(
+    arrival[i + N_USERS] >= arrival[i] + service[i] + real_time[node_location[i], node_location[i+N_USERS]] /\ % Andata
+    arrival[i + 3*N_USERS] >= arrival[i + 2*N_USERS] + service[i+2*N_USERS] + real_time[node_location[i+2*N_USERS], node_location[i+3*N_USERS]] % Ritorno
+);
+
 % --- D. Capacità ---
 % I veicoli partono vuoti
 constraint forall(k in STARTS)(load[k] = 0);
@@ -88,10 +103,15 @@ constraint forall(i in TotalTrip union STARTS)(
     load[next[i]] = load[i] + demand[next[i]]
 );
 
+% A fine giornata l'auto deve essere vuota
+constraint forall(i in ENDS)(load[i] = 0);
+
 % --- E. Precedenze (Opzionale ma consigliato) ---
 % L'andata (i) deve avvenire prima del ritorno (i + N_USERS) dello stesso utente 
+% L'utente deve essere scaricato a destinazione (i + N_USERS) 
+% prima di essere ripreso per tornare a casa (i + 2*N_USERS)
 constraint forall(i in 1..N_USERS)(
-    arrival[i] < arrival[i+N_USERS]
+    arrival[i + N_USERS] < arrival[i + 2*N_USERS]
 );
 
 % ==========================================
@@ -108,5 +128,8 @@ solve
     minimize total_dist;
 
 output [
-    "Distanza Totale: " ++ show(total_dist) ++ "\n"
+    "Distanza Totale: \(total_dist)\n" ++
+    "Percorsi (next): \(next)\n" ++
+    "Orari Arrivo: \(arrival)\n" ++
+    "Veicoli assegnati: \(vehicle)\n"
 ];
