@@ -20,7 +20,7 @@ array[1..11, 1..11] of int: real_time;
 int: N_TotalTrip = 4 * N_USERS; % Number of operation (pickup - dropoff - pickup - dropoff ) for each user 
 int: N_EVENTS = N_TotalTrip + 2*K; % Number of events in the day (events for each car and each user)
 
-set of int: TotalTrip = 1..N_TotalTrip; % valore effettivo dei viaggi effettuatu andata e ritorno  (range che puo assumere) 
+set of int: TotalTrip = 1..N_TotalTrip; % valore effettivo dei viaggi effettuati andata e ritorno  (range che puo assumere) 
 set of int: STARTS = N_TotalTrip+1 .. N_TotalTrip+K; %numero partenze giornata
 set of int: ENDS = N_TotalTrip+K+1 .. N_TotalTrip+2*K;
 set of int: EVENTS = 1..N_EVENTS; % valore effettivo eventi  (range che puo assumere)
@@ -31,6 +31,7 @@ array[EVENTS] of int: early_time;    % Finestra temporale: apertura
 array[EVENTS] of int: late_time;     % Finestra temporale: chiusura
 array[EVENTS] of int: demand;        % +1 (sale), -1 (scende), 0 (deposito)
 array[EVENTS] of int: service;       % Tempo di servizio (es. 2 min)
+
 % ==========================================
 % 2. VARIABILI DECISIONALI
 % ==========================================
@@ -45,8 +46,8 @@ array[EVENTS] of var 0..C: load;          % Carico: quanti passeggeri ho a bordo
 % ==========================================
 
 % --- A. Routing (Percorso) ---
-% Applichiamo alldifferent solo a chi "esce" da un nodo. 
-% Questo permette ai nodi ENDS di essere raggiunti.
+% CORREZIONE: Applica alldifferent solo a Task e Start.
+% Gli ENDS sono esclusi perché puntano a se stessi (creando doppi valori leciti che alldifferent bloccherebbe).
 constraint alldifferent([next[i] | i in TotalTrip union STARTS]);
 
 % I nodi END sono dei vicoli ciechi: puntano a se stessi per chiudere il giro
