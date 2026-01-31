@@ -117,22 +117,29 @@ constraint forall(i in 1..N_USERS)(
     arrival[i + N_USERS] < arrival[i + 2*N_USERS]
 );
 
-% --- G. FILTRAGGIO ARCHI IMPOSSIBILI (Time-based Pre-processing) ---
-% Questa strategia aiuta il solver a scartare a priori le strade impossibili.
-% Invece di provare a percorrerle e fallire, le cancelliamo dalla mappa prima di partire.
-%In sintesi, il ragionamento è: "Se anche partendo nel momento più favorevole possibile arrivo comunque tardi, allora quella strada non esiste."
+% --- G. FILTRAGGIO ARCHI IMPOSSIBILI (CORRETTO - Best Case Scenario) ---
+% Questa è una ottimizzazione di Pre-processing.
+% L'obiettivo è eliminare a priori gli spostamenti che violerebbero le Time Windows 
+% anche nella situazione più favorevole possibile.
+
 constraint forall(i in TotalTrip union STARTS, j in TotalTrip union ENDS where i != j)(
     
-    % Controlliamo la fattibilità temporale nel "Caso Limite":
-    % Prendiamo l'orario più tardi possibile in cui posso trovarmi al nodo 'i' (late_time[i])
-    % + aggiungiamo il tempo necessario per fare il servizio/carico in 'i' (service[i])
-    % + aggiungiamo il tempo di guida reale per andare dalla posizione di 'i' a quella di 'j'
-    if late_time[i] + service[i] + real_time[node_location[i], node_location[j]] > late_time[j] then
+    % VERIFICA DI FATTIBILITÀ (Logica "Anche se..."):
+    % Calcoliamo l'orario di arrivo a 'j' supponendo lo scenario più ottimistico:
+    % 1. early_time[i]: Arrivo al nodo 'i' appena apre (o parto dallo Start al tempo 0).
+    %    Non posso fisicamente essere lì prima di questo orario.
+    % 2. service[i]: Tempo necessario per caricare/scaricare l'utente.
+    % 3. real_time[...]: Tempo minimo di guida per andare da 'i' a 'j'.
+    
+    if early_time[i] + service[i] + real_time[node_location[i], node_location[j]] > late_time[j] then
         
-        % SE la somma di questi tempi supera l'orario massimo consentito per arrivare a 'j' (late_time[j]),
-        % ALLORA è fisicamente impossibile andare da 'i' a 'j' senza arrivare in ritardo.
-        % Quindi imponiamo che il prossimo nodo dopo 'i' NON possa essere 'j'.
-        next[i] != j
+        % CONSEGUENZA:
+        % Se la somma di questi tempi (che è il tempo MINIMO assoluto) supera 
+        % l'orario di chiusura del nodo 'j' (late_time[j]), allora siamo certi 
+        % che non esiste alcuna soluzione valida che colleghi 'i' a 'j'.
+        % Arriveremmo in ritardo anche nel caso perfetto.
+        
+        next[i] != j  % VIETATO: Rimuoviamo 'j' dai possibili successori di 'i'.
         
     endif
 );
