@@ -23,7 +23,7 @@ TIMEOUT_MS = 60000   # 60 Secondi (Consigliato)
 
 # I solver da testare (in base al tuo screenshot)
 # "ortools" è l'ID da riga di comando per OR Tools CP-SAT
-SOLVERS = ["gecode", "chuffed", "ortools"] 
+SOLVERS = ["gecode"] 
 
 def get_instance_info(filepath):
     """Legge K e N_USERS dal file .dzn"""
