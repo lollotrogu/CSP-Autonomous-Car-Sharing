@@ -117,6 +117,26 @@ constraint forall(i in 1..N_USERS)(
     arrival[i + N_USERS] < arrival[i + 2*N_USERS]
 );
 
+% --- G. FILTRAGGIO ARCHI IMPOSSIBILI (Time-based Pre-processing) ---
+% Questa strategia aiuta il solver a scartare a priori le strade impossibili.
+% Invece di provare a percorrerle e fallire, le cancelliamo dalla mappa prima di partire.
+%In sintesi, il ragionamento è: "Se anche partendo nel momento più favorevole possibile arrivo comunque tardi, allora quella strada non esiste."
+constraint forall(i in TotalTrip union STARTS, j in TotalTrip union ENDS where i != j)(
+    
+    % Controlliamo la fattibilità temporale nel "Caso Limite":
+    % Prendiamo l'orario più tardi possibile in cui posso trovarmi al nodo 'i' (late_time[i])
+    % + aggiungiamo il tempo necessario per fare il servizio/carico in 'i' (service[i])
+    % + aggiungiamo il tempo di guida reale per andare dalla posizione di 'i' a quella di 'j'
+    if late_time[i] + service[i] + real_time[node_location[i], node_location[j]] > late_time[j] then
+        
+        % SE la somma di questi tempi supera l'orario massimo consentito per arrivare a 'j' (late_time[j]),
+        % ALLORA è fisicamente impossibile andare da 'i' a 'j' senza arrivare in ritardo.
+        % Quindi imponiamo che il prossimo nodo dopo 'i' NON possa essere 'j'.
+        next[i] != j
+        
+    endif
+);
+
 % ==========================================
 % 4. OBIETTIVO
 % ==========================================
@@ -126,8 +146,21 @@ var int: total_dist = sum(i in TotalTrip union STARTS)(
     real_dist[node_location[i], node_location[next[i]]]
 );
 
+
+%first_fail: seleziona la variabile con il dominio più piccolo
+%indomain_random: assegna un valore casuale dal dominio della variabile selezionata RENDE LA RISOLUZIONE MOLTO PIU LENTA
+%con indomain_random prova i valori in modo casuale uno per uno fino a trovare una soluzione
+
+%solve 
+%    :: int_search(next, first_fail, indomain_random, complete)
+%    minimize total_dist;
+
+%METODO DI BISEZIONE DEL DOMINIO
+%con indomain_split: divide il dominio della variabile selezionata in due parti e prova prima la prima metà
+%se il solver scopre che non ci sono soluzioni in quella metà, torna indietro e prova la seconda metà
+%quindi scarta in un solo colpo la metà del dominio della variabile selezionata, rendendo la ricerca più efficiente
 solve 
-    :: int_search(next, first_fail, indomain_random, complete)
+    :: int_search(next, first_fail, indomain_split, complete)
     minimize total_dist;
 
 output [
