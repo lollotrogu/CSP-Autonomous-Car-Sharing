@@ -19,7 +19,7 @@ INSTANCES_DIR = os.path.join(SCRIPT_DIR, "instances")
 # File di output (lo salviamo dentro scripts per comodità)
 OUTPUT_CSV = os.path.join(SCRIPT_DIR, "benchmark_results.csv")
 
-TIMEOUT_MS = 300000  # 5 Minuti
+TIMEOUT_MS = 60000   # 60 Secondi (Consigliato)
 
 # I solver da testare (in base al tuo screenshot)
 # "ortools" è l'ID da riga di comando per OR Tools CP-SAT

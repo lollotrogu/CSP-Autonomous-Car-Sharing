@@ -10,7 +10,7 @@ int: C;          % Capacità (4 posti)
 
 % Dati della Mappa Reale (11x11)
 % Questi sono i dati che prima davano errore: ora li dichiariamo correttamente.
-array[1..11, 1..11] of float: real_dist;
+array[1..11, 1..11] of int: real_dist;
 array[1..11, 1..11] of int: real_time;
 
 % LOGICA -NODI/EVENTI
@@ -122,7 +122,7 @@ constraint forall(i in 1..N_USERS)(
 % ==========================================
 
 % Somma delle distanze reali percorse
-var float: total_dist = sum(i in TotalTrip union STARTS)(
+var int: total_dist = sum(i in TotalTrip union STARTS)(
     real_dist[node_location[i], node_location[next[i]]]
 );
 
