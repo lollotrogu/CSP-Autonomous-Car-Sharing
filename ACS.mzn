@@ -238,6 +238,7 @@ solve
     :: int_search(next, first_fail, indomain_split, complete)
     minimize total_dist;
 
+
 % OUTPUT FORMATTATO
 output [
     "Distanza Totale: \(total_dist)\n" ++
