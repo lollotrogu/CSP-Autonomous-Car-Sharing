@@ -1,0 +1,280 @@
+\documentclass[a4paper,12pt]{article}
+
+% --- Pacchetti Fondamentali ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% --- Configurazione Margini ---
+\geometry{
+    left=25mm,
+    right=25mm,
+    top=25mm,
+    bottom=25mm
+}
+
+% --- Configurazione Codice MiniZinc ---
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstset{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\title{\textbf{Ottimizzazione di un Sistema di Autonomous Car Sharing tramite Constraint Programming}}
+\author{Lorenzo Trogu, Giovanni Spezia, Leonardo Antonini}
+\date{12 Febbraio 2026}
+
+\begin{document}
+
+% --- PAGINA 1: TITOLO ---
+\maketitle 
+\thispagestyle{empty} % Rimuove il numero di pagina dal titolo
+\newpage % Forza l'Abstract alla pagina successiva
+% ------------------------
+
+% --- PAGINA 2: ABSTRACT ---
+\begin{abstract}
+    Il presente documento descrive la modellazione e la risoluzione di un problema di Autonomous Car Sharing (ACS) utilizzando tecniche di Constraint Programming. Il problema è stato modellato in MiniZinc e risolto confrontando diversi risolutori (Gecode, Chuffed, OR-Tools) su un benchmark di istanze realistiche basate sulla topologia della città di Parma.
+\end{abstract}
+\newpage % Forza l'Indice alla pagina successiva
+% --------------------------
+
+% --- PAGINA 3: INDICE ---
+\tableofcontents
+\newpage % Forza l'Introduzione alla pagina successiva
+% ------------------------
+
+% --- PAGINA 4+: CONTENUTO ---
+\section{Introduzione e Descrizione del Problema}
+Il Progetto affronta il problema di pianificazione e routing per una flotta di veicoli autonomi. Il problema può essere classificato come una variante del \textbf{Dial-a-Ride Problem (DARP)} o del \textbf{Vehicle Routing Problem with Time Windows (VRPTW)}.
+
+L'obiettivo è soddisfare le richieste di trasporto di $N$ utenti utilizzando $K$ veicoli, rispettando vincoli temporali e di capacità, minimizzando la distanza totale percorsa. 
+
+Ogni utente richiede due viaggi completi nell'arco della giornata:
+\begin{enumerate}
+    \item \textbf{Andata (Outbound):} Dall'Hub (Piazza Garibaldi) a una Destinazione Specifica.
+    \item \textbf{Ritorno (Inbound):} Dalla Destinazione iniziale per tornare all'Hub dopo un periodo di sosta. 
+\end{enumerate}
+
+\section{Acquisizione Dati: Il Dataset Parma}
+Per garantire la verosimiglianza delle simulazioni e la validità pratica dei risultati, il modello non utilizza distanze casuali. È stato costruito un dataset topologico specifico, denominato \texttt{parma\_live.dzn}, mappando la geografia reale della città di Parma.
+
+Abbiamo selezionato 11 \textbf{Punti di Interesse (POI)} strategici, che rappresentano i nodi del grafo fisico. Il nodo 1 (Piazza Garibaldi) è stato designato come \textbf{Hub Centrale} per la partenza e il rientro dei veicoli a fine turno.
+
+La Tabella \ref{tab:locations} riporta l'elenco completo dei nodi, mentre la loro disposizione spaziale è visualizzata graficamente nella Figura \ref{fig:map}.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{|c|l|l|l|}
+    \hline
+    \textbf{ID} & \textbf{Nome Nodo} & \textbf{Tipologia} & \textbf{Indirizzo Reale (Geocoded)} \\ \hline
+    1 & HUB Piazza Garibaldi & Hub Centrale & Piazza Garibaldi \\ \hline
+    2 & Stazione FS & Trasporti & Piazzale C.A. Dalla Chiesa \\ \hline
+    3 & Campus Scienze & Università & Parco Area delle Scienze \\ \hline
+    4 & Ospedale Maggiore & Sanità & Via Antonio Gramsci \\ \hline
+    5 & Stadio Tardini & Sport/Eventi & Viale Partigiani d'Italia \\ \hline
+    6 & Barilla Center & Commerciale & Largo Piero Calamandrei \\ \hline
+    7 & Aeroporto Verdi & Trasporti & Via Licinio Ferretti \\ \hline
+    8 & Parco Ducale & Svago & Parco Ducale \\ \hline
+    9 & Centro Torri & Commerciale & Via San Leonardo \\ \hline
+    10 & Cittadella & Svago & Viale delle Rimembranze \\ \hline
+    11 & EFSA & Istituzionale & Via Carlo Magno \\ \hline
+    \end{tabular}
+    \caption{Mappatura dei nodi fisici della città di Parma utilizzati per il calcolo delle distanze reali.}
+    \label{tab:locations}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    % NOTA: Assicurati che il file immagine sia nella cartella corretta
+    \includegraphics[width=0.95\textwidth]{Parma-map.png}
+    \caption{Rappresentazione topologica dei nodi del grafo nella città di Parma. L'Hub (nodo 1, in rosso) è situato in posizione centrale rispetto agli altri POI (in blu), evidenziando la struttura a stella delle connessioni virtuali verso il deposito.}
+    \label{fig:map}
+\end{figure}
+
+Per ogni coppia di nodi $(i, j)$, la distanza è stata calcolata utilizzando le coordinate GPS reali (latitudine, longitudine) ottenute tramite API di geocoding (Nominatim/OpenStreetMap).
+
+\section{Modellazione Logica: Il Grafo degli Eventi}
+Una delle sfide principali è stata la traduzione della mappa fisica in un modello logico gestibile dal solver. Abbiamo adottato un approccio basato su \textbf{Eventi} (o Nodi Logici).
+
+Invece di ragionare sui luoghi fisici (che sono statici), il modello ragiona su "Task da svolgere". Per ogni utente $u$, vengono generati 4 eventi sequenziali:
+\begin{itemize}
+    \item \textbf{Pickup Andata:} Carico dell'utente all'Hub.
+    \item \textbf{Drop Andata:} Scarico dell'utente a destinazione.
+    \item \textbf{Pickup Ritorno:} Carico dell'utente a destinazione.
+    \item \textbf{Drop Ritorno:} Scarico dell'utente all'Hub.
+\end{itemize}
+
+A questi si aggiungono 2 eventi per ogni veicolo (Start e End), portando il totale dei nodi nel grafo a:
+\begin{equation}
+N_{events} = 4 \times N_{users} + 2 \times K_{cars}
+\end{equation}
+
+Questa astrazione permette di gestire casi in cui più utenti si trovano nello stesso luogo fisico ma rappresentano task logici distinti. 
+
+\section{Variabili Decisionali}
+Il modello Minizinc utilizza quattro array di variabili principali per definire la soluzione:
+\begin{itemize}
+    \item \texttt{next[i]} (Routing): Indica quale evento viene svolto immediatamente dopo l'evento $i$. Definisce la sequenza del percorso (circuito hamiltoniano).
+    \item \texttt{vehicle[i]} (Assegnamento): Indica quale veicolo $k$ si fa carico dell'evento $i$.
+    \item \texttt{arrival[i]} (Scheduling): Indica l'istante temporale (in minuti dall'inizio della giornata) in cui il veicolo arriva all'evento $i$.
+    \item \texttt{load[i]} (Capacità): Indica il numero di passeggeri a bordo del veicolo al momento dell'arrivo all'evento $i$.
+\end{itemize}
+
+\section{Vincoli del Modello}
+Il cuore del programma è definito dai vincoli (Constraint Programming), che traducono le regole operative in relazioni matematiche.
+
+\subsection{Vincoli di Routing (Percorso)}
+Per garantire un percorso valido, utilizziamo il vincolo globale \texttt{alldifferent} sui successori, escludendo i nodi terminali che formano un cappio su se stessi.
+\begin{align}
+    \texttt{alldifferent}([next[i] \mid i \in Tasks \cup Starts]) \\
+    \forall i \in Ends, \quad next[i] = i
+\end{align}
+Inoltre, nessun evento può avere come successore un nodo di partenza (Start), poiché i veicoli non possono rientrare nel deposito di partenza una volta usciti:
+\[ \forall i, \quad next[i] \notin Starts \]
+
+\subsection{Vincoli Temporali e Precedenze}
+Ogni evento ha una finestra temporale rigorosa $[early_i, late_i]$:
+\[ early_i \le arrival[i] \le late_i \]
+Il tempo scorre in avanti lungo il percorso. L'arrivo al nodo successivo dipende dall'arrivo attuale, dal tempo di servizio e dal tempo di viaggio reale:
+\[ arrival[next[i]] \ge arrival[i] + service[i] + real\_time[node\_location[i], node\_location[next[i]]] \]
+
+\paragraph{Precedenze Intra-Viaggio (Pickup $\to$ Drop):}
+Il passeggero deve essere caricato prima di essere scaricato:
+\[ arrival[Pickup] < arrival[Drop] \]
+
+\paragraph{Precedenze Inter-Viaggio (Andata $\to$ Ritorno):}
+Il viaggio di ritorno non può iniziare prima che sia concluso il viaggio di andata per lo stesso utente:
+\[ arrival[Drop_{Andata}] < arrival[Pickup_{Ritorno}] \]
+
+\subsection{Vincoli di Capacità}
+La variabile \texttt{load} traccia i passeggeri a bordo. Il dominio $0..C$ (dove $C=4$) impedisce il sovraccarico.
+\begin{align}
+    load[next[i]] = load[i] + demand[next[i]] \\
+    \forall k \in Starts, \quad load[k] = 0 \\
+    \forall k \in Ends, \quad load[k] = 0
+\end{align}
+I veicoli devono quindi tassativamente partire vuoti e rientrare vuoti al deposito finale.
+
+\subsection{Vincoli di Accoppiamento (Coupling)}
+Per garantire la coerenza del servizio, il veicolo che effettua il pickup deve essere lo stesso che effettua il drop-off per quella specifica tratta (Andata o Ritorno):
+\[ vehicle[Pickup] = vehicle[Drop] \]
+Inoltre, la variabile \texttt{vehicle} si propaga lungo il percorso del grafo:
+\[ vehicle[next[i]] = vehicle[i] \]
+
+\section{Evoluzione del Modello e Ottimizzazioni}
+Per far fronte alla complessità computazionale intrinseca del Vehicle Routing Problem (NP-Hard), il modello base è stato arricchito con tre tecniche avanzate di \textit{Constraint Programming}. Queste aggiunte mirano a ridurre lo spazio di ricerca e migliorare la capacità di propagazione del solver Gecode.
+
+\subsection{Channeling e Doppia Vista (Inverse Constraint)}
+È stata introdotta una variabile decisionale ridondante $prev_i$, che rappresenta il predecessore del nodo $i$. Questa variabile è legata alla variabile standard di routing $next_i$ tramite un vincolo di \textit{Channeling} bidirezionale.
+Mentre $next_i$ definisce il grafo in avanti, $prev_i$ permette al solver di ragionare all'indietro. 
+
+\begin{equation}
+    next_i = j \iff prev_j = i \quad \forall i, j \in \mathcal{V}
+\end{equation}
+
+In MiniZinc, questo è implementato tramite il vincolo globale:
+\begin{verbatim}
+constraint inverse(next, prev);
+\end{verbatim}
+Questo permette una propagazione più forte: se un arco $(i, j)$ viene rimosso dal dominio di $next_i$, viene istantaneamente rimosso anche dal dominio di $prev_j$.
+
+\subsection{Pre-processing degli Archi Impossibili (Arc Filtering)}
+Prima di avviare la ricerca, viene applicato un filtro statico per eliminare gli archi che violerebbero le finestre temporali (\textit{Time Windows}) anche nello scenario più ottimistico (Best Case Scenario).
+Dati $e_i$ (early time) del nodo di partenza, $s_i$ (tempo di servizio), $t_{ij}$ (tempo di viaggio) e $l_j$ (late time) del nodo di destinazione, un arco $(i, j)$ è inammissibile se:
+
+\begin{equation}
+    e_i + s_i + t_{ij} > l_j \implies next_i \neq j
+\end{equation}
+
+Questo vincolo riduce drasticamente la dimensione dei domini delle variabili $next$, prevenendo l'esplorazione di rami destinati al fallimento.
+
+\subsection{Rottura delle Simmetrie (Symmetry Breaking)}
+Poiché i veicoli della flotta $\mathcal{K}$ sono omogenei (identica capacità e velocità), le permutazioni dei veicoli portano a soluzioni equivalenti che aumentano inutilmente lo spazio di ricerca (fattore $K!$).
+È stato introdotto un vincolo per imporre un ordinamento lessicografico nell'utilizzo della flotta: il veicolo $k+1$ non può essere utilizzato se il veicolo $k$ è rimasto inutilizzato (vuoto).
+
+Definendo $S_k$ come il nodo Start e $E_k$ come il nodo End del veicolo $k$:
+\begin{equation}
+    (next_{S_k} = E_k) \implies (next_{S_{k+1}} = E_{k+1}) \quad \forall k \in \{1, \dots, K-1\}
+\end{equation}
+
+% ============================================================
+% SEZIONE 2: ANALISI DEI RISULTATI
+% ============================================================
+
+\section{Analisi Sperimentale dei Risultati}
+Il modello ottimizzato è stato sottoposto a un benchmark composto da 100 istanze di complessità crescente, variando il numero di utenti da 2 a 31. I test sono stati eseguiti utilizzando il solver Gecode con un Time Limit fissato a 60 secondi.
+
+\subsection{Strategia di Branching e Bisezione del Dominio}
+Per la fase di risoluzione, la strategia di ricerca (\textit{Search Annotation}) è stata configurata utilizzando l'euristica \texttt{indomain\_split} per la selezione dei valori.
+
+Questa scelta è stata determinante per l'efficienza del modello sui domini temporali ampi (0-1440 minuti). A differenza dell'assegnazione puntuale standard (come \texttt{indomain\_min}, che testa i valori sequenzialmente $v, v+1, \dots$), \texttt{indomain\_split} adotta un approccio di \textbf{bisezione del dominio}: ad ogni passo di branching, il dominio della variabile viene diviso in due sotto-intervalli (metà inferiore e metà superiore).
+
+In caso di conflitto (fail) nella metà esplorata, il solver è in grado di scartare intere porzioni del dominio in un solo colpo (\textit{pruning massivo}), emulando di fatto una ricerca binaria. Questo permette di escludere rapidamente ampie finestre temporali inammissibili, accelerando drasticamente la convergenza rispetto a una ricerca lineare.
+
+\subsection{Analisi delle Prestazioni (Time vs Complexity)}
+Come evidenziato dai dati sperimentali, il comportamento del solver riflette la natura esponenziale del problema, delineando tre fasi operative distinte:
+
+\begin{enumerate}
+    \item \textbf{Zona di Ottimalità (2-5 Utenti):} 
+    Per le istanze di piccole dimensioni (fino a 18 nodi totali), il modello identifica la soluzione ottima globale e ne dimostra l'ottimalità in tempi ridotti ($< 1s$ per 4 utenti, $\approx 50s$ per 5 utenti). L'efficacia del pruning permette di chiudere l'albero di ricerca completamente.
+    
+    \item \textbf{Zona Sub-Ottimale / TIMEOUT(SAT) (6-15 Utenti):}
+    Si osserva una transizione di fase critica (Phase Transition) tra i 5 e i 6 utenti. Per le istanze medie, il solver raggiunge il limite di tempo di 60 secondi. Tuttavia, lo stato finale \texttt{TIMEOUT(SAT)} indica che il sistema è riuscito a trovare almeno una soluzione valida e a ottimizzarla parzialmente. I dati mostrano che il modello scala operativamente fino a circa 12 utenti (istanza \texttt{inst\_050}), fornendo piani di viaggio validi per scenari realistici di car pooling.
+    
+    \item \textbf{Zona di Saturazione (17+ Utenti):}
+    Oltre i 16 utenti, lo spazio combinatorio esplode. In 60 secondi, l'approccio esatto non riesce a identificare una prima soluzione ammissibile (\texttt{TIMEOUT}). Per queste istanze, sarebbe necessario incrementare il time limit o adottare strategie euristiche come la \textit{Large Neighborhood Search} (LNS).
+\end{enumerate}
+
+\begin{figure}[h]
+    \centering
+    % Sostituisci '1_time_vs_users.png' con il nome effettivo del tuo file immagine
+\includegraphics[width=0.8\textwidth]{1_time_vs_users.png}
+    \caption{Tempo di risoluzione al variare del numero di utenti. Si nota il "muro" dei 60s (Timeout) raggiunto a partire da 6 utenti.}
+    \label{fig:time_vs_users}
+\end{figure}
+
+\subsection{Affidabilità del Solver}
+La distribuzione degli stati finali conferma la robustezza dei vincoli implementati.
+
+\begin{itemize}
+    \item \textbf{OPTIMAL:} Ottenuto nel 18\% dei casi, conferma la correttezza logica del modello matematico.
+    \item \textbf{SAT (Sub-ottimo):} Ottenuto in circa il 30\% dei casi (istanze medie). Questo rappresenta il risultato più significativo dal punto di vista applicativo, garantendo il servizio anche quando la prova di ottimalità è computazionalmente intrattabile.
+\end{itemize}
+
+\begin{figure}[h]
+    \centering
+    % Sostituisci '2_solver_reliability.png' con il nome effettivo del tuo file immagine
+    \includegraphics[width=0.8\textwidth]{2_solver_reliability.png}
+    \caption{Distribuzione degli stati di risoluzione. Il modello garantisce soluzioni valide (Optimal + SAT) per circa il 50\% del dataset di test.}
+    \label{fig:reliability}
+\end{figure}
+
+In conclusione, l'introduzione dei vincoli di \textit{Symmetry Breaking} e \textit{Arc Filtering} ha permesso di stabilizzare il modello, trasformando molti casi precedentemente irrisolvibili (UNSAT/Error) in soluzioni valide, spingendo il limite di risolvibilità pratica fino a circa 12-15 utenti con un time limit contenuto.
+\end{document}
