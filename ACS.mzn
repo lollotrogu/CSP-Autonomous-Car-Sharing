@@ -234,10 +234,17 @@ var int: total_dist = sum(i in TotalTrip union STARTS)(
 %                 Permette di scartare metà delle opzioni in un colpo solo se portano a conflitti.
 % complete: Esplorazione completa dell'albero di ricerca.
 
-solve 
-    :: int_search(next, first_fail, indomain_split, complete)
-    minimize total_dist;
 
+% CONFIGURAZIONE CON GEOCODE
+%solve 
+%    :: int_search(next, first_fail, indomain_split, complete)
+%    minimize total_dist;
+
+%CONFIGURAZIONE CON CHUFFED
+% Chuffed beneficia della "free_search" (decide lui l'euristica migliore)
+% Manteniamo i restart perché aiutano a uscire dai minimi locali.
+
+solve minimize total_dist;
 
 % OUTPUT FORMATTATO
 output [

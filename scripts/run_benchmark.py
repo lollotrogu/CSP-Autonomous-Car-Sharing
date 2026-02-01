@@ -23,7 +23,7 @@ TIMEOUT_MS = 60000   # 60 Secondi (Consigliato)
 
 # I solver da testare (in base al tuo screenshot)
 # "ortools" è l'ID da riga di comando per OR Tools CP-SAT
-SOLVERS = ["gecode"] 
+SOLVERS = ["chuffed"] 
 
 def get_instance_info(filepath):
     """Legge K e N_USERS dal file .dzn"""
@@ -95,10 +95,23 @@ def run_tests():
         for solver_name in SOLVERS:
             print(f"[{solver_name.upper()}] su {filename} (U:{users})... ", end="", flush=True)
             
+            '''
+            Configurazione con gecode
             cmd = [
                 "minizinc",
                 "--solver", solver_name,
                 "--time-limit", str(TIMEOUT_MS),
+                "--statistics",
+                MODEL_FILE,
+                filepath
+            ]
+            '''
+            #Configurazione chuffed
+            cmd = [
+                "minizinc",
+                "--solver", solver_name,
+                "--time-limit", str(TIMEOUT_MS),
+                "-f",  # Abilita free search per Chuffed
                 "--statistics",
                 MODEL_FILE,
                 filepath

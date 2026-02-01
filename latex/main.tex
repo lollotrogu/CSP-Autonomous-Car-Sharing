@@ -229,52 +229,79 @@ Definendo $S_k$ come il nodo Start e $E_k$ come il nodo End del veicolo $k$:
 % ============================================================
 
 \section{Analisi Sperimentale dei Risultati}
-Il modello ottimizzato è stato sottoposto a un benchmark composto da 100 istanze di complessità crescente, variando il numero di utenti da 2 a 31. I test sono stati eseguiti utilizzando il solver Gecode con un Time Limit fissato a 60 secondi.
+Il modello ottimizzato è stato sottoposto a un benchmark composto da 100 istanze di complessità crescente, variando il numero di utenti da 2 a 31. 
+Per valutare l'efficacia delle diverse tecnologie di risoluzione, i test sono stati eseguiti confrontando due solver:
+\begin{itemize}
+    \item \textbf{Gecode:} Solver basato su Constraint Programming (CP) classica con propagazione su domini finiti.
+    \item \textbf{Chuffed:} Solver basato su \textit{Lazy Clause Generation} (LCG), che combina la propagazione CP con l'apprendimento di clausole (SAT).
+\end{itemize}
+Per entrambi i solver è stato impostato un Time Limit di 60 secondi.
 
-\subsection{Strategia di Branching e Bisezione del Dominio}
-Per la fase di risoluzione, la strategia di ricerca (\textit{Search Annotation}) è stata configurata utilizzando l'euristica \texttt{indomain\_split} per la selezione dei valori.
+% ------------------------------------------------------------
+% ANALISI GECODE
+% ------------------------------------------------------------
+\subsection{Prestazioni con Gecode (CP Classica)}
 
-Questa scelta è stata determinante per l'efficienza del modello sui domini temporali ampi (0-1440 minuti). A differenza dell'assegnazione puntuale standard (come \texttt{indomain\_min}, che testa i valori sequenzialmente $v, v+1, \dots$), \texttt{indomain\_split} adotta un approccio di \textbf{bisezione del dominio}: ad ogni passo di branching, il dominio della variabile viene diviso in due sotto-intervalli (metà inferiore e metà superiore).
+Per la risoluzione con Gecode, la strategia di ricerca è stata configurata utilizzando l'euristica \texttt{indomain\_split}. Questa scelta si è rivelata determinante sui domini temporali ampi (0-1440 minuti): a differenza dell'assegnazione sequenziale, la \textbf{bisezione del dominio} permette al solver di scartare intere porzioni di orari inammissibili in un solo colpo (\textit{pruning massivo}), accelerando la convergenza.
 
-In caso di conflitto (fail) nella metà esplorata, il solver è in grado di scartare intere porzioni del dominio in un solo colpo (\textit{pruning massivo}), emulando di fatto una ricerca binaria. Questo permette di escludere rapidamente ampie finestre temporali inammissibili, accelerando drasticamente la convergenza rispetto a una ricerca lineare.
-
-\subsection{Analisi delle Prestazioni (Time vs Complexity)}
-Come evidenziato dai dati sperimentali, il comportamento del solver riflette la natura esponenziale del problema, delineando tre fasi operative distinte:
+Come evidenziato dai dati sperimentali (Fig. \ref{fig:gecode_time}), il comportamento di Gecode delinea tre fasi operative:
 
 \begin{enumerate}
     \item \textbf{Zona di Ottimalità (2-5 Utenti):} 
-    Per le istanze di piccole dimensioni (fino a 18 nodi totali), il modello identifica la soluzione ottima globale e ne dimostra l'ottimalità in tempi ridotti ($< 1s$ per 4 utenti, $\approx 50s$ per 5 utenti). L'efficacia del pruning permette di chiudere l'albero di ricerca completamente.
+    Per le istanze piccole, il modello identifica la soluzione ottima globale in tempi ridotti ($< 1s$ per 4 utenti).
     
     \item \textbf{Zona Sub-Ottimale / TIMEOUT(SAT) (6-15 Utenti):}
-    Si osserva una transizione di fase critica (Phase Transition) tra i 5 e i 6 utenti. Per le istanze medie, il solver raggiunge il limite di tempo di 60 secondi. Tuttavia, lo stato finale \texttt{TIMEOUT(SAT)} indica che il sistema è riuscito a trovare almeno una soluzione valida e a ottimizzarla parzialmente. I dati mostrano che il modello scala operativamente fino a circa 12 utenti (istanza \texttt{inst\_050}), fornendo piani di viaggio validi per scenari realistici di car pooling.
+    Si osserva una transizione critica tra i 5 e i 6 utenti. Il solver raggiunge il limite di 60 secondi, ma lo stato finale \texttt{TIMEOUT(SAT)} indica che è riuscito a trovare almeno una soluzione valida e a ottimizzarla parzialmente, garantendo un piano di viaggio utilizzabile.
     
     \item \textbf{Zona di Saturazione (17+ Utenti):}
-    Oltre i 16 utenti, lo spazio combinatorio esplode. In 60 secondi, l'approccio esatto non riesce a identificare una prima soluzione ammissibile (\texttt{TIMEOUT}). Per queste istanze, sarebbe necessario incrementare il time limit o adottare strategie euristiche come la \textit{Large Neighborhood Search} (LNS).
+    Oltre i 16 utenti, lo spazio combinatorio esplode. In 60 secondi, l'approccio esatto non riesce a identificare una prima soluzione ammissibile (\texttt{TIMEOUT}).
 \end{enumerate}
 
 \begin{figure}[h]
     \centering
-    % Sostituisci '1_time_vs_users.png' con il nome effettivo del tuo file immagine
-\includegraphics[width=0.8\textwidth]{1_time_vs_users.png}
-    \caption{Tempo di risoluzione al variare del numero di utenti. Si nota il "muro" dei 60s (Timeout) raggiunto a partire da 6 utenti.}
-    \label{fig:time_vs_users}
+    \includegraphics[width=0.8\textwidth]{gecode/1_time_vs_users_gecode.png}
+    \caption{Gecode: Tempo di risoluzione al variare del numero di utenti. Si nota il "muro" dei 60s raggiunto a partire da 6 utenti.}
+    \label{fig:gecode_time}
 \end{figure}
 
-\subsection{Affidabilità del Solver}
-La distribuzione degli stati finali conferma la robustezza dei vincoli implementati.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{gecode/2_solver_reliability_gecode.png}
+    \caption{Gecode: Distribuzione degli stati. Il solver garantisce soluzioni valide (Optimal + SAT) per circa il 50\% del dataset.}
+    \label{fig:gecode_reliability}
+\end{figure}
+
+% ------------------------------------------------------------
+% ANALISI CHUFFED
+% ------------------------------------------------------------
+\subsection{Prestazioni con Chuffed (Lazy Clause Generation)}
+
+L'utilizzo di Chuffed ha introdotto un miglioramento drastico delle prestazioni grazie alla tecnica del \textit{Clause Learning}. A differenza di Gecode, che "dimentica" le cause dei fallimenti (backtracking standard), Chuffed apprende dai conflitti generando nuove regole (nogoods) che tagliano vaste porzioni dell'albero di ricerca.
 
 \begin{itemize}
-    \item \textbf{OPTIMAL:} Ottenuto nel 18\% dei casi, conferma la correttezza logica del modello matematico.
-    \item \textbf{SAT (Sub-ottimo):} Ottenuto in circa il 30\% dei casi (istanze medie). Questo rappresenta il risultato più significativo dal punto di vista applicativo, garantendo il servizio anche quando la prova di ottimalità è computazionalmente intrattabile.
+    \item \textbf{Estensione della Zona di Ottimalità:} 
+    Chuffed ha esteso la capacità di trovare l'ottimo globale da 5 utenti fino a \textbf{12 utenti}. 
+    Il confronto sui tempi è netto: l'istanza con 7 utenti, che mandava Gecode in timeout (60s), viene risolta da Chuffed all'ottimo in soli \textbf{0.17 secondi}.
+    
+    \item \textbf{Comportamento sulle Grandi Istanze:}
+    Sebbene Chuffed sia molto più veloce sulle istanze medie, sulle istanze "giganti" (17+ utenti) tende a restituire \texttt{TIMEOUT} senza soluzione. Questo comportamento "tutto o niente" differisce da Gecode, che spesso riesce a fornire una soluzione sub-ottima (\texttt{SAT}). Ciò suggerisce che Chuffed è imbattibile per l'ottimizzazione esatta entro il range operativo, ma paga un overhead di apprendimento su spazi di ricerca eccessivamente vasti dove fatica a convergere su una prima soluzione ammissibile.
 \end{itemize}
 
 \begin{figure}[h]
     \centering
-    % Sostituisci '2_solver_reliability.png' con il nome effettivo del tuo file immagine
-    \includegraphics[width=0.8\textwidth]{2_solver_reliability.png}
-    \caption{Distribuzione degli stati di risoluzione. Il modello garantisce soluzioni valide (Optimal + SAT) per circa il 50\% del dataset di test.}
-    \label{fig:reliability}
+    \includegraphics[width=0.8\textwidth]{chuffed/1_time_vs_users_chuffed.png}
+    \caption{Chuffed: Tempo di risoluzione. La curva dei tempi rimane "piatta" (prossima allo zero) fino a 11 utenti, ritardando l'esplosione combinatoria rispetto a Gecode.}
+    \label{fig:chuffed_time}
 \end{figure}
 
-In conclusione, l'introduzione dei vincoli di \textit{Symmetry Breaking} e \textit{Arc Filtering} ha permesso di stabilizzare il modello, trasformando molti casi precedentemente irrisolvibili (UNSAT/Error) in soluzioni valide, spingendo il limite di risolvibilità pratica fino a circa 12-15 utenti con un time limit contenuto.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chuffed/2_solver_reliability_chuffed.png}
+    \caption{Distribuzione degli stati di risoluzione con Chuffed. Si nota una polarizzazione netta: il solver trova l'ottimo globale (\texttt{OPTIMAL}) nella maggior parte dei casi trattabili, ma passa direttamente a \texttt{TIMEOUT} (senza soluzioni intermedie) quando la complessità diventa eccessiva.}
+    \label{fig:chuffed_status}
+\end{figure}
+
+\subsection{Conclusioni}
+L'introduzione dei vincoli di \textit{Symmetry Breaking} e \textit{Arc Filtering}, combinata con la tecnologia LCG di Chuffed, ha permesso di scalare il modello su dimensioni realistiche. Il sistema è ora in grado di pianificare in modo \textbf{ottimo} flotte e percorsi per scenari fino a 12 richieste simultanee in meno di un minuto, un risultato inaccessibile con la sola Constraint Programming pura.
+
 \end{document}
