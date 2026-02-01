@@ -1,175 +1,244 @@
 include "globals.mzn";
 
-% ==========================================
-% 1. PARAMETRI DI INPUT (Dal file .dzn)
-% ==========================================
+% ==============================================================================
+% 1. PARAMETRI DI INPUT (Acquisizione Dati)
+% ==============================================================================
+% Questi parametri vengono popolati automaticamente leggendo il file .dzn associato.
 
-int: K;          % Numero Auto
-int: N_USERS;    % Numero Utenti
-int: C;          % Capacità (4 posti)
+int: K;          % Numero di veicoli disponibili nella flotta.
+int: N_USERS;    % Numero di utenti che richiedono il servizio.
+int: C;          % Capacità massima passeggeri per ogni veicolo (es. 4).
 
-% Dati della Mappa Reale (11x11)
-% Questi sono i dati che prima davano errore: ora li dichiariamo correttamente.
+% --- DATI TOPOLOGICI (Mappa Reale) ---
+% Matrici di distanza e tempo tra gli 11 punti di interesse di Parma (Hub, Stazione, ecc.)
+% I valori sono interi per efficienza computazionale (metri e minuti).
 array[1..11, 1..11] of int: real_dist;
 array[1..11, 1..11] of int: real_time;
 
-% LOGICA -NODI/EVENTI
-% Definiamo i nodi del grafo logico
-% Ogni utente ha 4 eventi: 
-% 1..N: Pickup Andata | N+1..2N: Drop Andata | 2N+1..3N: Pickup Ritorno | 3N+1..4N: Drop Ritorno
-int: N_TotalTrip = 4 * N_USERS; % Number of operation (pickup - dropoff - pickup - dropoff ) for each user 
-int: N_EVENTS = N_TotalTrip + 2*K; % Number of events in the day (events for each car and each user)
 
-set of int: TotalTrip = 1..N_TotalTrip; % valore effettivo dei viaggi effettuati andata e ritorno  (range che puo assumere) 
-set of int: STARTS = N_TotalTrip+1 .. N_TotalTrip+K; %numero partenze giornata
-set of int: ENDS = N_TotalTrip+K+1 .. N_TotalTrip+2*K;
-set of int: EVENTS = 1..N_EVENTS; % valore effettivo eventi  (range che puo assumere)
+% ==============================================================================
+% 2. DEFINIZIONE DEL GRAFO LOGICO (Eventi)
+% ==============================================================================
+% Il problema non è modellato sui nodi fisici (che sono statici), ma su "Eventi" dinamici.
+% Ogni richiesta utente genera 4 eventi distinti che devono essere schedulati.
 
-% Parametri per ogni nodo del grafo
-array[EVENTS] of int: node_location; % Mappatura: Nodo Grafo -> Nodo Reale (1..11)
-array[EVENTS] of int: early_time;    % Finestra temporale: apertura
-array[EVENTS] of int: late_time;     % Finestra temporale: chiusura
-array[EVENTS] of int: demand;        % +1 (sale), -1 (scende), 0 (deposito)
-array[EVENTS] of int: service;       % Tempo di servizio (es. 2 min)
+int: N_TotalTrip = 4 * N_USERS;    % Totale task utenti (Pickup/Drop Andata + Pickup/Drop Ritorno)
+int: N_EVENTS = N_TotalTrip + 2*K; % Totale nodi nel grafo (Task Utenti + Start/End per ogni veicolo)
 
-% ==========================================
-% 2. VARIABILI DECISIONALI
-% ==========================================
+% Definizione dei Set (Insiemi) per facilitare la scrittura dei vincoli
+set of int: TotalTrip = 1..N_TotalTrip;                % Range degli eventi operativi (Pickup/Drop)
+set of int: STARTS    = N_TotalTrip+1 .. N_TotalTrip+K;  % Range dei nodi di Partenza (Deposito)
+set of int: ENDS      = N_TotalTrip+K+1 .. N_TotalTrip+2*K; % Range dei nodi di Arrivo (Deposito)
+set of int: EVENTS    = 1..N_EVENTS;                   % Insieme completo di tutti i nodi
 
-array[EVENTS] of var EVENTS: next;         % Percorso: quale nodo visito dopo i?
-array[EVENTS] of var 1..K: vehicle;       % Assegnamento: quale veicolo serve il nodo i?
-array[EVENTS] of var 0..1440: arrival;    % Tempo: a che ora arrivo al nodo i?
-array[EVENTS] of var 0..C: load;          % Carico: quanti passeggeri ho a bordo?
+% --- PROPRIETÀ DI OGNI EVENTO ---
+array[EVENTS] of int: node_location; % Quale luogo fisico (1..11) corrisponde a questo evento?
+array[EVENTS] of int: early_time;    % Time Window: Orario minimo di inizio (Earliest Start Time)
+array[EVENTS] of int: late_time;     % Time Window: Orario massimo di fine (Latest Arrival Time)
+array[EVENTS] of int: demand;        % Variazione carico: +1 (Pickup), -1 (Drop), 0 (Depositi)
+array[EVENTS] of int: service;       % Tempo di servizio necessario (es. tempo per salire/scendere)
 
-% ==========================================
-% 3. VINCOLI
-% ==========================================
 
-% --- A. Routing (Percorso) ---
-% CORREZIONE: Applica alldifferent solo a Task e Start.
-% Gli ENDS sono esclusi perché puntano a se stessi (creando doppi valori leciti che alldifferent bloccherebbe).
+% ==============================================================================
+% 3. VARIABILI DECISIONALI (Il Cuore del Solver)
+% ==============================================================================
+% Queste sono le incognite che il solver (Gecode) deve determinare.
+
+% 1. ROUTING: Chi viene dopo di me? Definisce la sequenza del percorso.
+array[EVENTS] of var EVENTS: next;
+
+% 2. PREDECESSORI (Channeling): Chi viene PRIMA di me? 
+%    Necessaria per la "Doppia Vista" (Inverse Constraint) che potenzia la propagazione.
+array[EVENTS] of var EVENTS: prev; 
+
+% 3. ASSEGNAMENTO: Quale veicolo (1..K) si fa carico di questo evento?
+array[EVENTS] of var 1..K: vehicle; 
+
+% 4. SCHEDULING: A che ora esatta (minuti da inizio giornata) arrivo all'evento?
+array[EVENTS] of var 0..1440: arrival; 
+
+% 5. CAPACITÀ: Quante persone ci sono a bordo quando arrivo all'evento?
+array[EVENTS] of var 0..C: load; 
+
+
+% ==============================================================================
+% 4. VINCOLI DEL MODELLO (Constraint Programming)
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% A. VINCOLI DI STRUTTURA DEL PERCORSO (Circuiti)
+% ------------------------------------------------------------------------------
+
+% VINCOLO 1: Unicità del successore (Alldifferent)
+% Ogni task e ogni punto di partenza deve avere un successore distinto.
+% Escludiamo gli ENDS da qui perché la loro gestione è specifica (vedi sotto).
 constraint alldifferent([next[i] | i in TotalTrip union STARTS]);
 
-% I nodi END sono dei vicoli ciechi: puntano a se stessi per chiudere il giro
-constraint forall(i in ENDS)(next[i] = i);
+% VINCOLO 2: Chiusura del Circuito (Closed Loop)
+% Invece di far morire il percorso nel nodo END (vicolo cieco), lo facciamo tornare allo START.
+% Start -> Task A -> Task B -> End -> Start
+% Questo crea un anello perfetto che permette di usare il potente vincolo 'inverse'.
+constraint forall(k in 1..K)(
+    next[N_TotalTrip + K + k] = N_TotalTrip + k
+);
 
-% Nessun evento può avere come successore uno Start
+% VINCOLO 3: Coerenza dei flussi
+% Nessun evento operativo può puntare a uno Start (non si può rientrare nel deposito di partenza).
 constraint forall(i in TotalTrip union STARTS)(
     not (next[i] in STARTS)
 );
 
-% --- B. Assegnamento Veicoli ---
-% ad ogni veicolo k viene fissato il proprio start e end
+% VINCOLO 4: Channeling Bidirezionale (Inverse)
+% Collega matematicamente 'next' e 'prev'. 
+% Se il solver decide next[A]=B, forza automaticamente prev[B]=A.
+% Permette di propagare i vincoli sia in avanti che all'indietro ("Doppia Vista").
+%Se conviene servire A prima di B, allora B deve essere servito dopo A.
+constraint inverse(next, prev);
+
+
+% ------------------------------------------------------------------------------
+% B. VINCOLI DI ASSEGNAMENTO VEICOLI
+% ------------------------------------------------------------------------------
+
+% VINCOLO 5: Ancoraggio ai Depositi
+% I nodi Start k ed End k devono appartenere tassativamente al veicolo k.
 constraint forall(k in 1..K)(
-    vehicle[N_TotalTrip + k] = k /\          % Il deposito Start k appartiene al veicolo k, se k è 1 conviciamoci del fatto che corrisponde al punto start 1
-    vehicle[N_TotalTrip + K + k] = k         % Il deposito End k appartiene al veicolo k
+    vehicle[N_TotalTrip + k] = k /\          % Start k è del veicolo k
+    vehicle[N_TotalTrip + K + k] = k         % End k è del veicolo k
 );
 
-% Propagazione: se vado da i a next[i], il veicolo deve essere lo stesso
+% VINCOLO 6: Propagazione del Veicolo
+% Se vado dal nodo i al nodo next[i], sto usando lo stesso veicolo.
 constraint forall(i in TotalTrip union STARTS)(
     vehicle[next[i]] = vehicle[i]
 );
 
-% --- NUOVO!!!: Stesso veicolo per Pickup e Drop ---
-%la macchina che ti prende su è la stessa che ti lascia giù
+% VINCOLO 7: Continuità del Servizio (Coupling)
+% L'utente deve essere servito dallo stesso veicolo per l'intera tratta (Pickup -> Drop).
+% Non è permesso scaricare l'utente a metà strada per farlo prendere da un'altra auto.
 constraint forall(i in 1..N_USERS)(
-    vehicle[i] = vehicle[i + N_USERS] /\           % Andata
-    vehicle[i + 2*N_USERS] = vehicle[i + 3*N_USERS] % Ritorno
+    vehicle[i] = vehicle[i + N_USERS] /\           % Stesso veicolo per Andata
+    vehicle[i + 2*N_USERS] = vehicle[i + 3*N_USERS] % Stesso veicolo per Ritorno
 );
 
-% --- C. Tempi e Finestre Temporali ---
-%il tempo di arrivo deve essere:
+
+% ------------------------------------------------------------------------------
+% C. VINCOLI TEMPORALI (Time Windows)
+% ------------------------------------------------------------------------------
+
+% VINCOLO 8: Rispetto delle Finestre Temporali
+% L'arrivo deve avvenire tassativamente tra early_time e late_time.
 constraint forall(i in EVENTS)(
     arrival[i] >= early_time[i] /\
     arrival[i] <= late_time[i]
 );
 
-% Calcolo orario arrivo al prossimo nodo (Lookup sulla matrice reale)
+% VINCOLO 9: Propagazione del Tempo (Time Continuity)
+% Il tempo di arrivo al prossimo nodo è >= Tempo Arrivo Attuale + Servizio + Viaggio Reale.
+% Usiamo la matrice real_time per ottenere i tempi di guida effettivi tra i luoghi fisici.
 constraint forall(i in TotalTrip union STARTS)(
     arrival[next[i]] >= arrival[i] + service[i] + 
         real_time[node_location[i], node_location[next[i]]]
 );
 
-% --- NUOVO: Precedenza Pickup -> Drop ---
-%per far si che il tempo di arrivo al drop sia dopo il pickup
+% VINCOLO 10: Precedenze Logiche Intra-Viaggio
+% Il Pickup deve sempre avvenire PRIMA del Drop (ovviamente).
+% Aggiungiamo il tempo di viaggio tra i due per rafforzare il vincolo.
 constraint forall(i in 1..N_USERS)(
-    arrival[i + N_USERS] >= arrival[i] + service[i] + real_time[node_location[i], node_location[i+N_USERS]] /\ % Andata
-    arrival[i + 3*N_USERS] >= arrival[i + 2*N_USERS] + service[i+2*N_USERS] + real_time[node_location[i+2*N_USERS], node_location[i+3*N_USERS]] % Ritorno
+    % Andata: Pickup -> Drop
+    arrival[i + N_USERS] >= arrival[i] + service[i] + real_time[node_location[i], node_location[i+N_USERS]] /\ 
+    % Ritorno: Pickup -> Drop
+    arrival[i + 3*N_USERS] >= arrival[i + 2*N_USERS] + service[i+2*N_USERS] + real_time[node_location[i+2*N_USERS], node_location[i+3*N_USERS]]
 );
 
-% --- D. Capacità ---
-% I veicoli partono vuoti
-constraint forall(k in STARTS)(load[k] = 0);
-
-% Aggiornamento carico passeggeri (load)
-constraint forall(i in TotalTrip union STARTS)(
-    load[next[i]] = load[i] + demand[next[i]]
-);
-
-% A fine giornata l'auto deve essere vuota
-constraint forall(i in ENDS)(load[i] = 0);
-
-% --- E. Precedenze (Opzionale ma consigliato) ---
-% L'andata (i) deve avvenire prima del ritorno (i + N_USERS) dello stesso utente 
-% L'utente deve essere scaricato a destinazione (i + N_USERS) 
-% prima di essere ripreso per tornare a casa (i + 2*N_USERS)
+% VINCOLO 11: Sequenzialità Andata-Ritorno
+% Il viaggio di ritorno non può iniziare prima che l'utente sia arrivato all'andata.
 constraint forall(i in 1..N_USERS)(
     arrival[i + N_USERS] < arrival[i + 2*N_USERS]
 );
 
-% --- G. FILTRAGGIO ARCHI IMPOSSIBILI (CORRETTO - Best Case Scenario) ---
-% Questa è una ottimizzazione di Pre-processing.
-% L'obiettivo è eliminare a priori gli spostamenti che violerebbero le Time Windows 
-% anche nella situazione più favorevole possibile.
 
+% ------------------------------------------------------------------------------
+% D. VINCOLI DI CAPACITÀ
+% ------------------------------------------------------------------------------
+
+% VINCOLO 12: Gestione del Carico Passeggeri
+% I veicoli partono vuoti, aggiornano il carico a ogni stop (+1 o -1), e tornano vuoti.
+constraint forall(k in STARTS)(load[k] = 0);
+
+constraint forall(i in TotalTrip union STARTS)(
+    load[next[i]] = load[i] + demand[next[i]]
+);
+
+constraint forall(i in ENDS)(load[i] = 0);
+
+
+% ------------------------------------------------------------------------------
+% G. OTTIMIZZAZIONE AVANZATA (Pre-processing)
+% ------------------------------------------------------------------------------
+
+% VINCOLO 13: Filtraggio Archi Impossibili (Best Case Scenario)
+% Questo vincolo statico (calcolato prima della ricerca) elimina archi non validi.
+% LOGICA: "Se anche partendo nel momento più favorevole possibile (early_time) 
+% arrivo comunque tardi (dopo late_time), allora l'arco è impossibile."
 constraint forall(i in TotalTrip union STARTS, j in TotalTrip union ENDS where i != j)(
-    
-    % VERIFICA DI FATTIBILITÀ (Logica "Anche se..."):
-    % Calcoliamo l'orario di arrivo a 'j' supponendo lo scenario più ottimistico:
-    % 1. early_time[i]: Arrivo al nodo 'i' appena apre (o parto dallo Start al tempo 0).
-    %    Non posso fisicamente essere lì prima di questo orario.
-    % 2. service[i]: Tempo necessario per caricare/scaricare l'utente.
-    % 3. real_time[...]: Tempo minimo di guida per andare da 'i' a 'j'.
-    
     if early_time[i] + service[i] + real_time[node_location[i], node_location[j]] > late_time[j] then
-        
-        % CONSEGUENZA:
-        % Se la somma di questi tempi (che è il tempo MINIMO assoluto) supera 
-        % l'orario di chiusura del nodo 'j' (late_time[j]), allora siamo certi 
-        % che non esiste alcuna soluzione valida che colleghi 'i' a 'j'.
-        % Arriveremmo in ritardo anche nel caso perfetto.
-        
-        next[i] != j  % VIETATO: Rimuoviamo 'j' dai possibili successori di 'i'.
-        
+        next[i] != j  % Rimuove j dal dominio di next[i]
     endif
 );
 
-% ==========================================
-% 4. OBIETTIVO
-% ==========================================
+% --- K. SYMMETRY BREAKING (Gestione Veicoli Identici) ---
+%Evitiamo soluzioni ridondanti dovute a veicoli indistinguibili.
+% OBIETTIVO: Evitare che il solver perda tempo a scambiare tra loro auto vuote.
+% REGOLA: "Le auto vanno riempite in ordine (1, 2, 3...). 
+%          Se l'auto 1 è vuota, è VIETATO usare l'auto 2."
 
-% Somma delle distanze reali percorse
+constraint forall(k in 1..K-1)(
+    
+    % ANALISI DELLA CONDIZIONE "AUTO INUTILIZZATA"
+    % next[...] è il successore. 
+    % N_TotalTrip + k       è il nodo START del veicolo k.
+    % N_TotalTrip + K + k   è il nodo END del veicolo k.
+    %
+    % Quindi, dire "next[START] == END" significa:
+    % "Il veicolo k è partito ed è andato subito a dormire senza caricare nessuno."
+    
+    (next[N_TotalTrip + k] == N_TotalTrip + K + k) 
+    
+    -> % IMPLICAZIONE LOGICA (Se succede quello sopra, ALLORA deve succedere questo sotto)
+    
+    % CONSEGUENZA SUL VEICOLO SUCCESSIVO (k+1)
+    % Se il veicolo 'k' è rimasto a dormire (vuoto), 
+    % allora costringiamo anche il veicolo successivo 'k+1' a rimanere vuoto.
+    % Non è permesso saltare un veicolo nella fila.
+    
+    (next[N_TotalTrip + k + 1] == N_TotalTrip + K + k + 1)
+);
+
+
+
+% ==============================================================================
+% 5. FUNZIONE OBIETTIVO E STRATEGIA DI RICERCA
+% ==============================================================================
+
+% OBIETTIVO: Minimizzare la somma totale dei km percorsi dalla flotta.
 var int: total_dist = sum(i in TotalTrip union STARTS)(
     real_dist[node_location[i], node_location[next[i]]]
 );
 
+% STRATEGIA DI RICERCA (Search Annotation)
+% next: Variabile su cui facciamo branching (è la variabile strutturale).
+% first_fail: Scegliamo la variabile con il dominio più piccolo (Fail-First Principle).
+%             Affrontiamo subito i nodi critici con poche scelte.
+% indomain_split: Invece di provare valori a caso (random), dividiamo il dominio a metà (Bisezione).
+%                 Permette di scartare metà delle opzioni in un colpo solo se portano a conflitti.
+% complete: Esplorazione completa dell'albero di ricerca.
 
-%first_fail: seleziona la variabile con il dominio più piccolo
-%indomain_random: assegna un valore casuale dal dominio della variabile selezionata RENDE LA RISOLUZIONE MOLTO PIU LENTA
-%con indomain_random prova i valori in modo casuale uno per uno fino a trovare una soluzione
-
-%solve 
-%    :: int_search(next, first_fail, indomain_random, complete)
-%    minimize total_dist;
-
-%METODO DI BISEZIONE DEL DOMINIO
-%con indomain_split: divide il dominio della variabile selezionata in due parti e prova prima la prima metà
-%se il solver scopre che non ci sono soluzioni in quella metà, torna indietro e prova la seconda metà
-%quindi scarta in un solo colpo la metà del dominio della variabile selezionata, rendendo la ricerca più efficiente
 solve 
     :: int_search(next, first_fail, indomain_split, complete)
     minimize total_dist;
 
+% OUTPUT FORMATTATO
 output [
     "Distanza Totale: \(total_dist)\n" ++
     "Percorsi (next): \(next)\n" ++
