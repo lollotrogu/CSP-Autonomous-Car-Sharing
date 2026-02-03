@@ -19,11 +19,11 @@ INSTANCES_DIR = os.path.join(SCRIPT_DIR, "instances")
 # File di output (lo salviamo dentro scripts per comodità)
 OUTPUT_CSV = os.path.join(SCRIPT_DIR, "benchmark_results.csv")
 
-TIMEOUT_MS = 60000   # 60 Secondi (Consigliato)
+TIMEOUT_MS = 300000  # 5 Minuti (Consigliato)
 
 # I solver da testare (in base al tuo screenshot)
 # "ortools" è l'ID da riga di comando per OR Tools CP-SAT
-SOLVERS = ["chuffed"] 
+SOLVERS = ["gecode"] 
 
 def get_instance_info(filepath):
     """Legge K e N_USERS dal file .dzn"""

@@ -216,40 +216,89 @@ constraint forall(k in 1..K-1)(
 );
 
 
+% ------------------------------------------------------------------------------
+% E. QUALITÀ DEL SERVIZIO (Max Ride Time)
+% ------------------------------------------------------------------------------
+
+% Parametro: Massimo tempo in minuti che un passeggero può passare a bordo.
+% Per Parma (città media), 30 o 45 minuti sono valori realistici.
+int: MaxRideTime = 60; 
+
+constraint forall(i in 1..N_USERS)(
+    % 1. VIAGGIO DI ANDATA
+    % Orario Arrivo al Drop - (Orario Arrivo al Pickup + Tempo Servizio per salire)
+    arrival[i + N_USERS] - (arrival[i] + service[i]) <= MaxRideTime
+    
+    /\
+    
+    % 2. VIAGGIO DI RITORNO
+    % Orario Arrivo al Drop - (Orario Arrivo al Pickup + Tempo Servizio per salire)
+    arrival[i + 3*N_USERS] - (arrival[i + 2*N_USERS] + service[i+2*N_USERS]) <= MaxRideTime
+);
+
+% ------------------------------------------------------------------------------
+% F. TIGHTENING DELLE FINESTRE TEMPORALI (Ottimizzazione)
+% ------------------------------------------------------------------------------
+% Sfruttiamo il MaxRideTime per restringere le finestre temporali PRIMA della ricerca.
+% Se devo scendere entro le 10:00 e il viaggio dura max 30 min, devo salire entro le 9:30.
+
+constraint forall(i in 1..N_USERS)(
+    % ANDATA: Il pickup non può avvenire troppo presto rispetto al drop reale
+    arrival[i] >= arrival[i + N_USERS] - MaxRideTime - service[i]
+    /\
+    % RITORNO
+    arrival[i + 2*N_USERS] >= arrival[i + 3*N_USERS] - MaxRideTime - service[i+2*N_USERS]
+);
 
 % ==============================================================================
-% 5. FUNZIONE OBIETTIVO E STRATEGIA DI RICERCA
+% 5. FUNZIONE OBIETTIVO E STRATEGIA DI RICERCA (Updated: Vehicle Minimization)
 % ==============================================================================
 
-% OBIETTIVO: Minimizzare la somma totale dei km percorsi dalla flotta.
+% 1. Calcolo della Distanza Totale (come prima)
 var int: total_dist = sum(i in TotalTrip union STARTS)(
     real_dist[node_location[i], node_location[next[i]]]
 );
 
-% STRATEGIA DI RICERCA (Search Annotation)
-% next: Variabile su cui facciamo branching (è la variabile strutturale).
-% first_fail: Scegliamo la variabile con il dominio più piccolo (Fail-First Principle).
-%             Affrontiamo subito i nodi critici con poche scelte.
-% indomain_split: Invece di provare valori a caso (random), dividiamo il dominio a metà (Bisezione).
-%                 Permette di scartare metà delle opzioni in un colpo solo se portano a conflitti.
-% complete: Esplorazione completa dell'albero di ricerca.
+% 2. Calcolo Veicoli Usati
+% Un veicolo 'k' è considerato "usato" se il suo nodo START non punta direttamente al suo nodo END.
+% Se next[Start] == End, il veicolo è rimasto fermo al deposito.
+var int: used_vehicles_count = sum(k in 1..K)(
+    bool2int(next[N_TotalTrip + k] != N_TotalTrip + K + k)
+);
 
+% 3. Parametro di Penalità (COSTO FISSO)
+% Questo valore deve essere superiore alla massima distanza che sei disposto a percorrere 
+% pur di risparmiare un veicolo. 
+% 10000 = "Attivare un'auto costa come fare 10km a vuoto".
+int: vehicle_usage_cost = 10000; 
 
-% CONFIGURAZIONE CON GEOCODE
-%solve 
-%    :: int_search(next, first_fail, indomain_split, complete)
-%    minimize total_dist;
+% 4. Nuova Funzione Obiettivo Gerarchica
+% Minimizza prima i veicoli (grazie al peso alto), poi i km.
+var int: total_cost = total_dist + (used_vehicles_count * vehicle_usage_cost);
+
+% STRATEGIA DI RICERCA
+%configurazione GECODE
+solve 
+    :: int_search(next, first_fail, indomain_split, complete)
+    minimize total_cost;
 
 %CONFIGURAZIONE CON CHUFFED
 % Chuffed beneficia della "free_search" (decide lui l'euristica migliore)
 % Manteniamo i restart perché aiutano a uscire dai minimi locali.
+%solve minimize total_dist;
 
-solve minimize total_dist;
 
 % OUTPUT FORMATTATO
+
 output [
+    "Veicoli Usati: \(used_vehicles_count)\n" ++
     "Distanza Totale: \(total_dist)\n" ++
+    "COSTO TOTALE (Obj): \(total_cost)\n" ++
+    "----------\n" ++
     "Percorsi (next): \(next)\n" ++
     "Orari Arrivo: \(arrival)\n" ++
     "Veicoli assegnati: \(vehicle)\n"
 ];
+
+
+

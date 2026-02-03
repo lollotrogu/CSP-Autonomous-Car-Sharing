@@ -1,117 +1,141 @@
-import math
-import time
-from geopy.geocoders import Nominatim
-from geopy.exc import GeocoderTimedOut
+import requests
+import json
 
-# --- 1. CONFIGURAZIONE ---
+# ==============================================================================
+# 1. COORDINATE CERTIFICATE (Prese manualmente da Google Maps)
+# ==============================================================================
+# Non usiamo più il Geocoder automatico per evitare errori di omonimia.
 
-# Indirizzi esatti per garantire il successo del Geocoding
-ADDRESSES = [
-    "Piazza Garibaldi, Parma, Italy",            # 1. HUB
-    "Piazzale Carlo Alberto Dalla Chiesa, Parma, Italy", # 2. Stazione FS
-    "Parco Area delle Scienze, 59/A, Parma, Italy", # 3. Campus (Ingegneria/Scienze)
-    "Via Antonio Gramsci, 14, Parma, Italy",     # 4. Ospedale Maggiore
-    "Viale Partigiani d'Italia, 1, Parma, Italy", # 5. Stadio Tardini
-    "Largo Piero Calamandrei, Parma, Italy",     # 6. Barilla Center
-    "Via Licinio Ferretti, 50A, Parma, Italy",   # 7. Aeroporto Verdi
-    "Parco Ducale, Parma, Italy",                # 8. Parco Ducale
-    "Via San Leonardo, 69/A, Parma, Italy",      # 9. Centro Torri
-    "Viale delle Rimembranze, 5, Parma, Italy",  # 10. Cittadella
-    "Via Carlo Magno, 1A, Parma, Italy"          # 11. EFSA
+NODES = [
+    # 1. HUB Piazza Garibaldi (Centro esatto)
+    {"name": "HUB_Piazza_Garibaldi", "lat": 44.801485, "lon": 10.327904},
+    
+    # 2. Stazione FS (Piazzale Dalla Chiesa)
+    {"name": "Stazione_FS",          "lat": 44.808575, "lon": 10.328464},
+    
+    # 3. Campus Scienze (Sud, Via Langhirano)
+    {"name": "Campus_Scienze",       "lat": 44.765620, "lon": 10.308253},
+    
+    # 4. Ospedale Maggiore (Ovest, Via Gramsci)
+    {"name": "Ospedale_Maggiore",    "lat": 44.804364, "lon": 10.306915},
+    
+    # 5. Stadio Tardini (Est)
+    {"name": "Stadio_Tardini",       "lat": 44.796120, "lon": 10.337580},
+    
+    # 6. Barilla Center (Est)
+    {"name": "Barilla_Center",       "lat": 44.795856, "lon": 10.339674},
+    
+    # 7. Aeroporto Verdi (Nord-Ovest)
+    {"name": "Aeroporto",            "lat": 44.823485, "lon": 10.295280},
+    
+    # 8. Parco Ducale (Centro-Nord)
+    {"name": "Parco_Ducale",         "lat": 44.806655, "lon": 10.321685},
+    
+    # 9. Centro Torri (Nord, Via San Leonardo)
+    {"name": "Centro_Torri",         "lat": 44.825832, "lon": 10.335607},
+    
+    # 10. Cittadella (Sud, Viale Rimembranze)
+    {"name": "Cittadella",           "lat": 44.790757, "lon": 10.330810},
+    
+    # 11. EFSA (Viale Piacenza/Stazione)
+    {"name": "EFSA",                 "lat": 44.810500, "lon": 10.323500}
 ]
 
-# Nomi brevi per i commenti nel DZN
-NAMES = [
-    "HUB_Piazza_Garibaldi", "Stazione_FS", "Campus_Scienze", 
-    "Ospedale_Maggiore", "Stadio_Tardini", "Barilla_Center", 
-    "Aeroporto", "Parco_Ducale", "Centro_Torri", "Cittadella", "EFSA"
-]
-
-SPEED_KMH = 20.0  # Velocità media car sharing urbano
 OUTPUT_FILENAME = "parma_live.dzn"
 
-# --- 2. FUNZIONI ---
+# ==============================================================================
+# 2. FUNZIONI
+# ==============================================================================
 
-def get_coordinates():
-    """Scarica le coordinate usando l'API Nominatim"""
-    geolocator = Nominatim(user_agent="parma_car_sharing_project_student_v1")
-    coords = []
+def get_osrm_matrix_fixed():
+    print("--- Contatto OSRM per le distanze reali... ---")
     
-    print("--- INIZIO CHIAMATE API GEOCONDING ---")
-    for i, addr in enumerate(ADDRESSES):
-        print(f"Ricerca coordinate per: {NAMES[i]}...")
-        try:
-            location = geolocator.geocode(addr)
-            if location:
-                coords.append((location.latitude, location.longitude))
-                print(f"   -> Trovato: {location.latitude:.5f}, {location.longitude:.5f}")
-            else:
-                print(f"   -> ERRORE: Indirizzo non trovato! Uso coordinate Hub.")
-                coords.append((44.8015, 10.3280)) # Fallback su Garibaldi
-            
-            # Pausa per rispettare la policy di Nominatim (massimo 1 req/sec)
-            time.sleep(1.2) 
-            
-        except (GeocoderTimedOut, Exception) as e:
-            print(f"   -> ERRORE API: {e}. Uso coordinate Hub.")
-            coords.append((44.8015, 10.3280))
-            
-    print("--- FINE API ---\n")
-    return coords
-
-def haversine(lat1, lon1, lat2, lon2):
-    """Calcola distanza km con formula di Haversine + correzione stradale"""
-    R = 6371.0
-    dlat = math.radians(lat2 - lat1)
-    dlon = math.radians(lon2 - lon1)
-    a = (math.sin(dlat / 2) ** 2 +
-         math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) *
-         math.sin(dlon / 2) ** 2)
-    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-    return R * c * 1.3 # Fattore 1.3 per stimare percorso stradale
-
-# --- 3. MAIN ---
-
-if __name__ == "__main__":
-    # 1. Prendi Coordinate (API)
-    coordinates = get_coordinates()
-    n = len(coordinates)
+    # Costruiamo la stringa coordinate: "lon,lat;lon,lat;..."
+    coords_str = ";".join([f"{n['lon']},{n['lat']}" for n in NODES])
     
-    # 2. Prepara stringhe DZN
-    dist_str_list = []
-    time_str_list = []
+    url = f"http://router.project-osrm.org/table/v1/driving/{coords_str}?annotations=distance,duration"
     
-    for i in range(n):
-        row_d = []
-        row_t = []
-        for j in range(n):
-            if i == j:
-                d, t = 0.0, 0
-            else:
-                d = haversine(coordinates[i][0], coordinates[i][1], 
-                              coordinates[j][0], coordinates[j][1])
-                t = int(round((d / SPEED_KMH) * 60))
-                if t < 2: t = 2 # Minimo tecnico
-            
-            row_d.append(f"{d:.2f}")
-            row_t.append(f"{t}")
+    try:
+        response = requests.get(url)
+        data = response.json()
         
-        # Formattazione riga MiniZinc
-        separator = " |" if i < n-1 else " |];"
-        dist_str_list.append(", ".join(row_d) + separator)
-        time_str_list.append(", ".join(row_t) + separator)
+        if data.get('code') != 'Ok':
+            print("Errore OSRM:", data.get('code'))
+            return None, None
 
-    # 3. Scrivi File
-    with open(OUTPUT_FILENAME, "w") as f:
-        f.write(f"% Generato automaticamente dallo script Python con API Nominatim\n")
-        f.write(f"num_locations = {n};\n\n")
+        raw_dist = data['distances'] # Metri (float)
+        raw_dur = data['durations']  # Secondi (float)
+        
+        matrix_dist = []
+        matrix_time = []
+        
+        for r in range(len(raw_dist)):
+            row_d = []
+            row_t = []
+            for c in range(len(raw_dist[r])):
+                val_d = raw_dist[r][c]
+                val_t = raw_dur[r][c]
+                
+                # Conversione in Interi
+                d_int = int(round(val_d))       # Metri
+                t_int = int(round(val_t / 60))  # Minuti
+                
+                # Correzione minima: se c'è strada (>500m) metti almeno 1 min
+                if d_int > 500 and t_int == 0:
+                    t_int = 1
+                
+                row_d.append(d_int)
+                row_t.append(t_int)
+            
+            matrix_dist.append(row_d)
+            matrix_time.append(row_t)
+            
+        print("-> Matrice scaricata correttamente.")
+        return matrix_dist, matrix_time
+
+    except Exception as e:
+        print("Errore connessione:", e)
+        return None, None
+
+def write_dzn_file(filename, dist_matrix, time_matrix):
+    print(f"Scrittura file {filename}...")
+    
+    with open(filename, "w") as f:
+        f.write(f"% File Dati Topologici Parma (Coordinate REALI Hardcoded)\n")
+        f.write(f"num_locations = {len(NODES)};\n\n")
         
         f.write("% Locations:\n")
-        for i, name in enumerate(NAMES):
-             f.write(f"% {i+1}: {name} ({ADDRESSES[i]})\n")
+        for i, node in enumerate(NODES):
+             f.write(f"% {i+1}: {node['name']}\n")
         f.write("\n")
         
-        f.write("dist = [| " + "\n        ".join(dist_str_list) + "\n\n")
-        f.write("travel_time = [| " + "\n               ".join(time_str_list) + "\n")
+        # Scrittura Distanze
+        f.write("real_dist = [|\n")
+        for row in dist_matrix:
+            line = ", ".join(str(x) for x in row)
+            f.write(f" {line} |\n")
+        f.write("|];\n\n")
+        
+        # Scrittura Tempi
+        f.write("real_time = [|\n")
+        for row in time_matrix:
+            line = ", ".join(str(x) for x in row)
+            f.write(f" {line} |\n")
+        f.write("|];\n")
+        
+    print("FATTO! File .dzn generato.")
+
+# ==============================================================================
+# 3. MAIN
+# ==============================================================================
+
+if __name__ == "__main__":
+    d_mat, t_mat = get_osrm_matrix_fixed()
     
-    print(f"File '{OUTPUT_FILENAME}' creato con successo!")
+    if d_mat and t_mat:
+        write_dzn_file(OUTPUT_FILENAME, d_mat, t_mat)
+        
+        # VERIFICA IMMEDIATA
+        print("\n--- VERIFICA DATI ---")
+        print(f"Hub -> Stazione: {d_mat[0][1]} metri (Dovrebbe essere ~1000-1500m)")
+        print(f"Hub -> Campus:   {d_mat[0][2]} metri (Dovrebbe essere ~5000-6000m)")
