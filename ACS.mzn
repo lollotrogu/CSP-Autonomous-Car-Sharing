@@ -4,14 +4,15 @@ include "globals.mzn";
 % 1. PARAMETRI DI INPUT (Dal file .dzn)
 % ==========================================
 
+int: N_LOCS = 5; % Dimensione fissa mappa
+
+% Matrici 5x5 di interi (Metri e Minuti)
+array[1..N_LOCS, 1..N_LOCS] of int: real_dist; 
+array[1..N_LOCS, 1..N_LOCS] of int: real_time;
 int: K;          % Numero Auto
 int: N_USERS;    % Numero Utenti
 int: C;          % Capacità (4 posti)
 
-% Dati della Mappa Reale (11x11)
-% Questi sono i dati che prima davano errore: ora li dichiariamo correttamente.
-array[1..11, 1..11] of float: real_dist;
-array[1..11, 1..11] of int: real_time;
 
 % LOGICA -NODI/EVENTI
 % Definiamo i nodi del grafo logico
