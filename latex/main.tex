@@ -82,43 +82,33 @@ Ogni utente richiede due viaggi completi nell'arco della giornata:
 \end{enumerate}
 
 \section{Acquisizione Dati: Il Dataset Parma}
-Per garantire la verosimiglianza delle simulazioni e la validità pratica dei risultati, il modello non utilizza distanze casuali. È stato costruito un dataset topologico specifico, denominato \texttt{parma\_live.dzn}, mappando la geografia reale della città di Parma.
+Per garantire la verosimiglianza delle simulazioni e la validità pratica dei risultati, il modello non utilizza distanze casuali. È stato costruito un dataset topologico specifico mappando la geografia reale della città di Parma.
 
-Abbiamo selezionato 11 \textbf{Punti di Interesse (POI)} strategici, che rappresentano i nodi del grafo fisico. Il nodo 1 (Piazza Garibaldi) è stato designato come \textbf{Hub Centrale} per la partenza e il rientro dei veicoli a fine turno.
+Abbiamo selezionato 5 \textbf{Punti di Interesse (POI)} strategici, che rappresentano i nodi del grafo fisico. Il nodo 1 (Piazza Garibaldi) è stato designato come \textbf{Hub Centrale} per la partenza e il rientro dei veicoli a fine turno.
 
-La Tabella \ref{tab:locations} riporta l'elenco completo dei nodi, mentre la loro disposizione spaziale è visualizzata graficamente nella Figura \ref{fig:map}.
+La Tabella \ref{tab:locations} riporta l'elenco completo dei nodi.
 
 \begin{table}[H]
     \centering
     \small
     \begin{tabular}{|c|l|l|l|}
     \hline
-    \textbf{ID} & \textbf{Nome Nodo} & \textbf{Tipologia} & \textbf{Indirizzo Reale (Geocoded)} \\ \hline
-    1 & HUB Piazza Garibaldi & Hub Centrale & Piazza Garibaldi \\ \hline
-    2 & Stazione FS & Trasporti & Piazzale C.A. Dalla Chiesa \\ \hline
-    3 & Campus Scienze & Università & Parco Area delle Scienze \\ \hline
-    4 & Ospedale Maggiore & Sanità & Via Antonio Gramsci \\ \hline
-    5 & Stadio Tardini & Sport/Eventi & Viale Partigiani d'Italia \\ \hline
-    6 & Barilla Center & Commerciale & Largo Piero Calamandrei \\ \hline
-    7 & Aeroporto Verdi & Trasporti & Via Licinio Ferretti \\ \hline
-    8 & Parco Ducale & Svago & Parco Ducale \\ \hline
-    9 & Centro Torri & Commerciale & Via San Leonardo \\ \hline
-    10 & Cittadella & Svago & Viale delle Rimembranze \\ \hline
-    11 & EFSA & Istituzionale & Via Carlo Magno \\ \hline
+    \textbf{ID} & \textbf{Nome Nodo} & \textbf{Tipologia} & \textbf{Distanza dall'Hub} \\ \hline
+    1 & HUB Piazza Garibaldi & Hub Centrale & 0 m \\ \hline
+    2 & Stazione FS & Trasporti & 1600 m \\ \hline
+    3 & Campus Scienze & Università & 4500 m \\ \hline
+    4 & Ospedale Maggiore & Sanità & 2400 m \\ \hline
+    5 & Barilla Center & Commerciale & 1400 m \\ \hline
     \end{tabular}
-    \caption{Mappatura dei nodi fisici della città di Parma utilizzati per il calcolo delle distanze reali.}
+    \caption{Mappatura dei 5 nodi fisici della città di Parma utilizzati nel modello.}
     \label{tab:locations}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    % NOTA: Assicurati che il file immagine sia nella cartella corretta
-    \includegraphics[width=0.95\textwidth]{Parma-map.png}
-    \caption{Rappresentazione topologica dei nodi del grafo nella città di Parma. L'Hub (nodo 1, in rosso) è situato in posizione centrale rispetto agli altri POI (in blu), evidenziando la struttura a stella delle connessioni virtuali verso il deposito.}
-    \label{fig:map}
-\end{figure}
-
-Per ogni coppia di nodi $(i, j)$, la distanza è stata calcolata utilizzando le coordinate GPS reali (latitudine, longitudine) ottenute tramite API di geocoding (Nominatim/OpenStreetMap).
+Le distanze tra ogni coppia di nodi sono state calcolate utilizzando dati reali da Google Maps, assumendo una velocità media di 20 km/h come da specifica del problema. I tempi di percorrenza sono calcolati come:
+\begin{equation}
+    t_{ij} = \left\lceil \frac{d_{ij}}{333} \right\rceil + 2 \text{ minuti}
+\end{equation}
+dove $d_{ij}$ è la distanza in metri e 333 m/min corrisponde a 20 km/h.
 
 \section{Modellazione Logica: Il Grafo degli Eventi}
 Una delle sfide principali è stata la traduzione della mappa fisica in un modello logico gestibile dal solver. Abbiamo adottato un approccio basato su \textbf{Eventi} (o Nodi Logici).
@@ -148,65 +138,78 @@ Il modello Minizinc utilizza quattro array di variabili principali per definire 
 \end{itemize}
 
 \section{Vincoli del Modello}
-Il cuore del programma è definito dai vincoli (Constraint Programming), che traducono le regole operative in relazioni matematiche.
+Il cuore del programma è definito dai vincoli (Constraint Programming), che traducono le regole operative in relazioni matematiche. Il modello è organizzato in 9 sezioni di vincoli.
 
-\subsection{Vincoli di Routing (Percorso)}
-Per garantire un percorso valido, utilizziamo il vincolo globale \texttt{alldifferent} sui successori, escludendo i nodi terminali che formano un cappio su se stessi.
+\subsection{Vincoli di Routing: Giant Tour con Circuit}
+L'approccio adottato è il \textbf{Giant Tour}: tutti i veicoli sono concatenati in un unico circuito hamiltoniano tramite il vincolo globale \texttt{circuit()}.
+
+\begin{equation}
+    \texttt{circuit}(next)
+\end{equation}
+
+Questo garantisce che ogni nodo sia visitato esattamente una volta. Per separare i percorsi dei singoli veicoli, introduciamo dei \textbf{ponti virtuali} a costo zero:
+
+\begin{equation}
+    next[END_k] = START_{k+1} \quad \forall k \in \{1, \dots, K-1\}
+\end{equation}
+
+L'ultimo veicolo chiude il circuito: $next[END_K] = START_1$.
+
+\paragraph{Coerenza del Veicolo:}
+Se non siamo su un ponte virtuale, il successore deve essere servito dallo stesso veicolo:
+\begin{equation}
+    i \notin ENDS \implies vehicle[next[i]] = vehicle[i]
+\end{equation}
+
+\paragraph{Vincolo di Coupling:}
+Per ogni utente, pickup e dropoff della stessa tratta sono serviti dallo stesso veicolo:
 \begin{align}
-    \texttt{alldifferent}([next[i] \mid i \in Tasks \cup Starts]) \\
-    \forall i \in Ends, \quad next[i] = i
+    vehicle[i] &= vehicle[i + N_{users}] \quad \text{(Andata)} \\
+    vehicle[i + 2N_{users}] &= vehicle[i + 3N_{users}] \quad \text{(Ritorno)}
 \end{align}
-Inoltre, nessun evento può avere come successore un nodo di partenza (Start), poiché i veicoli non possono rientrare nel deposito di partenza una volta usciti:
-\[ \forall i, \quad next[i] \notin Starts \]
 
 \subsection{Vincoli Temporali e Precedenze}
-Ogni evento ha una finestra temporale rigorosa $[early_i, late_i]$:
+Ogni evento ha una finestra temporale rigorosa $[early_i, late_i]$ (±30 minuti dall'orario richiesto):
 \[ early_i \le arrival[i] \le late_i \]
-Il tempo scorre in avanti lungo il percorso. L'arrivo al nodo successivo dipende dall'arrivo attuale, dal tempo di servizio e dal tempo di viaggio reale:
-\[ arrival[next[i]] \ge arrival[i] + service[i] + real\_time[node\_location[i], node\_location[next[i]]] \]
+
+\paragraph{Consistenza Temporale con Reset:}
+Il tempo si propaga lungo il percorso, ma sui ponti virtuali avviene un \textbf{reset} (cambio veicolo):
+\begin{equation}
+    arrival[next[i]] \ge 
+    \begin{cases}
+        early[next[i]] & \text{se } i \in ENDS \\
+        arrival[i] + service[i] + t_{i,next[i]} & \text{altrimenti}
+    \end{cases}
+\end{equation}
 
 \paragraph{Precedenze Intra-Viaggio (Pickup $\to$ Drop):}
-Il passeggero deve essere caricato prima di essere scaricato:
-\[ arrival[Pickup] < arrival[Drop] \]
+\[ arrival[Drop] \ge arrival[Pickup] + service + t_{pickup,drop} \]
 
 \paragraph{Precedenze Inter-Viaggio (Andata $\to$ Ritorno):}
-Il viaggio di ritorno non può iniziare prima che sia concluso il viaggio di andata per lo stesso utente:
 \[ arrival[Drop_{Andata}] < arrival[Pickup_{Ritorno}] \]
+
+\paragraph{Maximum Ride Time:}
+Per garantire qualità del servizio, il tempo in auto è limitato a:
+\begin{equation}
+    arrival[Drop] \le arrival[Pickup] + service + 2 \cdot t_{diretto} + 30
+\end{equation}
 
 \subsection{Vincoli di Capacità}
 La variabile \texttt{load} traccia i passeggeri a bordo. Il dominio $0..C$ (dove $C=4$) impedisce il sovraccarico.
-\begin{align}
-    load[next[i]] = load[i] + demand[next[i]] \\
-    \forall k \in Starts, \quad load[k] = 0 \\
-    \forall k \in Ends, \quad load[k] = 0
-\end{align}
-I veicoli devono quindi tassativamente partire vuoti e rientrare vuoti al deposito finale.
-
-\subsection{Vincoli di Accoppiamento (Coupling)}
-Per garantire la coerenza del servizio, il veicolo che effettua il pickup deve essere lo stesso che effettua il drop-off per quella specifica tratta (Andata o Ritorno):
-\[ vehicle[Pickup] = vehicle[Drop] \]
-Inoltre, la variabile \texttt{vehicle} si propaga lungo il percorso del grafo:
-\[ vehicle[next[i]] = vehicle[i] \]
+\begin{equation}
+    load[next[i]] = 
+    \begin{cases}
+        0 & \text{se } i \in ENDS \text{ (reset)} \\
+        load[i] + demand[next[i]] & \text{altrimenti}
+    \end{cases}
+\end{equation}
+Tutti i veicoli partono vuoti: $\forall k \in STARTS, \; load[k] = 0$.
 
 \section{Evoluzione del Modello e Ottimizzazioni}
-Per far fronte alla complessità computazionale intrinseca del Vehicle Routing Problem (NP-Hard), il modello base è stato arricchito con tre tecniche avanzate di \textit{Constraint Programming}. Queste aggiunte mirano a ridurre lo spazio di ricerca e migliorare la capacità di propagazione del solver Gecode.
-
-\subsection{Channeling e Doppia Vista (Inverse Constraint)}
-È stata introdotta una variabile decisionale ridondante $prev_i$, che rappresenta il predecessore del nodo $i$. Questa variabile è legata alla variabile standard di routing $next_i$ tramite un vincolo di \textit{Channeling} bidirezionale.
-Mentre $next_i$ definisce il grafo in avanti, $prev_i$ permette al solver di ragionare all'indietro. 
-
-\begin{equation}
-    next_i = j \iff prev_j = i \quad \forall i, j \in \mathcal{V}
-\end{equation}
-
-In MiniZinc, questo è implementato tramite il vincolo globale:
-\begin{verbatim}
-constraint inverse(next, prev);
-\end{verbatim}
-Questo permette una propagazione più forte: se un arco $(i, j)$ viene rimosso dal dominio di $next_i$, viene istantaneamente rimosso anche dal dominio di $prev_j$.
+Per far fronte alla complessità computazionale intrinseca del Vehicle Routing Problem (NP-Hard), il modello base è stato arricchito con tecniche avanzate di \textit{Constraint Programming}. Queste aggiunte mirano a ridurre lo spazio di ricerca e migliorare la capacità di propagazione del solver.
 
 \subsection{Pre-processing degli Archi Impossibili (Arc Filtering)}
-Prima di avviare la ricerca, viene applicato un filtro statico per eliminare gli archi che violerebbero le finestre temporali (\textit{Time Windows}) anche nello scenario più ottimistico (Best Case Scenario).
+Prima di avviare la ricerca, viene applicato un filtro statico per eliminare gli archi che violerebbero le finestre temporali (\textit{Time Windows}) anche nello scenario più ottimistico.
 Dati $e_i$ (early time) del nodo di partenza, $s_i$ (tempo di servizio), $t_{ij}$ (tempo di viaggio) e $l_j$ (late time) del nodo di destinazione, un arco $(i, j)$ è inammissibile se:
 
 \begin{equation}
@@ -215,93 +218,59 @@ Dati $e_i$ (early time) del nodo di partenza, $s_i$ (tempo di servizio), $t_{ij}
 
 Questo vincolo riduce drasticamente la dimensione dei domini delle variabili $next$, prevenendo l'esplorazione di rami destinati al fallimento.
 
-\subsection{Rottura delle Simmetrie (Symmetry Breaking)}
-Poiché i veicoli della flotta $\mathcal{K}$ sono omogenei (identica capacità e velocità), le permutazioni dei veicoli portano a soluzioni equivalenti che aumentano inutilmente lo spazio di ricerca (fattore $K!$).
-È stato introdotto un vincolo per imporre un ordinamento lessicografico nell'utilizzo della flotta: il veicolo $k+1$ non può essere utilizzato se il veicolo $k$ è rimasto inutilizzato (vuoto).
+\subsection{Vincoli Ridondanti per Propagazione}
+Sono stati aggiunti vincoli logicamente implicati che aiutano il solver a potare prima lo spazio di ricerca:
 
-Definendo $S_k$ come il nodo Start e $E_k$ come il nodo End del veicolo $k$:
+\paragraph{Lower Bound sulla Distanza:}
+La distanza minima possibile è la somma delle distanze dirette pickup$\to$dropoff:
 \begin{equation}
-    (next_{S_k} = E_k) \implies (next_{S_{k+1}} = E_{k+1}) \quad \forall k \in \{1, \dots, K-1\}
+    total\_dist \ge \sum_{i=1}^{N} \left( d_{pickup_i, drop_i}^{andata} + d_{pickup_i, drop_i}^{ritorno} \right)
 \end{equation}
 
-% ============================================================
-% SEZIONE 2: ANALISI DEI RISULTATI
-% ============================================================
+\paragraph{Upper Bound sui Passeggeri Contemporanei:}
+In ogni istante $t$, il numero totale di passeggeri a bordo non può superare $K \times C$:
+\begin{equation}
+    \forall t \in \{0, 60, 120, \dots, 1440\}: \quad \sum_{i} \mathbb{1}[arrival_i \le t < arrival_{drop_i}] \le K \cdot C
+\end{equation}
+Il campionamento ogni 60 minuti riduce l'overhead computazionale.
 
-\section{Analisi Sperimentale dei Risultati}
-Il modello ottimizzato è stato sottoposto a un benchmark composto da 100 istanze di complessità crescente, variando il numero di utenti da 2 a 31. 
-Per valutare l'efficacia delle diverse tecnologie di risoluzione, i test sono stati eseguiti confrontando due solver:
-\begin{itemize}
-    \item \textbf{Gecode:} Solver basato su Constraint Programming (CP) classica con propagazione su domini finiti.
-    \item \textbf{Chuffed:} Solver basato su \textit{Lazy Clause Generation} (LCG), che combina la propagazione CP con l'apprendimento di clausole (SAT).
-\end{itemize}
-Per entrambi i solver è stato impostato un Time Limit di 60 secondi.
+\subsection{Rottura delle Simmetrie (Symmetry Breaking)}
+Poiché i veicoli della flotta sono omogenei, le permutazioni portano a soluzioni equivalenti (fattore $K!$). Sono stati introdotti due vincoli:
 
-% ------------------------------------------------------------
-% ANALISI GECODE
-% ------------------------------------------------------------
-\subsection{Prestazioni con Gecode (CP Classica)}
+\paragraph{Ordinamento per Primo Servizio:}
+Il veicolo $k$ serve il suo primo utente prima del veicolo $k+1$:
+\begin{equation}
+    \min_{i: vehicle_i = k} arrival_i \le \min_{i: vehicle_i = k+1} arrival_i
+\end{equation}
 
-Per la risoluzione con Gecode, la strategia di ricerca è stata configurata utilizzando l'euristica \texttt{indomain\_split}. Questa scelta si è rivelata determinante sui domini temporali ampi (0-1440 minuti): a differenza dell'assegnazione sequenziale, la \textbf{bisezione del dominio} permette al solver di scartare intere porzioni di orari inammissibili in un solo colpo (\textit{pruning massivo}), accelerando la convergenza.
+\paragraph{Veicoli Inutilizzati in Fondo:}
+Se il veicolo $k$ non serve nessuno, tutti i veicoli successivi devono essere inutilizzati:
+\begin{equation}
+    (next_{S_k} = E_k) \implies \forall k' > k: (next_{S_{k'}} = E_{k'})
+\end{equation}
 
-Come evidenziato dai dati sperimentali (Fig. \ref{fig:gecode_time}), il comportamento di Gecode delinea tre fasi operative:
+\subsection{Strategia di Ricerca "Turbo"}
+La ricerca è stata ottimizzata per gestire istanze di grandi dimensioni, strutturata in 3 fasi sequenziali:
 
 \begin{enumerate}
-    \item \textbf{Zona di Ottimalità (2-5 Utenti):} 
-    Per le istanze piccole, il modello identifica la soluzione ottima globale in tempi ridotti ($< 1s$ per 4 utenti).
+    \item \textbf{Routing Intelligente:} \texttt{dom\_w\_deg} + \texttt{indomain\_split} sulle variabili $next$.
     
-    \item \textbf{Zona Sub-Ottimale / TIMEOUT(SAT) (6-15 Utenti):}
-    Si osserva una transizione critica tra i 5 e i 6 utenti. Il solver raggiunge il limite di 60 secondi, ma lo stato finale \texttt{TIMEOUT(SAT)} indica che è riuscito a trovare almeno una soluzione valida e a ottimizzarla parzialmente, garantendo un piano di viaggio utilizzabile.
+    L'euristica \texttt{dom\_w\_deg} (domain over weighted degree) è più potente di \texttt{first\_fail} perché "impara" dai fallimenti passati: attacca prioritariamente i nodi che causano più conflitti. La scelta \texttt{indomain\_split} (bisezione del dominio) permette di scartare intere porzioni di valori inammissibili in un solo colpo.
     
-    \item \textbf{Zona di Saturazione (17+ Utenti):}
-    Oltre i 16 utenti, lo spazio combinatorio esplode. In 60 secondi, l'approccio esatto non riesce a identificare una prima soluzione ammissibile (\texttt{TIMEOUT}).
+    \item \textbf{Scheduling Tempi:} \texttt{first\_fail} + \texttt{indomain\_min} sulle variabili $arrival$.
+    
+    Per i tempi, \texttt{first\_fail} rimane efficace perché le finestre temporali sono molto vincolate.
+    
+    \item \textbf{Clustering Veicoli:} \texttt{input\_order} + \texttt{indomain\_min} sulle variabili $vehicle$.
 \end{enumerate}
 
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.8\textwidth]{gecode/1_time_vs_users_gecode.png}
-    \caption{Gecode: Tempo di risoluzione al variare del numero di utenti. Si nota il "muro" dei 60s raggiunto a partire da 6 utenti.}
-    \label{fig:gecode_time}
-\end{figure}
-
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.8\textwidth]{gecode/2_solver_reliability_gecode.png}
-    \caption{Gecode: Distribuzione degli stati. Il solver garantisce soluzioni valide (Optimal + SAT) per circa il 50\% del dataset.}
-    \label{fig:gecode_reliability}
-\end{figure}
-
-% ------------------------------------------------------------
-% ANALISI CHUFFED
-% ------------------------------------------------------------
-\subsection{Prestazioni con Chuffed (Lazy Clause Generation)}
-
-L'utilizzo di Chuffed ha introdotto un miglioramento drastico delle prestazioni grazie alla tecnica del \textit{Clause Learning}. A differenza di Gecode, che "dimentica" le cause dei fallimenti (backtracking standard), Chuffed apprende dai conflitti generando nuove regole (nogoods) che tagliano vaste porzioni dell'albero di ricerca.
-
+\paragraph{Restart Geometrico:}
+Invece di \texttt{restart\_luby(250)}, utilizziamo \texttt{restart\_geometric(1.5, 250)}:
 \begin{itemize}
-    \item \textbf{Estensione della Zona di Ottimalità:} 
-    Chuffed ha esteso la capacità di trovare l'ottimo globale da 5 utenti fino a \textbf{12 utenti}. 
-    Il confronto sui tempi è netto: l'istanza con 7 utenti, che mandava Gecode in timeout (60s), viene risolta da Chuffed all'ottimo in soli \textbf{0.17 secondi}.
-    
-    \item \textbf{Comportamento sulle Grandi Istanze:}
-    Sebbene Chuffed sia molto più veloce sulle istanze medie, sulle istanze "giganti" (17+ utenti) tende a restituire \texttt{TIMEOUT} senza soluzione. Questo comportamento "tutto o niente" differisce da Gecode, che spesso riesce a fornire una soluzione sub-ottima (\texttt{SAT}). Ciò suggerisce che Chuffed è imbattibile per l'ottimizzazione esatta entro il range operativo, ma paga un overhead di apprendimento su spazi di ricerca eccessivamente vasti dove fatica a convergere su una prima soluzione ammissibile.
+    \item Parte con un limite di 250 fallimenti
+    \item Aumenta il limite del 50\% ad ogni restart (fattore 1.5)
+    \item Permette al solver di andare "in profondità" quando necessario, evitando restart troppo frequenti
 \end{itemize}
 
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.8\textwidth]{chuffed/1_time_vs_users_chuffed.png}
-    \caption{Chuffed: Tempo di risoluzione. La curva dei tempi rimane "piatta" (prossima allo zero) fino a 11 utenti, ritardando l'esplosione combinatoria rispetto a Gecode.}
-    \label{fig:chuffed_time}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{chuffed/2_solver_reliability_chuffed.png}
-    \caption{Distribuzione degli stati di risoluzione con Chuffed. Si nota una polarizzazione netta: il solver trova l'ottimo globale (\texttt{OPTIMAL}) nella maggior parte dei casi trattabili, ma passa direttamente a \texttt{TIMEOUT} (senza soluzioni intermedie) quando la complessità diventa eccessiva.}
-    \label{fig:chuffed_status}
-\end{figure}
-
-\subsection{Conclusioni}
-L'introduzione dei vincoli di \textit{Symmetry Breaking} e \textit{Arc Filtering}, combinata con la tecnologia LCG di Chuffed, ha permesso di scalare il modello su dimensioni realistiche. Il sistema è ora in grado di pianificare in modo \textbf{ottimo} flotte e percorsi per scenari fino a 12 richieste simultanee in meno di un minuto, un risultato inaccessibile con la sola Constraint Programming pura.
 
 \end{document}

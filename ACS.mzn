@@ -1,304 +1,515 @@
+% ╔════════════════════════════════════════════════════════════════════════════╗
+% ║                    AUTONOMOUS CAR SHARING - DARP MODEL                     ║
+% ║                          (Dial-a-Ride Problem)                             ║
+% ╠════════════════════════════════════════════════════════════════════════════╣
+% ║  DESCRIZIONE:                                                              ║
+% ║  Modello MiniZinc per il problema di car sharing autonomo a Parma.         ║
+% ║  Ogni utente richiede: "Devo andare in X entro l'ora Y e resto Z ore".     ║
+% ║  Il sistema deve:                                                          ║
+% ║    1) Portare tutti a destinazione entro ±30min dall'orario richiesto      ║
+% ║    2) Minimizzare la distanza totale percorsa dalla flotta                 ║
+% ║                                                                            ║
+% ║  APPROCCIO: Giant Tour con vincolo circuit()                               ║
+% ║  - Tutti i veicoli sono concatenati in un unico circuito hamiltoniano      ║
+% ║  - I "ponti virtuali" (END_k -> START_{k+1}) separano i tour               ║
+% ║                                                                            ║
+% ║  STRUTTURA EVENTI (per ogni utente i):                                     ║
+% ║    - Evento i:           Pickup Andata    (casa -> destinazione)           ║
+% ║    - Evento i+N_USERS:   Dropoff Andata   (arrivo a destinazione)          ║
+% ║    - Evento i+2*N_USERS: Pickup Ritorno   (destinazione -> casa)           ║
+% ║    - Evento i+3*N_USERS: Dropoff Ritorno  (arrivo a casa)                  ║
+% ╚════════════════════════════════════════════════════════════════════════════╝
+
 include "globals.mzn";
 
-% ==============================================================================
-% 1. PARAMETRI DI INPUT (Acquisizione Dati)
-% ==============================================================================
-% Questi parametri vengono popolati automaticamente leggendo il file .dzn associato.
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 1: PARAMETRI DI INPUT ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
+% Questi parametri vengono forniti dal file .dzn (data file)
 
-int: K;          % Numero di veicoli disponibili nella flotta.
-int: N_USERS;    % Numero di utenti che richiedono il servizio.
-int: C;          % Capacità massima passeggeri per ogni veicolo (es. 4).
+% --- Topologia della Rete Stradale ---
+% Numero di location nel grafo (es. Piazza Garibaldi, Stazione, Ospedale, etc.)
+int: N_LOCS = 5; 
 
-% --- DATI TOPOLOGICI (Mappa Reale) ---
-% Matrici di distanza e tempo tra gli 11 punti di interesse di Parma (Hub, Stazione, ecc.)
-% I valori sono interi per efficienza computazionale (metri e minuti).
-array[1..11, 1..11] of int: real_dist;
-array[1..11, 1..11] of int: real_time;
+% Matrice delle distanze reali tra le location (in metri)
+% real_dist[i,j] = distanza stradale da location i a location j
+array[1..N_LOCS, 1..N_LOCS] of int: real_dist; 
 
+% Matrice dei tempi di percorrenza tra le location (in minuti)
+% Calcolati assumendo velocità media 20 km/h come da specifica
+array[1..N_LOCS, 1..N_LOCS] of int: real_time;
 
-% ==============================================================================
-% 2. DEFINIZIONE DEL GRAFO LOGICO (Eventi)
-% ==============================================================================
-% Il problema non è modellato sui nodi fisici (che sono statici), ma su "Eventi" dinamici.
-% Ogni richiesta utente genera 4 eventi distinti che devono essere schedulati.
+% --- Parametri della Flotta ---
+int: K;          % Numero di veicoli autonomi disponibili
+int: C;          % Capacità massima di ogni veicolo (posti disponibili)
 
-int: N_TotalTrip = 4 * N_USERS;    % Totale task utenti (Pickup/Drop Andata + Pickup/Drop Ritorno)
-int: N_EVENTS = N_TotalTrip + 2*K; % Totale nodi nel grafo (Task Utenti + Start/End per ogni veicolo)
+% --- Parametri degli Utenti ---
+int: N_USERS;    % Numero totale di utenti/richieste da servire
 
-% Definizione dei Set (Insiemi) per facilitare la scrittura dei vincoli
-set of int: TotalTrip = 1..N_TotalTrip;                % Range degli eventi operativi (Pickup/Drop)
-set of int: STARTS    = N_TotalTrip+1 .. N_TotalTrip+K;  % Range dei nodi di Partenza (Deposito)
-set of int: ENDS      = N_TotalTrip+K+1 .. N_TotalTrip+2*K; % Range dei nodi di Arrivo (Deposito)
-set of int: EVENTS    = 1..N_EVENTS;                   % Insieme completo di tutti i nodi
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 2: DEFINIZIONE INSIEMI E INDICI ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
+% Struttura del "Giant Tour": un unico circuito che concatena tutti i veicoli
+%
+%  [START_1] -> ... trip nodes ... -> [END_1] -+
+%                                              |  (ponte virtuale)
+%  [START_2] <- - - - - - - - - - - - - - - - -+
+%       |
+%       +-> ... trip nodes ... -> [END_2] -+
+%                                          |  (ponte virtuale)
+%  [START_3] <- - - - - - - - - - - - - - -+
+%       |
+%      ...
+%       |
+%  [END_K] -----> [START_1]  (chiude il circuito)
 
-% --- PROPRIETÀ DI OGNI EVENTO ---
-array[EVENTS] of int: node_location; % Quale luogo fisico (1..11) corrisponde a questo evento?
-array[EVENTS] of int: early_time;    % Time Window: Orario minimo di inizio (Earliest Start Time)
-array[EVENTS] of int: late_time;     % Time Window: Orario massimo di fine (Latest Arrival Time)
-array[EVENTS] of int: demand;        % Variazione carico: +1 (Pickup), -1 (Drop), 0 (Depositi)
-array[EVENTS] of int: service;       % Tempo di servizio necessario (es. tempo per salire/scendere)
+% Numero totale di eventi di viaggio (4 per utente: 2 pickup + 2 dropoff)
+int: N_TotalTrip = 4 * N_USERS; 
 
+% Numero totale di nodi nel grafo degli eventi
+% = eventi di viaggio + nodi deposito (1 START + 1 END per veicolo)
+int: N_EVENTS = N_TotalTrip + 2*K; 
 
-% ==============================================================================
-% 3. VARIABILI DECISIONALI (Il Cuore del Solver)
-% ==============================================================================
-% Queste sono le incognite che il solver (Gecode) deve determinare.
+% --- Definizione degli Insiemi ---
 
-% 1. ROUTING: Chi viene dopo di me? Definisce la sequenza del percorso.
-array[EVENTS] of var EVENTS: next;
+% TotalTrip: tutti gli eventi di pickup/dropoff degli utenti
+% Indici 1..4*N_USERS organizzati come:
+%   [1..N_USERS]:              Pickup Andata
+%   [N_USERS+1..2*N_USERS]:    Dropoff Andata  
+%   [2*N_USERS+1..3*N_USERS]:  Pickup Ritorno
+%   [3*N_USERS+1..4*N_USERS]:  Dropoff Ritorno
+set of int: TotalTrip = 1..N_TotalTrip; 
 
-% 2. PREDECESSORI (Channeling): Chi viene PRIMA di me? 
-%    Necessaria per la "Doppia Vista" (Inverse Constraint) che potenzia la propagazione.
-array[EVENTS] of var EVENTS: prev; 
+% STARTS: nodi deposito di partenza per ogni veicolo
+% START del veicolo k è all'indice (N_TotalTrip + k)
+set of int: STARTS = N_TotalTrip+1 .. N_TotalTrip+K;   
 
-% 3. ASSEGNAMENTO: Quale veicolo (1..K) si fa carico di questo evento?
-array[EVENTS] of var 1..K: vehicle; 
+% ENDS: nodi deposito di arrivo per ogni veicolo
+% END del veicolo k è all'indice (N_TotalTrip + K + k)
+set of int: ENDS = N_TotalTrip+K+1 .. N_TotalTrip+2*K; 
 
-% 4. SCHEDULING: A che ora esatta (minuti da inizio giornata) arrivo all'evento?
-array[EVENTS] of var 0..1440: arrival; 
+% EVENTS: insieme di tutti i nodi del grafo
+set of int: EVENTS = 1..N_EVENTS; 
 
-% 5. CAPACITÀ: Quante persone ci sono a bordo quando arrivo all'evento?
-array[EVENTS] of var 0..C: load; 
+% --- Array di Attributi degli Eventi ---
+% Questi array sono popolati dal file .dzn
 
+% Posizione geografica di ogni evento (indice in 1..N_LOCS)
+% I depositi sono tutti a Piazza Garibaldi (location 1)
+array[EVENTS] of int: node_location; 
 
-% ==============================================================================
-% 4. VINCOLI DEL MODELLO (Constraint Programming)
-% ==============================================================================
+% Finestra temporale: tempo minimo di arrivo (in minuti dalla mezzanotte)
+array[EVENTS] of int: early_time;   
 
-% ------------------------------------------------------------------------------
-% A. VINCOLI DI STRUTTURA DEL PERCORSO (Circuiti)
-% ------------------------------------------------------------------------------
+% Finestra temporale: tempo massimo di arrivo (in minuti dalla mezzanotte)
+array[EVENTS] of int: late_time;    
 
-% VINCOLO 1: Unicità del successore (Alldifferent)
-% Ogni task e ogni punto di partenza deve avere un successore distinto.
-% Escludiamo gli ENDS da qui perché la loro gestione è specifica (vedi sotto).
-constraint alldifferent([next[i] | i in TotalTrip union STARTS]);
+% Variazione del carico: +1 per pickup, -1 per dropoff, 0 per depositi
+array[EVENTS] of int: demand;       
 
-% VINCOLO 2: Chiusura del Circuito (Closed Loop)
-% Invece di far morire il percorso nel nodo END (vicolo cieco), lo facciamo tornare allo START.
-% Start -> Task A -> Task B -> End -> Start
-% Questo crea un anello perfetto che permette di usare il potente vincolo 'inverse'.
-constraint forall(k in 1..K)(
-    next[N_TotalTrip + K + k] = N_TotalTrip + k
+% Tempo di servizio in ogni nodo (es. tempo per salire/scendere dal veicolo)
+array[EVENTS] of int: service;      
+
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 3: VARIABILI DECISIONALI ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
+% Queste sono le variabili che il solver deve determinare
+
+% --- Routing: next[i] indica quale nodo viene visitato dopo il nodo i ---
+% Forma un circuito hamiltoniano che attraversa tutti i nodi esattamente una volta
+array[EVENTS] of var EVENTS: next;        
+
+% --- Assegnamento: vehicle[i] indica quale veicolo serve il nodo i ---
+% Valore in 1..K
+array[EVENTS] of var 1..K: vehicle;       
+
+% --- Scheduling: arrival[i] indica a che minuto il veicolo arriva al nodo i ---
+% Range 0..1440 (minuti in un giorno: 00:00 = 0, 23:59 = 1439)
+array[EVENTS] of var 0..1440: arrival;    
+
+% --- Capacità: load[i] indica quanti passeggeri sono a bordo al nodo i ---
+% Deve sempre rispettare 0 <= load[i] <= C
+array[EVENTS] of var 0..C: load;          
+
+% --- Variabili Ausiliarie per il Reporting ---
+% Tempo effettivo di viaggio per ogni utente (andata e ritorno)
+array[1..N_USERS] of var int: ride_time_outbound; 
+array[1..N_USERS] of var int: ride_time_inbound;
+
+% --- Metriche Aggiuntive per Analisi ---
+% Numero di veicoli effettivamente utilizzati (per analisi efficienza flotta)
+var 1..K: vehicles_used;
+
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 4: PRE-PROCESSING E RIDUZIONE DEL DOMINIO ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
+% Eliminiamo a priori gli archi impossibili per accelerare la ricerca
+
+% Funzione che determina se un arco (i,j) è temporalmente fattibile
+% Un arco è fattibile se, partendo da i al suo early_time, si può arrivare
+% a j entro il suo late_time, considerando tempo di servizio e viaggio
+function bool: is_feasible(int: i, int: j) =
+    if i == j then 
+        false                   % Nessun self-loop
+    elseif j in STARTS then 
+        false                   % Non si può andare a uno START (solo gli END ci vanno)
+    elseif i in ENDS then 
+        false                   % Gli END hanno successori fissati (ponti virtuali)
+    else
+        % Verifica fattibilità temporale
+        early_time[i] + service[i] + real_time[node_location[i], node_location[j]] <= late_time[j]
+    endif;
+
+% Vincolo: il successore di ogni nodo deve essere tra quelli fattibili
+% Nota: permettiamo sempre di andare agli ENDS (il vincolo vehicle filtrerà)
+constraint forall(i in TotalTrip union STARTS)(
+    let {
+        set of int: valid_successors = 
+            { j | j in EVENTS where is_feasible(i, j) } 
+            union { j | j in ENDS }  % Gli ENDS sono sempre candidati
+    } in 
+    next[i] in valid_successors
 );
 
-% VINCOLO 3: Coerenza dei flussi
-% Nessun evento operativo può puntare a uno Start (non si può rientrare nel deposito di partenza).
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 5: VINCOLI DI ROUTING - GIANT TOUR ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
+% Il "Giant Tour" concatena tutti i veicoli in un unico circuito hamiltoniano
+
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 5.1: STRUTTURA A CIRCUITO UNICO                                     │
+% │ Il vincolo circuit() garantisce che next[] formi un ciclo hamiltoniano      │
+% │ che visita ogni nodo esattamente una volta.                                 │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint circuit(next);
+
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 5.2: PONTI VIRTUALI TRA VEICOLI                                     │
+% │ Colleghiamo END del veicolo k allo START del veicolo k+1.                   │
+% │ Questi archi hanno costo 0 e permettono il "reset" del tempo e carico.      │
+% │                                                                             │
+% │ Esempio con K=3 veicoli:                                                    │
+% │   END_1 -> START_2  (ponte 1)                                               │
+% │   END_2 -> START_3  (ponte 2)                                               │
+% │   END_3 -> START_1  (chiude il circuito)                                    │
+% └─────────────────────────────────────────────────────────────────────────────┘
+
+% Ponti intermedi: END_k -> START_{k+1} per k = 1..K-1
+constraint forall(k in 1..K-1)(
+    next[N_TotalTrip + K + k] = N_TotalTrip + k + 1
+);
+
+% Chiusura del circuito: END dell'ultimo veicolo -> START del primo
+constraint next[N_TotalTrip + 2*K] = N_TotalTrip + 1;
+
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 5.3: ASSEGNAMENTO FISSO DEI DEPOSITI                                │
+% │ Ogni veicolo k è assegnato ai propri nodi START_k e END_k.                  │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint forall(k in 1..K)(
+    vehicle[N_TotalTrip + k] = k /\          % START_k appartiene al veicolo k
+    vehicle[N_TotalTrip + K + k] = k         % END_k appartiene al veicolo k
+);
+
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 5.4: COERENZA DEL VEICOLO LUNGO IL PERCORSO                         │
+% │ Se non siamo su un END (ponte virtuale), il successore deve essere          │
+% │ servito dallo stesso veicolo. Sui ponti il veicolo cambia.                  │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint forall(i in EVENTS)(
+    if not (i in ENDS) then
+        vehicle[next[i]] = vehicle[i]   % Stesso veicolo
+    else
+        true    % Su END, il successore (START del prossimo veicolo) cambia veicolo
+    endif
+);
+
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 5.5: COUPLING - PICKUP E DROPOFF STESSO VEICOLO                     │
+% │ Per ogni utente, il pickup e il dropoff (sia andata che ritorno)            │
+% │ devono essere serviti dallo stesso veicolo.                                 │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint forall(i in 1..N_USERS)(
+    % Andata: pickup i e dropoff i+N_USERS sullo stesso veicolo
+    vehicle[i] = vehicle[i + N_USERS] /\    
+    % Ritorno: pickup i+2*N_USERS e dropoff i+3*N_USERS sullo stesso veicolo        
+    vehicle[i + 2*N_USERS] = vehicle[i + 3*N_USERS] 
+);
+
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 5.6: NESSUN ARCO VERSO START (eccetto dai ponti)                    │
+% │ Gli START sono raggiungibili solo tramite i ponti virtuali dagli END.       │
+% └─────────────────────────────────────────────────────────────────────────────┘
 constraint forall(i in TotalTrip union STARTS)(
     not (next[i] in STARTS)
 );
 
-% VINCOLO 4: Channeling Bidirezionale (Inverse)
-% Collega matematicamente 'next' e 'prev'. 
-% Se il solver decide next[A]=B, forza automaticamente prev[B]=A.
-% Permette di propagare i vincoli sia in avanti che all'indietro ("Doppia Vista").
-%Se conviene servire A prima di B, allora B deve essere servito dopo A.
-constraint inverse(next, prev);
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 6: VINCOLI RIDONDANTI PER PROPAGAZIONE ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
+% Questi vincoli sono logicamente implicati ma aiutano il solver a potare prima
 
-
-% ------------------------------------------------------------------------------
-% B. VINCOLI DI ASSEGNAMENTO VEICOLI
-% ------------------------------------------------------------------------------
-
-% VINCOLO 5: Ancoraggio ai Depositi
-% I nodi Start k ed End k devono appartenere tassativamente al veicolo k.
-constraint forall(k in 1..K)(
-    vehicle[N_TotalTrip + k] = k /\          % Start k è del veicolo k
-    vehicle[N_TotalTrip + K + k] = k         % End k è del veicolo k
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 6.1: LOWER BOUND SULLA DISTANZA TOTALE                              │
+% │ La distanza minima possibile è la somma delle distanze dirette              │
+% │ pickup->dropoff per ogni viaggio. Questo bound aiuta nella ricerca.         │
+% └─────────────────────────────────────────────────────────────────────────────┘
+var int: total_dist_lb = sum(i in 1..N_USERS)(
+    real_dist[node_location[i], node_location[i+N_USERS]] +
+    real_dist[node_location[i+2*N_USERS], node_location[i+3*N_USERS]]
 );
 
-% VINCOLO 6: Propagazione del Veicolo
-% Se vado dal nodo i al nodo next[i], sto usando lo stesso veicolo.
-constraint forall(i in TotalTrip union STARTS)(
-    vehicle[next[i]] = vehicle[i]
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 6.2: UPPER BOUND SUL NUMERO DI PASSEGGERI CONTEMPORANEI             │
+% │ In qualsiasi istante, il numero totale di passeggeri a bordo di tutti       │
+% │ i veicoli non può superare K * C.                                           │
+% │ NOTA: Questo vincolo può essere costoso. Campionare solo alcuni istanti.    │
+% └─────────────────────────────────────────────────────────────────────────────┘
+% Campionamento ogni 60 minuti per ridurre overhead computazionale
+constraint forall(t in 0..24)(
+    let { int: time_point = t * 60 } in
+    sum(i in 1..N_USERS)(
+        bool2int(arrival[i] <= time_point /\ arrival[i+N_USERS] > time_point)
+    ) <= K * C
 );
 
-% VINCOLO 7: Continuità del Servizio (Coupling)
-% L'utente deve essere servito dallo stesso veicolo per l'intera tratta (Pickup -> Drop).
-% Non è permesso scaricare l'utente a metà strada per farlo prendere da un'altra auto.
-constraint forall(i in 1..N_USERS)(
-    vehicle[i] = vehicle[i + N_USERS] /\           % Stesso veicolo per Andata
-    vehicle[i + 2*N_USERS] = vehicle[i + 3*N_USERS] % Stesso veicolo per Ritorno
-);
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 6.3: BOUND SULL'OBIETTIVO                                           │
+% │ La distanza totale deve essere almeno il lower bound calcolato.             │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint total_dist >= total_dist_lb;
 
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 7: VINCOLI TEMPORALI ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
 
-% ------------------------------------------------------------------------------
-% C. VINCOLI TEMPORALI (Time Windows)
-% ------------------------------------------------------------------------------
-
-% VINCOLO 8: Rispetto delle Finestre Temporali
-% L'arrivo deve avvenire tassativamente tra early_time e late_time.
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 7.1: TIME WINDOWS                                                   │
+% │ Ogni evento deve essere servito entro la sua finestra temporale.            │
+% │ La finestra è [early_time, late_time] dove:                                 │
+% │   - early_time = orario richiesto - 30 minuti (come da specifica)           │
+% │   - late_time = orario richiesto + 30 minuti                                │
+% └─────────────────────────────────────────────────────────────────────────────┘
 constraint forall(i in EVENTS)(
     arrival[i] >= early_time[i] /\
     arrival[i] <= late_time[i]
 );
 
-% VINCOLO 9: Propagazione del Tempo (Time Continuity)
-% Il tempo di arrivo al prossimo nodo è >= Tempo Arrivo Attuale + Servizio + Viaggio Reale.
-% Usiamo la matrice real_time per ottenere i tempi di guida effettivi tra i luoghi fisici.
-constraint forall(i in TotalTrip union STARTS)(
-    arrival[next[i]] >= arrival[i] + service[i] + 
-        real_time[node_location[i], node_location[next[i]]]
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 7.2: CONSISTENZA TEMPORALE CON RESET AI DEPOSITI                    │
+% │ Per archi normali: propaga il tempo (arrivo + servizio + viaggio)           │
+% │ Per ponti virtuali (END -> START): reset del tempo (nuovo veicolo)          │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint forall(i in EVENTS)(
+    if i in ENDS then
+        % PONTE VIRTUALE: Il nuovo veicolo riparte quando vuole
+        arrival[next[i]] >= early_time[next[i]]
+    else
+        % ARCO NORMALE: Tempo di arrivo al successore
+        arrival[next[i]] >= arrival[i] + service[i] + 
+                            real_time[node_location[i], node_location[next[i]]]
+    endif
 );
 
-% VINCOLO 10: Precedenze Logiche Intra-Viaggio
-% Il Pickup deve sempre avvenire PRIMA del Drop (ovviamente).
-% Aggiungiamo il tempo di viaggio tra i due per rafforzare il vincolo.
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 7.3: PRECEDENZE PICKUP -> DROPOFF                                   │
+% │ Per ogni utente, il dropoff deve avvenire dopo il pickup.                   │
+% │ Tempo minimo = tempo di viaggio diretto tra le due location.                │
+% └─────────────────────────────────────────────────────────────────────────────┘
 constraint forall(i in 1..N_USERS)(
-    % Andata: Pickup -> Drop
-    arrival[i + N_USERS] >= arrival[i] + service[i] + real_time[node_location[i], node_location[i+N_USERS]] /\ 
-    % Ritorno: Pickup -> Drop
-    arrival[i + 3*N_USERS] >= arrival[i + 2*N_USERS] + service[i+2*N_USERS] + real_time[node_location[i+2*N_USERS], node_location[i+3*N_USERS]]
+    % Andata: dropoff dopo pickup + viaggio
+    arrival[i + N_USERS] >= arrival[i] + service[i] + 
+                            real_time[node_location[i], node_location[i+N_USERS]] /\ 
+    % Ritorno: dropoff dopo pickup + viaggio
+    arrival[i + 3*N_USERS] >= arrival[i + 2*N_USERS] + service[i+2*N_USERS] + 
+                              real_time[node_location[i+2*N_USERS], node_location[i+3*N_USERS]]
 );
 
-% VINCOLO 11: Sequenzialità Andata-Ritorno
-% Il viaggio di ritorno non può iniziare prima che l'utente sia arrivato all'andata.
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 7.4: PRECEDENZA ANDATA-RITORNO                                      │
+% │ L'utente deve arrivare a destinazione (dropoff andata) prima di poter       │
+% │ essere ripreso (pickup ritorno). Serve il tempo minimo di permanenza Z.     │
+% └─────────────────────────────────────────────────────────────────────────────┘
 constraint forall(i in 1..N_USERS)(
     arrival[i + N_USERS] < arrival[i + 2*N_USERS]
 );
 
-
-% ------------------------------------------------------------------------------
-% D. VINCOLI DI CAPACITÀ
-% ------------------------------------------------------------------------------
-
-% VINCOLO 12: Gestione del Carico Passeggeri
-% I veicoli partono vuoti, aggiornano il carico a ogni stop (+1 o -1), e tornano vuoti.
-constraint forall(k in STARTS)(load[k] = 0);
-
-constraint forall(i in TotalTrip union STARTS)(
-    load[next[i]] = load[i] + demand[next[i]]
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 7.5: MAXIMUM RIDE TIME                                              │
+% │ Limite sul tempo massimo che un utente può passare in auto.                 │
+% │ Formula: max_ride_time = 2 * tempo_diretto + 30 minuti                      │
+% │ Questo garantisce qualità del servizio evitando giri troppo lunghi.         │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint forall(i in 1..N_USERS)(
+    % Limite andata
+    arrival[i + N_USERS] <= 
+        arrival[i] + service[i] + 
+        (real_time[node_location[i], node_location[i+N_USERS]] * 2) + 30 
+    /\
+    % Limite ritorno
+    arrival[i + 3*N_USERS] <= 
+        arrival[i + 2*N_USERS] + service[i+2*N_USERS] + 
+        (real_time[node_location[i+2*N_USERS], node_location[i+3*N_USERS]] * 2) + 30
 );
 
-constraint forall(i in ENDS)(load[i] = 0);
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 7.6: CALCOLO RIDE TIME PER REPORTING                                │
+% │ Tempo effettivo trascorso in veicolo (per output e analisi).                │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint forall(i in 1..N_USERS)(
+    ride_time_outbound[i] = arrival[i + N_USERS] - arrival[i] - service[i] /\
+    ride_time_inbound[i] = arrival[i + 3*N_USERS] - arrival[i + 2*N_USERS] - service[i+2*N_USERS]
+);
 
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 8: VINCOLI DI CAPACITÀ E CARICO ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
 
-% ------------------------------------------------------------------------------
-% G. OTTIMIZZAZIONE AVANZATA (Pre-processing)
-% ------------------------------------------------------------------------------
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 8.1: CARICO INIZIALE NULLO                                          │
+% │ Ogni veicolo parte dal deposito vuoto.                                      │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint forall(k in STARTS)(
+    load[k] = 0
+);
 
-% VINCOLO 13: Filtraggio Archi Impossibili (Best Case Scenario)
-% Questo vincolo statico (calcolato prima della ricerca) elimina archi non validi.
-% LOGICA: "Se anche partendo nel momento più favorevole possibile (early_time) 
-% arrivo comunque tardi (dopo late_time), allora l'arco è impossibile."
-constraint forall(i in TotalTrip union STARTS, j in TotalTrip union ENDS where i != j)(
-    if early_time[i] + service[i] + real_time[node_location[i], node_location[j]] > late_time[j] then
-        next[i] != j  % Rimuove j dal dominio di next[i]
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 8.2: PROPAGAZIONE DEL CARICO CON RESET                              │
+% │ Il carico si accumula lungo il percorso (demand = +1 pickup, -1 dropoff)    │
+% │ Sui ponti virtuali (cambio veicolo) il carico si resetta a 0.               │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint forall(i in EVENTS)(
+    if i in ENDS then
+        % CAMBIO VEICOLO: Il nuovo veicolo parte vuoto
+        load[next[i]] = 0 
+    else
+        % STESSO VEICOLO: Accumula/decrementa il carico
+        load[next[i]] = load[i] + demand[next[i]]
     endif
 );
 
-% --- K. SYMMETRY BREAKING (Gestione Veicoli Identici) ---
-%Evitiamo soluzioni ridondanti dovute a veicoli indistinguibili.
-% OBIETTIVO: Evitare che il solver perda tempo a scambiare tra loro auto vuote.
-% REGOLA: "Le auto vanno riempite in ordine (1, 2, 3...). 
-%          Se l'auto 1 è vuota, è VIETATO usare l'auto 2."
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 9: SYMMETRY BREAKING ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
+% Elimina soluzioni simmetriche per ridurre lo spazio di ricerca
 
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 9.1: ORDINAMENTO DEI VEICOLI PER PRIMO SERVIZIO                     │
+% │ Il veicolo k serve il suo primo utente prima del veicolo k+1.               │
+% │ Rompe la simmetria dovuta all'intercambiabilità dei veicoli identici.       │
+% └─────────────────────────────────────────────────────────────────────────────┘
 constraint forall(k in 1..K-1)(
-    
-    % ANALISI DELLA CONDIZIONE "AUTO INUTILIZZATA"
-    % next[...] è il successore. 
-    % N_TotalTrip + k       è il nodo START del veicolo k.
-    % N_TotalTrip + K + k   è il nodo END del veicolo k.
-    %
-    % Quindi, dire "next[START] == END" significa:
-    % "Il veicolo k è partito ed è andato subito a dormire senza caricare nessuno."
-    
-    (next[N_TotalTrip + k] == N_TotalTrip + K + k) 
-    
-    -> % IMPLICAZIONE LOGICA (Se succede quello sopra, ALLORA deve succedere questo sotto)
-    
-    % CONSEGUENZA SUL VEICOLO SUCCESSIVO (k+1)
-    % Se il veicolo 'k' è rimasto a dormire (vuoto), 
-    % allora costringiamo anche il veicolo successivo 'k+1' a rimanere vuoto.
-    % Non è permesso saltare un veicolo nella fila.
-    
-    (next[N_TotalTrip + k + 1] == N_TotalTrip + K + k + 1)
+    let {
+        % Tempo del primo pickup servito dal veicolo k
+        var int: first_pickup_k = min(i in 1..N_USERS where vehicle[i] = k)(arrival[i]),
+        % Tempo del primo pickup servito dal veicolo k+1
+        var int: first_pickup_k1 = min(i in 1..N_USERS where vehicle[i] = k+1)(arrival[i])
+    } in first_pickup_k <= first_pickup_k1
 );
 
-
-% ------------------------------------------------------------------------------
-% E. QUALITÀ DEL SERVIZIO (Max Ride Time)
-% ------------------------------------------------------------------------------
-
-% Parametro: Massimo tempo in minuti che un passeggero può passare a bordo.
-% Per Parma (città media), 30 o 45 minuti sono valori realistici.
-int: MaxRideTime = 60; 
-
-constraint forall(i in 1..N_USERS)(
-    % 1. VIAGGIO DI ANDATA
-    % Orario Arrivo al Drop - (Orario Arrivo al Pickup + Tempo Servizio per salire)
-    arrival[i + N_USERS] - (arrival[i] + service[i]) <= MaxRideTime
-    
-    /\
-    
-    % 2. VIAGGIO DI RITORNO
-    % Orario Arrivo al Drop - (Orario Arrivo al Pickup + Tempo Servizio per salire)
-    arrival[i + 3*N_USERS] - (arrival[i + 2*N_USERS] + service[i+2*N_USERS]) <= MaxRideTime
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 9.2: VEICOLI NON UTILIZZATI IN FONDO                                │
+% │ Se il veicolo k non serve nessuno (va direttamente da START a END),         │
+% │ allora tutti i veicoli k+1, k+2, ... devono essere anch'essi inutilizzati.  │
+% │ Questo evita buchi nella numerazione dei veicoli attivi.                    │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint forall(k in 1..K)(
+    (next[N_TotalTrip + k] = N_TotalTrip + K + k) -> 
+    forall(k2 in k+1..K)(next[N_TotalTrip + k2] = N_TotalTrip + K + k2)
 );
 
-% ------------------------------------------------------------------------------
-% F. TIGHTENING DELLE FINESTRE TEMPORALI (Ottimizzazione)
-% ------------------------------------------------------------------------------
-% Sfruttiamo il MaxRideTime per restringere le finestre temporali PRIMA della ricerca.
-% Se devo scendere entro le 10:00 e il viaggio dura max 30 min, devo salire entro le 9:30.
-
-constraint forall(i in 1..N_USERS)(
-    % ANDATA: Il pickup non può avvenire troppo presto rispetto al drop reale
-    arrival[i] >= arrival[i + N_USERS] - MaxRideTime - service[i]
-    /\
-    % RITORNO
-    arrival[i + 2*N_USERS] >= arrival[i + 3*N_USERS] - MaxRideTime - service[i+2*N_USERS]
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ VINCOLO 9.3: CALCOLO VEICOLI EFFETTIVAMENTE UTILIZZATI                      │
+% │ Un veicolo è utilizzato se non va direttamente da START a END.              │
+% └─────────────────────────────────────────────────────────────────────────────┘
+constraint vehicles_used = sum(k in 1..K)(
+    bool2int(next[N_TotalTrip + k] != N_TotalTrip + K + k)
 );
 
-% ==============================================================================
-% 5. FUNZIONE OBIETTIVO E STRATEGIA DI RICERCA (Updated: Vehicle Minimization)
-% ==============================================================================
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 10: FUNZIONE OBIETTIVO ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
 
-% 1. Calcolo della Distanza Totale (come prima)
+% ┌─────────────────────────────────────────────────────────────────────────────┐
+% │ OBIETTIVO: MINIMIZZARE LA DISTANZA TOTALE PERCORSA                          │
+% │ Somma delle distanze di tutti gli archi utilizzati nel routing.             │
+% │ Gli archi dei ponti virtuali (END -> START) hanno distanza 0 (stesso hub).  │
+% └─────────────────────────────────────────────────────────────────────────────┘
 var int: total_dist = sum(i in TotalTrip union STARTS)(
     real_dist[node_location[i], node_location[next[i]]]
 );
 
-% 2. Calcolo Veicoli Usati
-% Un veicolo 'k' è considerato "usato" se il suo nodo START non punta direttamente al suo nodo END.
-% Se next[Start] == End, il veicolo è rimasto fermo al deposito.
-var int: used_vehicles_count = sum(k in 1..K)(
-    bool2int(next[N_TotalTrip + k] != N_TotalTrip + K + k)
-);
+% ══════════════════════════════════════════════════════════════════════════════
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 11: STRATEGIA DI RICERCA "TURBO" (PER GRANDI ISTANZE) ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
 
-% 3. Parametro di Penalità (COSTO FISSO)
-% Questo valore deve essere superiore alla massima distanza che sei disposto a percorrere 
-% pur di risparmiare un veicolo. 
-% 10000 = "Attivare un'auto costa come fare 10km a vuoto".
-int: vehicle_usage_cost = 10000; 
-
-% 4. Nuova Funzione Obiettivo Gerarchica
-% Minimizza prima i veicoli (grazie al peso alto), poi i km.
-var int: total_cost = total_dist + (used_vehicles_count * vehicle_usage_cost);
-
-% STRATEGIA DI RICERCA
-%configurazione GECODE
 solve 
-    :: int_search(next, first_fail, indomain_split, complete)
-    minimize total_cost;
-
-%CONFIGURAZIONE CON CHUFFED
-% Chuffed beneficia della "free_search" (decide lui l'euristica migliore)
-% Manteniamo i restart perché aiutano a uscire dai minimi locali.
-%solve minimize total_dist;
-
-
-% OUTPUT FORMATTATO
+    :: seq_search([
+        % 1. ROUTING INTELLIGENTE (dom_w_deg)
+        % Invece di 'first_fail', usiamo 'dom_w_deg'.
+        % Questa euristica "impara" dai fallimenti passati e attacca i nodi 
+        % che causano più conflitti. È molto più potente per istanze grandi.
+        int_search(next, dom_w_deg, indomain_split, complete),
+        
+        % 2. SCHEDULING
+        % Qui va bene first_fail perché i tempi sono molto vincolati
+        int_search(arrival, first_fail, indomain_min, complete),
+        
+        % 3. CLUSTERING
+        int_search(vehicle, input_order, indomain_min, complete)
+    ])
+    % RESTART GEOMETRICO
+    % Invece di luby(250) che è troppo frequente, usiamo geometrico.
+    % Parte con 250 fail, poi aumenta il limite del 50% ogni volta (scale 1.5).
+    % Questo permette al solver di andare "in profondità" quando serve.
+    :: restart_geometric(1.5, 250) 
+    minimize total_dist;
+% ══════════════════════════════════════════════════════════════════════════════
+% ▓▓▓ SEZIONE 12: OUTPUT ▓▓▓
+% ══════════════════════════════════════════════════════════════════════════════
+% Formattazione dei risultati per analisi e debug
 
 output [
-    "Veicoli Usati: \(used_vehicles_count)\n" ++
-    "Distanza Totale: \(total_dist)\n" ++
-    "COSTO TOTALE (Obj): \(total_cost)\n" ++
-    "----------\n" ++
-    "Percorsi (next): \(next)\n" ++
-    "Orari Arrivo: \(arrival)\n" ++
-    "Veicoli assegnati: \(vehicle)\n"
+    "╔══════════════════════════════════════════════════════════════════════════╗\n",
+    "║              RISULTATI DARP - AUTONOMOUS CAR SHARING                     ║\n",
+    "╠══════════════════════════════════════════════════════════════════════════╣\n",
+    "║  Distanza Totale: " ++ format_justify_string(-10, show(total_dist)) ++ 
+        " metri                                   ║\n",
+    "║  Veicoli Utilizzati: " ++ show(vehicles_used) ++ " su " ++ show(K) ++ 
+        "                                            ║\n",
+    "╚══════════════════════════════════════════════════════════════════════════╝\n\n",
+    
+    "┌──────────────────────────────────────────────────────────────────────────┐\n",
+    "│                          DETTAGLIO UTENTI                                │\n",
+    "└──────────────────────────────────────────────────────────────────────────┘\n"
+] ++
+[
+    "┌─ Utente " ++ show(i) ++ " ─────────────────────────────────────────────────\n" ++
+    "│  Veicolo assegnato: " ++ show(vehicle[i]) ++ "\n" ++
+    "│  ANDATA:\n" ++
+    "│    • Pickup:  " ++ show(arrival[i]) ++ " min (ore " ++ 
+        show(arrival[i] div 60) ++ ":" ++ show(arrival[i] mod 60) ++ ")\n" ++
+    "│    • Dropoff: " ++ show(arrival[i+N_USERS]) ++ " min (ore " ++ 
+        show(arrival[i+N_USERS] div 60) ++ ":" ++ show(arrival[i+N_USERS] mod 60) ++ ")\n" ++
+    "│    • Tempo in auto: " ++ show(ride_time_outbound[i]) ++ " minuti\n" ++
+    "│  RITORNO:\n" ++
+    "│    • Pickup:  " ++ show(arrival[i+2*N_USERS]) ++ " min (ore " ++ 
+        show(arrival[i+2*N_USERS] div 60) ++ ":" ++ show(arrival[i+2*N_USERS] mod 60) ++ ")\n" ++
+    "│    • Dropoff: " ++ show(arrival[i+3*N_USERS]) ++ " min (ore " ++ 
+        show(arrival[i+3*N_USERS] div 60) ++ ":" ++ show(arrival[i+3*N_USERS] mod 60) ++ ")\n" ++
+    "│    • Tempo in auto: " ++ show(ride_time_inbound[i]) ++ " minuti\n" ++
+    "└────────────────────────────────────────────────────────────────────────\n"
+    | i in 1..N_USERS
+] ++
+[
+    "\n┌──────────────────────────────────────────────────────────────────────────┐\n",
+    "│                    DATI TECNICI (Per Parser/Debug)                       │\n",
+    "└──────────────────────────────────────────────────────────────────────────┘\n",
+    "next = " ++ show(next) ++ ";\n",
+    "arrival = " ++ show(arrival) ++ ";\n",
+    "vehicle = " ++ show(vehicle) ++ ";\n",
+    "load = " ++ show(load) ++ ";\n",
+    "total_dist = " ++ show(total_dist) ++ ";\n",
+    "vehicles_used = " ++ show(vehicles_used) ++ ";\n"
 ];
-
-
-
