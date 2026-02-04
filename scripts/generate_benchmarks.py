@@ -67,11 +67,22 @@ def generate_dzn(filename, k_vehicles, n_users, capacity=4):
         early.append(r['ret_start']); late.append(r['ret_start'] + 30)
         dem.append(1); serv.append(2)
 
-    # 4. Drop Ritorno
+    # 4. Drop Ritorno (MODIFICA FONDAMENTALE QUI)
     for r in requests:
         node_locs.append(r['orig'])
         travel_t = REAL_TIME_MINUTES[r['dest']-1][r['orig']-1]
-        early.append(r['ret_start'] + travel_t); late.append(1440)
+        
+        # Calcolo orario ideale arrivo
+        ideal_arrival = r['ret_start'] + travel_t
+        
+        # Early: Arrivo non prima del tempo fisico necessario
+        early.append(ideal_arrival)
+        
+        # Late: Invece di 1440, mettiamo un buffer di 60 minuti extra.
+        # Significa: "Ti porto a casa, posso fare un giro un po' più lungo per caricare altri,
+        # ma entro un'ora devi essere a casa".
+        late.append(ideal_arrival + 60) 
+        
         dem.append(-1); serv.append(2)
 
     # 5. Start & End Veicoli
@@ -117,25 +128,15 @@ if __name__ == "__main__":
         # LOGICA LINEARE (i parte da 0)
         
         # N_USERS: Aumenta di 1 ogni 3 istanze.
-        # i=0,1,2 -> n=2
-        # i=3,4,5 -> n=3
-        # ...
-        # i=99    -> n=35 (Circa, il limite massimo sensato)
         n = 2 + (i // 3)
         
-        # K_VEHICLES: Aumenta molto lentamente, oppure scala con N.
-        # Opzione A: Scala con N (es. 1 auto ogni 4 utenti, min 2)
-        # k = max(2, math.ceil(n / 4))
-        
-        # Opzione B (Migliore per il tuo test): Aumenta a gradini fissi
-        # Così vedi l'impatto di N a parità di K.
+        # K_VEHICLES: A gradini fissi
         if i < 30:   k = 2  # Fino a N=11 circa
         elif i < 60: k = 3  # Fino a N=21 circa
         elif i < 85: k = 4  # Fino a N=30 circa
         else:        k = 5
             
-        # Nome file con zeri di padding per ordinamento facile
         fname = f"{output_dir}/inst_{i+1:03d}.dzn"
         generate_dzn(fname, k, n)
         
-    print("Fatto. Controlla la cartella instances.")
+    print("Fatto. Istanze ottimizzate generate.")
