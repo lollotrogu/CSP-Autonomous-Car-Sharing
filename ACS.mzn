@@ -199,8 +199,26 @@ solve
     minimize total_dist;
 
 output [
-    "Distanza: \(total_dist)\n" ++
-    "Veicoli Assegnati: \(vehicle)\n" ++
-    "Sequenza (Giant Tour): \(next)\n" ++
-    "Tempi Arrivo: \(arrival)\n"
+    "==========================================================\n",
+    "RISULTATI DARP (GIANT TOUR)\n",
+    "==========================================================\n",
+    "Distanza Totale: " ++ show(total_dist) ++ "m\n\n",
+    
+    "--- DETTAGLIO UTENTI ---\n"
+] ++
+[
+    "Utente " ++ show(i) ++ ":\n" ++
+    "  Veicolo: " ++ show(vehicle[i]) ++ "\n" ++
+    "  ANDATA : Pick " ++ show(arrival[i]) ++ " -> Drop " ++ show(arrival[i+N_USERS]) ++ 
+    " (Ride: " ++ show(ride_time_outbound[i]) ++ " min)\n" ++
+    "  RITORNO: Pick " ++ show(arrival[i+2*N_USERS]) ++ " -> Drop " ++ show(arrival[i+3*N_USERS]) ++ 
+    " (Ride: " ++ show(ride_time_inbound[i]) ++ " min)\n"
+    | i in 1..N_USERS
+] ++
+[
+    "\n--- DATI TECNICI (Per Parser) ---\n",
+    "next = " ++ show(next) ++ ";\n",
+    "arrival = " ++ show(arrival) ++ ";\n",
+    "vehicle = " ++ show(vehicle) ++ ";\n",
+    "load = " ++ show(load) ++ ";\n"
 ];
