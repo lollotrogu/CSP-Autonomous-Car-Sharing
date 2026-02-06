@@ -11,19 +11,19 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Il modello è nella cartella superiore (parent directory)
-MODEL_FILE = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "ACS.mzn"))
+MODEL_FILE = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "ACS_chuffed.mzn"))
 
 # Le istanze sono nella stessa cartella dello script, sottocartella "instances"
 INSTANCES_DIR = os.path.join(SCRIPT_DIR, "instances")
 
 # File di output (lo salviamo dentro scripts per comodità)
-OUTPUT_CSV = os.path.join(SCRIPT_DIR, "benchmark_results.csv")
+OUTPUT_CSV = os.path.join(SCRIPT_DIR, "statistics", "benchmark_results_chuffed.csv")
 
-TIMEOUT_MS = 300000  # 5 Minuti (Consigliato)
+TIMEOUT_MS = 300000  # 5 Minuti
 
 # I solver da testare (in base al tuo screenshot)
 # "ortools" è l'ID da riga di comando per OR Tools CP-SAT
-SOLVERS = ["gecode"] 
+SOLVERS = ["chuffed"] 
 
 def get_instance_info(filepath):
     """Legge K e N_USERS dal file .dzn"""
@@ -95,23 +95,10 @@ def run_tests():
         for solver_name in SOLVERS:
             print(f"[{solver_name.upper()}] su {filename} (U:{users})... ", end="", flush=True)
             
-            '''
-            Configurazione con gecode
             cmd = [
                 "minizinc",
                 "--solver", solver_name,
                 "--time-limit", str(TIMEOUT_MS),
-                "--statistics",
-                MODEL_FILE,
-                filepath
-            ]
-            '''
-            #Configurazione chuffed
-            cmd = [
-                "minizinc",
-                "--solver", solver_name,
-                "--time-limit", str(TIMEOUT_MS),
-                "-f",  # Abilita free search per Chuffed
                 "--statistics",
                 MODEL_FILE,
                 filepath

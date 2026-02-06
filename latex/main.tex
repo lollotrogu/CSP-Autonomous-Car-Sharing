@@ -8,269 +8,152 @@
 \usepackage{graphicx}
 \usepackage{amsmath, amssymb}
 \usepackage{hyperref}
-\usepackage{float}
 \usepackage{listings}
 \usepackage{xcolor}
+\usepackage{float}
 
 % --- Configurazione Margini ---
-\geometry{
-    left=25mm,
-    right=25mm,
-    top=25mm,
-    bottom=25mm
-}
+\geometry{left=25mm, right=25mm, top=25mm, bottom=25mm}
 
-% --- Configurazione Codice MiniZinc ---
-\definecolor{codegreen}{rgb}{0,0.6,0}
+% --- Stile Codice ---
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
-\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{backcolour}{rgb}{0.95,0.95,0.92}
 
 \lstset{
     backgroundcolor=\color{backcolour},   
     commentstyle=\color{codegreen},
-    keywordstyle=\color{magenta},
     numberstyle=\tiny\color{codegray},
-    stringstyle=\color{codepurple},
     basicstyle=\ttfamily\footnotesize,
-    breakatwhitespace=false,         
     breaklines=true,                 
-    captionpos=b,                    
     keepspaces=true,                 
     numbers=left,                    
     numbersep=5pt,                  
-    showspaces=false,                
-    showstringspaces=false,
-    showtabs=false,                  
     tabsize=2
 }
 
-\title{\textbf{Ottimizzazione di un Sistema di Autonomous Car Sharing tramite Constraint Programming}}
-\author{Lorenzo Trogu, Giovanni Spezia, Leonardo Antonini}
-\date{12 Febbraio 2026}
+\title{\textbf{Modellazione Avanzata per il Problema di Autonomous Car Sharing}}
+\author{Gruppo ACS Parma}
+\date{Febbraio 2026}
 
 \begin{document}
 
-% --- PAGINA 1: TITOLO ---
-\maketitle 
-\thispagestyle{empty} % Rimuove il numero di pagina dal titolo
-\newpage % Forza l'Abstract alla pagina successiva
-% ------------------------
 
-% --- PAGINA 2: ABSTRACT ---
+
+\maketitle
+% --- ABSTRACT ---
 \begin{abstract}
-    Il presente documento descrive la modellazione e la risoluzione di un problema di Autonomous Car Sharing (ACS) utilizzando tecniche di Constraint Programming. Il problema è stato modellato in MiniZinc e risolto confrontando diversi risolutori (Gecode, Chuffed, OR-Tools) su un benchmark di istanze realistiche basate sulla topologia della città di Parma.
+    Il presente elaborato affronta il problema dell'ottimizzazione logistica per una flotta di veicoli a guida autonoma (\textit{Autonomous Car Sharing}) nella città di Parma. Il problema, classificabile come una variante multi-veicolo del \textit{Dial-a-Ride Problem} (DARP), è caratterizzato da vincoli stringenti di capacità, finestre temporali e qualità del servizio.
+    
+    La risoluzione è stata affidata alla \textit{Constraint Programming} (CP), implementando un modello in MiniZinc basato sull'approccio "Giant Tour". Questa tecnica trasforma il routing multi-veicolo in un unico circuito hamiltoniano logico, riducendo significativamente la complessità combinatoria. Il modello integra meccanismi avanzati per la rottura delle simmetrie (\textit{Symmetry Breaking}) e la gestione dinamica dei vincoli temporali. La validità dell'approccio è stata testata su un benchmark di 100 istanze realistiche a complessità crescente, basate sulla topologia stradale reale di Parma, dimostrando l'efficacia del modello nel garantire soluzioni ammissibili e ottime.
 \end{abstract}
-\newpage % Forza l'Indice alla pagina successiva
-% --------------------------
 
-% --- PAGINA 3: INDICE ---
-\tableofcontents
-\newpage % Forza l'Introduzione alla pagina successiva
-% ------------------------
+\newpage
 
-% --- PAGINA 4+: CONTENUTO ---
-\section{Introduzione e Descrizione del Problema}
-Il Progetto affronta il problema di pianificazione e routing per una flotta di veicoli autonomi. Il problema può essere classificato come una variante del \textbf{Dial-a-Ride Problem (DARP)} o del \textbf{Vehicle Routing Problem with Time Windows (VRPTW)}.
+% --- INTRODUZIONE ---
+\section{Introduzione}
 
-L'obiettivo è soddisfare le richieste di trasporto di $N$ utenti utilizzando $K$ veicoli, rispettando vincoli temporali e di capacità, minimizzando la distanza totale percorsa. 
+\subsection{Il Contesto: La Mobilità del Futuro}
+La convergenza tra veicoli a guida autonoma e modelli di \textit{Car Sharing} rappresenta una delle sfide più promettenti per la mobilità urbana sostenibile. In questo scenario, l'efficienza del sistema non dipende più dall'abilità del singolo guidatore, ma dalla capacità dell'algoritmo centrale di orchestrare la flotta in modo ottimale. 
+Il progetto "ACS Parma" simula uno scenario operativo in cui una flotta di $K$ veicoli autonomi deve servire $N$ richieste di trasporto giornaliere, minimizzando i chilometri percorsi a vuoto e garantendo il rispetto degli orari degli utenti.
 
-Ogni utente richiede due viaggi completi nell'arco della giornata:
+\subsection{Definizione del Problema (DARP)}
+Il problema affrontato rientra nella classe dei problemi NP-Hard noti come \textit{Dial-a-Ride Problem} (DARP). A differenza del classico \textit{Vehicle Routing Problem} (VRP), il DARP prevede che il trasporto coinvolga persone e non merci, introducendo vincoli specifici legati alla \textit{Quality of Service} (QoS):
+\begin{itemize}
+    \item \textbf{Precedenza:} Ogni utente deve essere prelevato (\textit{Pickup}) prima di essere accompagnato a destinazione (\textit{Drop}).
+    \item \textbf{Time Windows:} I ritardi non sono tollerati. Il servizio deve avvenire entro finestre temporali rigide.
+    \item \textbf{Max Ride Time:} Il tempo di permanenza a bordo dell'utente deve essere limitato per evitare percorsi eccessivamente tortuosi.
+\end{itemize}
+
+Nello specifico, il nostro caso di studio prevede che ogni utente effettui un ciclo completo: un viaggio di andata verso un Punto di Interesse (POI) e un viaggio di ritorno verso l'Hub centrale dopo un periodo di sosta.
+
+\subsection{Obiettivi del Progetto}
+L'obiettivo principale è lo sviluppo di un modello matematico in \textit{Constraint Programming} in grado di:
 \begin{enumerate}
-    \item \textbf{Andata (Outbound):} Dall'Hub (Piazza Garibaldi) a una Destinazione Specifica.
-    \item \textbf{Ritorno (Inbound):} Dalla Destinazione iniziale per tornare all'Hub dopo un periodo di sosta. 
+    \item \textbf{Modellare} fedelmente la topologia della città di Parma e i vincoli operativi.
+    \item \textbf{Risolvere} il problema di routing e scheduling in tempi ragionevoli.
+    \item \textbf{Scalare} efficientemente al crescere del numero di utenti, grazie all'utilizzo di strategie di ricerca avanzate e tecniche di rottura delle simmetrie.
 \end{enumerate}
 
-\section{Acquisizione Dati: Il Dataset Parma}
-Per garantire la verosimiglianza delle simulazioni e la validità pratica dei risultati, il modello non utilizza distanze casuali. È stato costruito un dataset topologico specifico mappando la geografia reale della città di Parma.
+\subsection{Metodologia: L'Approccio Giant Tour}
+La complessità principale del DARP multi-veicolo risiede nel dover decidere contemporaneamente \textit{quale} veicolo assegnare a \textit{quale} utente e in \textit{che ordine}.
+Per affrontare questa complessità, abbiamo adottato la formulazione del \textbf{Giant Tour} (o Circuito Unico). Invece di gestire $K$ percorsi separati, il modello costruisce un unico anello logico che visita tutti i nodi. I veicoli sono rappresentati come segmenti contigui di questo anello, separati da nodi speciali di deposito ($Start$ ed $End$).
 
-Abbiamo selezionato 5 \textbf{Punti di Interesse (POI)} strategici, che rappresentano i nodi del grafo fisico. Il nodo 1 (Piazza Garibaldi) è stato designato come \textbf{Hub Centrale} per la partenza e il rientro dei veicoli a fine turno.
+Questa astrazione permette di utilizzare il potente vincolo globale \texttt{circuit}, delegando al solver la gestione della sequenza, mentre vincoli logici aggiuntivi ("Ponti Virtuali") si occupano di mantenere la distinzione fisica tra i diversi mezzi della flotta.
+\section{Architettura del Modello a Grafo Esteso}
+Il cuore della modellazione risiede nella trasformazione della topologia fisica della città in un \textbf{Grafo Logico di Eventi}. Invece di ragionare su "luoghi", il solver ragiona su "azioni da compiere".
 
-La Tabella \ref{tab:locations} riporta l'elenco completo dei nodi.
+La scelta di utilizzare un approccio \textit{Giant Tour} ha richiesto l'introduzione di nodi speciali per gestire la molteplicità dei veicoli all'interno di un unico circuito logico.
 
-\begin{table}[H]
-    \centering
-    \small
-    \begin{tabular}{|c|l|l|l|}
-    \hline
-    \textbf{ID} & \textbf{Nome Nodo} & \textbf{Tipologia} & \textbf{Distanza dall'Hub} \\ \hline
-    1 & HUB Piazza Garibaldi & Hub Centrale & 0 m \\ \hline
-    2 & Stazione FS & Trasporti & 1600 m \\ \hline
-    3 & Campus Scienze & Università & 4500 m \\ \hline
-    4 & Ospedale Maggiore & Sanità & 2400 m \\ \hline
-    5 & Barilla Center & Commerciale & 1400 m \\ \hline
-    \end{tabular}
-    \caption{Mappatura dei 5 nodi fisici della città di Parma utilizzati nel modello.}
-    \label{tab:locations}
-\end{table}
-
-Le distanze tra ogni coppia di nodi sono state calcolate utilizzando dati reali da Google Maps, assumendo una velocità media di 20 km/h come da specifica del problema. I tempi di percorrenza sono calcolati come:
-\begin{equation}
-    t_{ij} = \left\lceil \frac{d_{ij}}{333} \right\rceil + 2 \text{ minuti}
-\end{equation}
-dove $d_{ij}$ è la distanza in metri e 333 m/min corrisponde a 20 km/h.
-
-\section{Modellazione Logica: Il Grafo degli Eventi}
-Una delle sfide principali è stata la traduzione della mappa fisica in un modello logico gestibile dal solver. Abbiamo adottato un approccio basato su \textbf{Eventi} (o Nodi Logici).
-
-Invece di ragionare sui luoghi fisici (che sono statici), il modello ragiona su "Task da svolgere". Per ogni utente $u$, vengono generati 4 eventi sequenziali:
+\subsection{Nodi Veicolo: Start ed End}
+Per ogni veicolo $k$ della flotta, vengono generati due nodi distinti: $Start_k$ e $End_k$.
 \begin{itemize}
-    \item \textbf{Pickup Andata:} Carico dell'utente all'Hub.
-    \item \textbf{Drop Andata:} Scarico dell'utente a destinazione.
-    \item \textbf{Pickup Ritorno:} Carico dell'utente a destinazione.
-    \item \textbf{Drop Ritorno:} Scarico dell'utente all'Hub.
+    \item \textbf{Funzione Strutturale:} Questi nodi fungono da "delimitatori" nel circuito unico. Poiché il vincolo \texttt{circuit} crea un unico anello, i nodi veicolo permettono di spezzare logicamente questo anello in $K$ segmenti indipendenti.
+    \item \textbf{Ponti Virtuali:} Il modello impone un collegamento forzato (arco a costo zero) tra $End_k$ e $Start_{k+1}$. Questo permette al solver di "saltare" istantaneamente dalla fine del turno di un veicolo all'inizio del turno del successivo.
+    \item \textbf{Meccanismo di Reset:} Senza questi nodi, il tempo e il carico si accumulerebbero all'infinito. I nodi $Start$ ed $End$ agiscono come punti di rigenerazione dove le variabili di stato (\texttt{arrival}, \texttt{load}) vengono resettate (il carico torna a 0, il tempo si disaccoppia dal viaggio precedente).
 \end{itemize}
 
-A questi si aggiungono 2 eventi per ogni veicolo (Start e End), portando il totale dei nodi nel grafo a:
-\begin{equation}
-N_{events} = 4 \times N_{users} + 2 \times K_{cars}
-\end{equation}
+\subsection{Nodi Utente: Granularità del Servizio}
+Ogni richiesta utente viene esplosa in 4 eventi atomici distinti. Questa granularità è necessaria per gestire le dipendenze temporali complesse del \textit{Dial-a-Ride Problem}.
 
-Questa astrazione permette di gestire casi in cui più utenti si trovano nello stesso luogo fisico ma rappresentano task logici distinti. 
 
-\section{Variabili Decisionali}
-Il modello Minizinc utilizza quattro array di variabili principali per definire la soluzione:
-\begin{itemize}
-    \item \texttt{next[i]} (Routing): Indica quale evento viene svolto immediatamente dopo l'evento $i$. Definisce la sequenza del percorso (circuito hamiltoniano).
-    \item \texttt{vehicle[i]} (Assegnamento): Indica quale veicolo $k$ si fa carico dell'evento $i$.
-    \item \texttt{arrival[i]} (Scheduling): Indica l'istante temporale (in minuti dall'inizio della giornata) in cui il veicolo arriva all'evento $i$.
-    \item \texttt{load[i]} (Capacità): Indica il numero di passeggeri a bordo del veicolo al momento dell'arrivo all'evento $i$.
-\end{itemize}
-
-\section{Vincoli del Modello}
-Il cuore del programma è definito dai vincoli (Constraint Programming), che traducono le regole operative in relazioni matematiche. Il modello è organizzato in 9 sezioni di vincoli.
-
-\subsection{Vincoli di Routing: Giant Tour con Circuit}
-L'approccio adottato è il \textbf{Giant Tour}: tutti i veicoli sono concatenati in un unico circuito hamiltoniano tramite il vincolo globale \texttt{circuit()}.
-
-\begin{equation}
-    \texttt{circuit}(next)
-\end{equation}
-
-Questo garantisce che ogni nodo sia visitato esattamente una volta. Per separare i percorsi dei singoli veicoli, introduciamo dei \textbf{ponti virtuali} a costo zero:
-
-\begin{equation}
-    next[END_k] = START_{k+1} \quad \forall k \in \{1, \dots, K-1\}
-\end{equation}
-
-L'ultimo veicolo chiude il circuito: $next[END_K] = START_1$.
-
-\paragraph{Coerenza del Veicolo:}
-Se non siamo su un ponte virtuale, il successore deve essere servito dallo stesso veicolo:
-\begin{equation}
-    i \notin ENDS \implies vehicle[next[i]] = vehicle[i]
-\end{equation}
-
-\paragraph{Vincolo di Coupling:}
-Per ogni utente, pickup e dropoff della stessa tratta sono serviti dallo stesso veicolo:
-\begin{align}
-    vehicle[i] &= vehicle[i + N_{users}] \quad \text{(Andata)} \\
-    vehicle[i + 2N_{users}] &= vehicle[i + 3N_{users}] \quad \text{(Ritorno)}
-\end{align}
-
-\subsection{Vincoli Temporali e Precedenze}
-Ogni evento ha una finestra temporale rigorosa $[early_i, late_i]$ (±30 minuti dall'orario richiesto):
-\[ early_i \le arrival[i] \le late_i \]
-
-\paragraph{Consistenza Temporale con Reset:}
-Il tempo si propaga lungo il percorso, ma sui ponti virtuali avviene un \textbf{reset} (cambio veicolo):
-\begin{equation}
-    arrival[next[i]] \ge 
-    \begin{cases}
-        early[next[i]] & \text{se } i \in ENDS \\
-        arrival[i] + service[i] + t_{i,next[i]} & \text{altrimenti}
-    \end{cases}
-\end{equation}
-
-\paragraph{Precedenze Intra-Viaggio (Pickup $\to$ Drop):}
-\[ arrival[Drop] \ge arrival[Pickup] + service + t_{pickup,drop} \]
-
-\paragraph{Precedenze Inter-Viaggio (Andata $\to$ Ritorno):}
-\[ arrival[Drop_{Andata}] < arrival[Pickup_{Ritorno}] \]
-
-\paragraph{Maximum Ride Time:}
-Per garantire qualità del servizio, il tempo in auto è limitato a:
-\begin{equation}
-    arrival[Drop] \le arrival[Pickup] + service + 2 \cdot t_{diretto} + 30
-\end{equation}
-
-\subsection{Vincoli di Capacità}
-La variabile \texttt{load} traccia i passeggeri a bordo. Il dominio $0..C$ (dove $C=4$) impedisce il sovraccarico.
-\begin{equation}
-    load[next[i]] = 
-    \begin{cases}
-        0 & \text{se } i \in ENDS \text{ (reset)} \\
-        load[i] + demand[next[i]] & \text{altrimenti}
-    \end{cases}
-\end{equation}
-Tutti i veicoli partono vuoti: $\forall k \in STARTS, \; load[k] = 0$.
-
-\section{Evoluzione del Modello e Ottimizzazioni}
-Per far fronte alla complessità computazionale intrinseca del Vehicle Routing Problem (NP-Hard), il modello base è stato arricchito con tecniche avanzate di \textit{Constraint Programming}. Queste aggiunte mirano a ridurre lo spazio di ricerca e migliorare la capacità di propagazione del solver.
-
-\subsection{Pre-processing degli Archi Impossibili (Arc Filtering)}
-Prima di avviare la ricerca, viene applicato un filtro statico per eliminare gli archi che violerebbero le finestre temporali (\textit{Time Windows}) anche nello scenario più ottimistico.
-Dati $e_i$ (early time) del nodo di partenza, $s_i$ (tempo di servizio), $t_{ij}$ (tempo di viaggio) e $l_j$ (late time) del nodo di destinazione, un arco $(i, j)$ è inammissibile se:
-
-\begin{equation}
-    e_i + s_i + t_{ij} > l_j \implies next_i \neq j
-\end{equation}
-
-Questo vincolo riduce drasticamente la dimensione dei domini delle variabili $next$, prevenendo l'esplorazione di rami destinati al fallimento.
-
-\subsection{Vincoli Ridondanti per Propagazione}
-Sono stati aggiunti vincoli logicamente implicati che aiutano il solver a potare prima lo spazio di ricerca:
-
-\paragraph{Lower Bound sulla Distanza:}
-La distanza minima possibile è la somma delle distanze dirette pickup$\to$dropoff:
-\begin{equation}
-    total\_dist \ge \sum_{i=1}^{N} \left( d_{pickup_i, drop_i}^{andata} + d_{pickup_i, drop_i}^{ritorno} \right)
-\end{equation}
-
-\paragraph{Upper Bound sui Passeggeri Contemporanei:}
-In ogni istante $t$, il numero totale di passeggeri a bordo non può superare $K \times C$:
-\begin{equation}
-    \forall t \in \{0, 60, 120, \dots, 1440\}: \quad \sum_{i} \mathbb{1}[arrival_i \le t < arrival_{drop_i}] \le K \cdot C
-\end{equation}
-Il campionamento ogni 60 minuti riduce l'overhead computazionale.
-
-\subsection{Rottura delle Simmetrie (Symmetry Breaking)}
-Poiché i veicoli della flotta sono omogenei, le permutazioni portano a soluzioni equivalenti (fattore $K!$). Sono stati introdotti due vincoli:
-
-\paragraph{Ordinamento per Primo Servizio:}
-Il veicolo $k$ serve il suo primo utente prima del veicolo $k+1$:
-\begin{equation}
-    \min_{i: vehicle_i = k} arrival_i \le \min_{i: vehicle_i = k+1} arrival_i
-\end{equation}
-
-\paragraph{Veicoli Inutilizzati in Fondo:}
-Se il veicolo $k$ non serve nessuno, tutti i veicoli successivi devono essere inutilizzati:
-\begin{equation}
-    (next_{S_k} = E_k) \implies \forall k' > k: (next_{S_{k'}} = E_{k'})
-\end{equation}
-
-\subsection{Strategia di Ricerca "Turbo"}
-La ricerca è stata ottimizzata per gestire istanze di grandi dimensioni, strutturata in 3 fasi sequenziali:
-
+Per un generico utente $u$, il grafo contiene:
 \begin{enumerate}
-    \item \textbf{Routing Intelligente:} \texttt{dom\_w\_deg} + \texttt{indomain\_split} sulle variabili $next$.
-    
-    L'euristica \texttt{dom\_w\_deg} (domain over weighted degree) è più potente di \texttt{first\_fail} perché "impara" dai fallimenti passati: attacca prioritariamente i nodi che causano più conflitti. La scelta \texttt{indomain\_split} (bisezione del dominio) permette di scartare intere porzioni di valori inammissibili in un solo colpo.
-    
-    \item \textbf{Scheduling Tempi:} \texttt{first\_fail} + \texttt{indomain\_min} sulle variabili $arrival$.
-    
-    Per i tempi, \texttt{first\_fail} rimane efficace perché le finestre temporali sono molto vincolate.
-    
-    \item \textbf{Clustering Veicoli:} \texttt{input\_order} + \texttt{indomain\_min} sulle variabili $vehicle$.
+    \item \textbf{Pickup Andata (Indice $u$):} L'evento di salita a bordo presso l'Hub. Rappresenta l'inizio del servizio.
+    \item \textbf{Drop Andata (Indice $u + N$):} L'evento di discesa a destinazione. È vincolato a verificarsi dopo il Pickup corrispondente e entro una finestra temporale stretta per garantire la puntualità.
+    \item \textbf{Pickup Ritorno (Indice $u + 2N$):} L'evento di risalita a bordo per il rientro. È vincolato a verificarsi dopo un tempo di sosta minimo (es. ore lavorative o di studio).
+    \item \textbf{Drop Ritorno (Indice $u + 3N$):} La conclusione del ciclo giornaliero con il ritorno all'Hub.
 \end{enumerate}
 
-\paragraph{Restart Geometrico:}
-Invece di \texttt{restart\_luby(250)}, utilizziamo \texttt{restart\_geometric(1.5, 250)}:
-\begin{itemize}
-    \item Parte con un limite di 250 fallimenti
-    \item Aumenta il limite del 50\% ad ogni restart (fattore 1.5)
-    \item Permette al solver di andare "in profondità" quando necessario, evitando restart troppo frequenti
-\end{itemize}
+Questa struttura a 4 fasi permette al solver di ottimizzare indipendentemente i viaggi di andata e ritorno, potenzialmente servendo l'utente con veicoli diversi nelle due tratte (coupling dinamico), pur mantenendo la coerenza globale della richiesta.
 
+\section{Generazione del Benchmark (Dataset Parma)}
+Il modello viene validato su un set di 100 istanze sintetiche realistiche, generate tramite uno script Python che simula la domanda di trasporto nella città di Parma.
+
+
+\subsection{Struttura delle Istanze}
+Lo script genera file \texttt{.dzn} in cui gli array di input sono costruiti concatenando sequenzialmente i blocchi di nodi descritti sopra:
+\begin{equation}
+    InputArray = [\underbrace{Pick_{out}}_{1..N}, \underbrace{Drop_{out}}_{N+1..2N}, \underbrace{Pick_{in}}_{2N+1..3N}, \underbrace{Drop_{in}}_{3N+1..4N}, \underbrace{Starts}_{4N+1..}, \underbrace{Ends}_{..4N+2K}]
+\end{equation}
+Questa struttura piatta è essenziale per l'indicizzazione diretta all'interno di MiniZinc.
+
+\subsection{Logica di Scaling e Stabilità}
+Per garantire un'analisi scientifica delle performance, il generatore adotta tre accorgimenti chiave:
+\begin{enumerate}
+    \item \textbf{Riproducibilità (Seed Fisso):} L'uso di \texttt{random.seed(i)} garantisce che l'istanza $i$-esima sia identica ad ogni esecuzione, permettendo il confronto diretto tra diverse configurazioni del solver.
+    \item \textbf{Crescita Controllata:}
+    \begin{itemize}
+        \item \textbf{Utenti:} Aumentano linearmente ($N = 2 + \lfloor i/3 \rfloor$), portando il sistema da 2 a circa 35 utenti.
+        \item \textbf{Veicoli:} La flotta cresce a gradini (da 2 a 5 veicoli) anticipando la saturazione della capacità per evitare istanze "impossibili" (UNSAT) causate solo dalla mancanza di risorse.
+    \end{itemize}
+    \item \textbf{Spreading Temporale:} Le richieste sono distribuite uniformemente in una finestra allargata di 5 ore (07:00 - 12:00). Questo previene la creazione di "colli di bottiglia" artificiali dove tutti gli utenti richiedono il servizio nello stesso istante, situazione che bloccherebbe qualsiasi solver.
+\end{enumerate}
+
+\section{Analisi dei Vincoli}
+Oltre ai vincoli standard di capacità e finestre temporali, il modello si basa su due pilastri fondamentali per la definizione della struttura e l'efficienza della ricerca.
+
+\subsection{Il Vincolo Circuit (Giant Tour)}
+\begin{lstlisting}[language=Minizinc]
+constraint circuit(next);
+constraint forall(k in 1..K-1)(next[Ends[k]] = Starts[k+1]);
+\end{lstlisting}
+Il vincolo globale \texttt{circuit(next)} impone che il grafo formi un unico ciclo hamiltoniano che visita tutti i nodi una sola volta.
+Questa scelta modellistica riduce drasticamente la complessità rispetto alla gestione di $K$ percorsi separati. 
+Tuttavia, fisicamente i veicoli sono distinti. La discrepanza tra il "circuito unico logico" e i "veicoli fisici multipli" è risolta dai vincoli sui \textbf{Ponti Virtuali}: forzando il successore della fine del veicolo $k$ ad essere l'inizio del veicolo $k+1$, creiamo un nastro trasportatore unico dove i veicoli si passano il testimone a costo zero e tempo resettato.
+
+\subsection{Symmetry Breaking: value\_precede\_chain}
+\begin{lstlisting}[language=Minizinc]
+constraint vehicle[1] = 1;
+constraint value_precede_chain([i | i in 1..K], [vehicle[i] | i in TotalTrip]);
+\end{lstlisting}
+In un problema di routing con flotta omogenea, i veicoli sono indistinguibili. La soluzione in cui il Veicolo 1 serve l'utente A e il Veicolo 2 serve l'utente B è matematicamente identica a quella in cui i veicoli sono scambiati. Queste simmetrie moltiplicano inutilmente lo spazio di ricerca.
+
+Il vincolo \texttt{value\_precede\_chain} elimina queste ridondanze imponendo un ordine lessicografico nell'utilizzo delle risorse:
+\begin{itemize}
+    \item Non è possibile assegnare un task al Veicolo 2 se prima non è stato assegnato almeno un task al Veicolo 1.
+    \item In generale, il veicolo $k$ entra in gioco solo dopo che il veicolo $k-1$ è stato utilizzato.
+\end{itemize}
+Questo costringe il solver a riempire i veicoli in ordine sequenziale, potando rami dell'albero di ricerca che porterebbero a soluzioni simmetriche già esplorate, accelerando significativamente la convergenza verso l'ottimo, specialmente nelle istanze di grandi dimensioni.
 
 \end{document}
