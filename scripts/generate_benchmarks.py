@@ -13,6 +13,8 @@ REAL_DIST_METERS = [
     [1400,  1800,   4100,     2600,       0]  # 5. Barilla Center
 ]
 
+SHARED_SEED = 2
+
 SPEED_MPM = 333 # 20 km/h
 
 def calculate_time_matrix(dist_matrix):
@@ -65,7 +67,8 @@ def generate_dzn(filename, k_vehicles, n_users, capacity=4):
     # 2. Drop Andata
     for r in requests:
         node_locs.append(r['dest'])
-        early.append(r['y'] - 30); late.append(r['y'])
+        early.append(r['y'] - 30); 
+        late.append(r['y'])
         dem.append(-1); serv.append(2)
 
     # 3. Pickup Ritorno
@@ -130,7 +133,8 @@ if __name__ == "__main__":
         os.makedirs(output_dir)
         
     print(f"Generazione 100 istanze lineari in '{output_dir}'...")
-    
+    random.seed(SHARED_SEED) 
+
     for i in range(100):
         # LOGICA LINEARE (i parte da 0)
         
@@ -145,6 +149,7 @@ if __name__ == "__main__":
             
         fname = f"{output_dir}/inst_{i+1:03d}.dzn"
         generate_dzn(fname, k, n)
-        generate_dzn("inst_34_users_fixed.dzn", k_vehicles=25, n_users=100)
+        
+    generate_dzn("inst_34_users_fixed.dzn", k_vehicles=8, n_users=34)
         
     print("Fatto. Istanze ottimizzate generate.")
