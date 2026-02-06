@@ -1,0 +1,2 @@
+solver,total_instances,optimal_count,sat_count,timeout_count,avg_time_optimal,median_time_optimal,min_time,max_time,avg_objective,min_objective,max_objective,optimal_rate,solution_rate
+gecode,100,18,70,82,28.309118744444444,0.14999785,0.00059,299.695,100340.90909090909,8000.0,229200.0,18.0,70.0

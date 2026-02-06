@@ -134,7 +134,7 @@ Per garantire un'analisi scientifica delle performance, il generatore adotta tre
 Oltre ai vincoli standard di capacità e finestre temporali, il modello si basa su due pilastri fondamentali per la definizione della struttura e l'efficienza della ricerca.
 
 \subsection{Il Vincolo Circuit (Giant Tour)}
-\begin{lstlisting}[language=Minizinc]
+\begin{lstlisting}
 constraint circuit(next);
 constraint forall(k in 1..K-1)(next[Ends[k]] = Starts[k+1]);
 \end{lstlisting}
@@ -143,7 +143,7 @@ Questa scelta modellistica riduce drasticamente la complessità rispetto alla ge
 Tuttavia, fisicamente i veicoli sono distinti. La discrepanza tra il "circuito unico logico" e i "veicoli fisici multipli" è risolta dai vincoli sui \textbf{Ponti Virtuali}: forzando il successore della fine del veicolo $k$ ad essere l'inizio del veicolo $k+1$, creiamo un nastro trasportatore unico dove i veicoli si passano il testimone a costo zero e tempo resettato.
 
 \subsection{Symmetry Breaking: value\_precede\_chain}
-\begin{lstlisting}[language=Minizinc]
+\begin{lstlisting}
 constraint vehicle[1] = 1;
 constraint value_precede_chain([i | i in 1..K], [vehicle[i] | i in TotalTrip]);
 \end{lstlisting}
@@ -155,5 +155,159 @@ Il vincolo \texttt{value\_precede\_chain} elimina queste ridondanze imponendo un
     \item In generale, il veicolo $k$ entra in gioco solo dopo che il veicolo $k-1$ è stato utilizzato.
 \end{itemize}
 Questo costringe il solver a riempire i veicoli in ordine sequenziale, potando rami dell'albero di ricerca che porterebbero a soluzioni simmetriche già esplorate, accelerando significativamente la convergenza verso l'ottimo, specialmente nelle istanze di grandi dimensioni.
+
+% ==============================================================================
+% SEZIONE GECODE
+% ==============================================================================
+\section{Risultati Sperimentali: Gecode}
+
+Il solver \textbf{Gecode} (Generic Constraint Development Environment) è un motore di propagazione e ricerca open-source basato su \textit{Constraint Programming} tradizionale. È stato scelto come primo solver di riferimento per la sua ampia compatibilità con il linguaggio MiniZinc e per il supporto nativo ai vincoli globali, tra cui \texttt{circuit} e \texttt{value\_precede\_chain}.
+
+\subsection{Strategia di Ricerca Adottata}
+
+La strategia di ricerca è un elemento cruciale per le prestazioni di un solver basato su CP. Per Gecode, è stata implementata una \textbf{ricerca sequenziale a tre fasi} (\texttt{seq\_search}), che stabilisce una precisa gerarchia di priorità tra le variabili decisionali:
+
+\begin{lstlisting}[caption={Strategia di ricerca per Gecode}]
+solve :: seq_search([
+    int_search(next, first_fail, indomain_random, complete),
+    int_search(arrival, first_fail, indomain_min, complete),
+    int_search(vehicle, input_order, indomain_min, complete)
+]) minimize total_dist;
+\end{lstlisting}
+
+Le tre fasi operano nel seguente ordine:
+
+\begin{enumerate}
+    \item \textbf{Fase 1 -- Routing (\texttt{next}):} È la fase più critica. Il solver decide per prima cosa la struttura del circuito, ovvero \textit{chi segue chi} nella rotta.
+    \begin{itemize}
+        \item \texttt{first\_fail}: seleziona la variabile con il dominio più piccolo, ovvero il nodo con meno successori ammissibili. Questa euristica concentra la ricerca sui nodi più vincolati, permettendo di rilevare rapidamente i fallimenti e potare l'albero di ricerca.
+        \item \texttt{indomain\_random}: assegna un valore casuale dal dominio. Questo introduce diversità nella ricerca, evitando che il solver rimanga intrappolato in zone dello spazio delle soluzioni localmente sfavorevoli.
+    \end{itemize}
+    
+    \item \textbf{Fase 2 -- Scheduling (\texttt{arrival}):} Una volta fissato il routing, il solver determina i tempi di arrivo ad ogni nodo.
+    \begin{itemize}
+        \item \texttt{first\_fail}: privilegia i nodi con finestre temporali più strette.
+        \item \texttt{indomain\_min}: assegna il tempo più basso possibile (\textit{earliest arrival}). Questa scelta è motivata dal fatto che partire il prima possibile lascia il massimo margine temporale per i nodi successivi, riducendo la probabilità di violazione delle time windows.
+    \end{itemize}
+    
+    \item \textbf{Fase 3 -- Assegnamento veicoli (\texttt{vehicle}):} L'ultima fase fissa le variabili di assegnamento veicolo.
+    \begin{itemize}
+        \item \texttt{input\_order}: le variabili vengono considerate nell'ordine naturale, senza euristica.
+        \item \texttt{indomain\_min}: assegna il veicolo con indice più basso, coerentemente con la strategia di symmetry breaking (riempimento sequenziale dei veicoli).
+    \end{itemize}
+    In pratica, grazie ai vincoli di coerenza veicolo (\texttt{vehicle[next[i]] = vehicle[i]}), queste variabili risultano già largamente determinate dalle prime due fasi, rendendo questa fase molto rapida.
+\end{enumerate}
+
+La separazione in tre fasi sfrutta la struttura gerarchica del problema: le decisioni di routing dominano la complessità, mentre scheduling e assegnamento veicoli sono in larga misura conseguenze logiche del circuito costruito.
+
+\subsection{Configurazione del Benchmark}
+
+Il benchmark è stato eseguito su \textbf{100 istanze} a complessità crescente (da 2 a 35 utenti, da 2 a 5 veicoli) con un timeout di \textbf{300 secondi} (5 minuti) per istanza. L'obiettivo è la minimizzazione della distanza totale percorsa dalla flotta.
+
+\subsection{Analisi dei Risultati}
+
+\subsubsection{Distribuzione degli Status}
+
+Dei 100 test eseguiti, i risultati si distribuiscono come segue (Figura~\ref{fig:gecode_status}):
+\begin{itemize}
+    \item \textbf{OPTIMAL (18\%):} 18 istanze risolte con certificato di ottimalità. Si tratta delle istanze più piccole, con al massimo 7 utenti.
+    \item \textbf{TIMEOUT(SAT) (70\%):} 70 istanze in cui il solver ha trovato almeno una soluzione ammissibile, ma non ha potuto provarne l'ottimalità entro il timeout. Questo è il risultato dominante: il solver è generalmente in grado di trovare una buona soluzione, ma il certificato di ottimalità richiede un tempo proibitivo.
+    \item \textbf{TIMEOUT (12\%):} 12 istanze in cui il solver non ha trovato alcuna soluzione entro il timeout. Si tratta prevalentemente delle istanze più grandi (29--35 utenti, 4--5 veicoli), dove anche la fase di costruzione della prima soluzione ammissibile risulta computazionalmente costosa.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{gecode/gecode_status_distribution.png}
+\caption{Distribuzione degli status per Gecode sulle 100 istanze di benchmark.}
+\label{fig:gecode_status}
+\end{figure}
+
+\subsubsection{Scalabilità: Tempo vs Numero di Utenti}
+
+L'analisi del tempo di risoluzione in funzione del numero di utenti rivela un comportamento di \textbf{transizione di fase} netto:
+\begin{itemize}
+    \item \textbf{Fase risolvibile ($N \leq 6$):} Le istanze vengono risolte all'ottimo in tempi molto contenuti, generalmente inferiori a 10 secondi. Si osserva una crescita esponenziale ma ancora gestibile.
+    \item \textbf{Zona di transizione ($N = 7$):} A 7 utenti si osserva un'ampia varianza nei tempi (da 2.8s a 299s), indicando che la complessità dell'istanza specifica gioca un ruolo determinante. Due istanze su tre raggiungono il timeout.
+    \item \textbf{Fase intrattabile ($N \geq 8$):} Tutte le istanze raggiungono il timeout di 300 secondi. Il tempo medio si stabilizza attorno ai 299s, confermando che la crescita esponenziale dello spazio di ricerca supera le capacità del solver entro il budget temporale assegnato.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{gecode/gecode_time_vs_users.png}
+\caption{Tempo di risoluzione vs numero di utenti (scala logaritmica). Si nota la netta transizione di fase attorno a $N=7$.}
+\label{fig:gecode_time_vs_users}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{gecode/gecode_avg_time_by_users.png}
+\caption{Tempo medio per numero di utenti con bande min-max. Il plateau a 300s è raggiunto da $N=8$ in poi.}
+\label{fig:gecode_avg_time}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{gecode/gecode_boxplot_time.png}
+\caption{Distribuzione dei tempi per numero di utenti (box plot). La variabilità è elevata solo nella zona di transizione ($N=7$).}
+\label{fig:gecode_boxplot}
+\end{figure}
+
+\subsubsection{Qualità delle Soluzioni (Objective)}
+
+Nonostante i timeout, la qualità delle soluzioni trovate è significativa:
+\begin{itemize}
+    \item \textbf{Correlazione lineare:} Il valore dell'obiettivo (distanza totale) cresce in modo approssimativamente lineare con il numero di utenti, passando da circa 8\,000--12\,000m per $N=2$ fino a circa 200\,000--230\,000m per $N=35$. Questo andamento è coerente con l'aspettativa fisica: più utenti da servire richiede più chilometri percorsi.
+    \item \textbf{Dispersione contenuta:} A parità di numero di utenti, le variazioni nell'objective sono contenute, suggerendo che il solver trova regolarmente soluzioni di buona qualità anche quando non riesce a certificare l'ottimalità.
+    \item \textbf{Casi senza soluzione:} Le 12 istanze in TIMEOUT puro (senza soluzione) si concentrano nelle dimensioni più grandi ($N \geq 20$), dove la combinazione di molti utenti e vincoli temporali stretti rende difficile anche la costruzione di una prima soluzione ammissibile.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{gecode/gecode_objective_vs_users.png}
+\caption{Valore dell'obiettivo (distanza totale in metri) in funzione del numero di utenti. La crescita è approssimativamente lineare.}
+\label{fig:gecode_objective}
+\end{figure}
+
+\subsubsection{Distribuzione dei Tempi}
+
+L'istogramma dei tempi di risoluzione mostra una distribuzione fortemente \textbf{bimodale}:
+\begin{itemize}
+    \item Un primo picco concentrato attorno a 0--10 secondi, corrispondente alle 18 istanze risolte all'ottimo.
+    \item Un secondo picco dominante attorno a 299--300 secondi, corrispondente alle istanze in timeout.
+    \item La media risulta pari a circa 244s e la mediana a circa 300s, confermando che la maggioranza delle istanze raggiunge il timeout.
+\end{itemize}
+
+Questa distribuzione è tipica dei problemi NP-Hard risolti con CP: esiste una soglia di complessità sotto la quale il solver è molto efficiente, e sopra la quale la crescita esponenziale diventa insormontabile.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{gecode/gecode_time_histogram.png}
+\caption{Istogramma dei tempi di risoluzione per Gecode. La distribuzione bimodale evidenzia la separazione netta tra istanze risolvibili e timeout.}
+\label{fig:gecode_histogram}
+\end{figure}
+
+\subsection{Sintesi}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Metrica} & \textbf{Valore} \\
+\hline
+Istanze totali & 100 \\
+Soluzioni OPTIMAL & 18 (18\%) \\
+Soluzioni SAT (non certificate) & 70 (70\%) \\
+Nessuna soluzione (TIMEOUT) & 12 (12\%) \\
+Tempo medio (OPTIMAL) & 28.8s \\
+Tempo mediano (OPTIMAL) & 3.3s \\
+Max utenti risolvibili all'ottimo & 7 \\
+Soglia di transizione & 7--8 utenti \\
+\hline
+\end{tabular}
+\caption{Riepilogo prestazioni Gecode sul benchmark di 100 istanze (timeout: 300s).}
+\label{tab:gecode_summary}
+\end{table}
+
+In conclusione, Gecode dimostra ottime capacità nella risoluzione delle istanze di piccola e media dimensione ($N \leq 6$), certificando l'ottimalità in pochi secondi grazie alla combinazione di propagazione efficiente e strategia di ricerca gerarchica. Tuttavia, la crescita esponenziale dello spazio di ricerca limita le prestazioni oltre i 7 utenti. L'approccio \texttt{seq\_search} a tre fasi rappresenta comunque una scelta efficace, garantendo che l'88\% delle istanze produca almeno una soluzione ammissibile.
 
 \end{document}

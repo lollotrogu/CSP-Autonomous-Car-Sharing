@@ -1,0 +1,4 @@
+Instance,Solver,Users,Cars,Time,Objective,Status
+inst_098.dzn,chuffed,34,5,299.441,,TIMEOUT
+inst_099.dzn,chuffed,34,5,299.535,,TIMEOUT
+inst_100.dzn,chuffed,35,5,299.53,,TIMEOUT

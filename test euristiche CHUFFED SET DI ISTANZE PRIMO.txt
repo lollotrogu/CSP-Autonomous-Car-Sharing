@@ -1,0 +1,236 @@
+test euristiche CHUFFED SET DI ISTANZE 1
+
+
+Istanze:
+
+98
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Linear Benchmark: K=5, Users=34
+K = 5;
+N_USERS = 34;
+C = 4;
+
+real_dist = [|
+  0, 1600, 4500, 2400, 1400 |
+  1600, 0, 5500, 2800, 1800 |
+  4500, 5500, 0, 3500, 4100 |
+  2400, 2800, 3500, 0, 2600 |
+  1400, 1800, 4100, 2600, 0 |
+|];
+
+real_time = [|
+  0, 5, 14, 8, 5 |
+  5, 0, 17, 9, 6 |
+  14, 17, 0, 11, 13 |
+  8, 9, 11, 0, 8 |
+  5, 6, 13, 8, 0 |
+|];
+
+node_location = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 5, 5, 2, 4, 5, 3, 2, 2, 2, 5, 3, 3, 5, 4, 4, 2, 2, 5, 4, 3, 2, 2, 3, 4, 4, 2, 4, 4, 2, 5, 4, 4, 5, 4, 5, 5, 2, 4, 5, 3, 2, 2, 2, 5, 3, 3, 5, 4, 4, 2, 2, 5, 4, 3, 2, 2, 3, 4, 4, 2, 4, 4, 2, 5, 4, 4, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+early_time = [431, 523, 451, 535, 433, 423, 408, 424, 541, 419, 552, 422, 551, 564, 519, 449, 538, 488, 490, 423, 514, 525, 565, 490, 470, 448, 455, 495, 435, 474, 502, 523, 459, 448, 439, 528, 456, 540, 441, 428, 422, 429, 546, 424, 557, 436, 565, 569, 527, 457, 543, 493, 495, 431, 528, 530, 570, 504, 478, 456, 460, 503, 443, 479, 507, 531, 467, 453, 803, 838, 722, 725, 595, 787, 751, 737, 842, 673, 742, 812, 868, 876, 846, 834, 836, 709, 739, 753, 883, 732, 956, 840, 802, 645, 705, 879, 613, 672, 693, 920, 806, 828, 811, 843, 727, 730, 603, 792, 765, 742, 847, 678, 747, 826, 882, 881, 854, 842, 841, 714, 744, 761, 897, 737, 961, 854, 810, 653, 710, 887, 621, 677, 698, 928, 814, 833, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+late_time = [461, 553, 481, 565, 463, 453, 438, 454, 571, 449, 582, 452, 581, 594, 549, 479, 568, 518, 520, 453, 544, 555, 595, 520, 500, 478, 485, 525, 465, 504, 532, 553, 489, 478, 469, 558, 486, 570, 471, 458, 452, 459, 576, 454, 587, 466, 595, 599, 557, 487, 573, 523, 525, 461, 558, 560, 600, 534, 508, 486, 490, 533, 473, 509, 537, 561, 497, 483, 833, 868, 752, 755, 625, 817, 781, 767, 872, 703, 772, 842, 898, 906, 876, 864, 866, 739, 769, 783, 913, 762, 986, 870, 832, 675, 735, 909, 643, 702, 723, 950, 836, 858, 871, 903, 787, 790, 663, 852, 825, 802, 907, 738, 807, 886, 942, 941, 914, 902, 901, 774, 804, 821, 957, 797, 1021, 914, 870, 713, 770, 947, 681, 737, 758, 988, 874, 893, 1440, 1440, 1440, 1440, 1440, 1440, 1440, 1440, 1440, 1440];
+demand = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+service = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+
+99
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Linear Benchmark: K=5, Users=34
+K = 5;
+N_USERS = 34;
+C = 4;
+
+real_dist = [|
+  0, 1600, 4500, 2400, 1400 |
+  1600, 0, 5500, 2800, 1800 |
+  4500, 5500, 0, 3500, 4100 |
+  2400, 2800, 3500, 0, 2600 |
+  1400, 1800, 4100, 2600, 0 |
+|];
+
+real_time = [|
+  0, 5, 14, 8, 5 |
+  5, 0, 17, 9, 6 |
+  14, 17, 0, 11, 13 |
+  8, 9, 11, 0, 8 |
+  5, 6, 13, 8, 0 |
+|];
+
+node_location = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 2, 2, 5, 2, 5, 5, 2, 4, 2, 3, 3, 3, 2, 3, 4, 2, 2, 4, 5, 5, 4, 2, 2, 4, 3, 4, 3, 5, 4, 4, 4, 2, 5, 4, 2, 2, 5, 2, 5, 5, 2, 4, 2, 3, 3, 3, 2, 3, 4, 2, 2, 4, 5, 5, 4, 2, 2, 4, 3, 4, 3, 5, 4, 4, 4, 2, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+early_time = [448, 559, 486, 533, 495, 522, 469, 535, 467, 557, 471, 514, 410, 492, 534, 487, 457, 471, 484, 430, 454, 556, 512, 550, 490, 415, 422, 464, 439, 559, 553, 525, 507, 447, 456, 564, 491, 538, 500, 527, 474, 540, 475, 562, 485, 528, 424, 497, 548, 495, 462, 476, 492, 435, 459, 564, 517, 555, 498, 429, 430, 478, 444, 567, 561, 533, 512, 452, 694, 877, 830, 835, 692, 832, 636, 867, 666, 712, 773, 894, 682, 840, 812, 664, 729, 819, 772, 731, 655, 825, 812, 879, 870, 669, 783, 780, 781, 953, 750, 910, 880, 730, 702, 882, 835, 840, 697, 837, 641, 872, 674, 717, 787, 908, 696, 845, 826, 672, 734, 824, 780, 736, 660, 833, 817, 884, 878, 683, 791, 794, 786, 961, 758, 918, 885, 735, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+late_time = [478, 589, 516, 563, 525, 552, 499, 565, 497, 587, 501, 544, 440, 522, 564, 517, 487, 501, 514, 460, 484, 586, 542, 580, 520, 445, 452, 494, 469, 589, 583, 555, 537, 477, 486, 594, 521, 568, 530, 557, 504, 570, 505, 592, 515, 558, 454, 527, 578, 525, 492, 506, 522, 465, 489, 594, 547, 585, 528, 459, 460, 508, 474, 597, 591, 563, 542, 482, 724, 907, 860, 865, 722, 862, 666, 897, 696, 742, 803, 924, 712, 870, 842, 694, 759, 849, 802, 761, 685, 855, 842, 909, 900, 699, 813, 810, 811, 983, 780, 940, 910, 760, 762, 942, 895, 900, 757, 897, 701, 932, 734, 777, 847, 968, 756, 905, 886, 732, 794, 884, 840, 796, 720, 893, 877, 944, 938, 743, 851, 854, 846, 1021, 818, 978, 945, 795, 1440, 1440, 1440, 1440, 1440, 1440, 1440, 1440, 1440, 1440];
+demand = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+service = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+
+100
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Linear Benchmark: K=5, Users=35
+K = 5;
+N_USERS = 35;
+C = 4;
+
+real_dist = [|
+  0, 1600, 4500, 2400, 1400 |
+  1600, 0, 5500, 2800, 1800 |
+  4500, 5500, 0, 3500, 4100 |
+  2400, 2800, 3500, 0, 2600 |
+  1400, 1800, 4100, 2600, 0 |
+|];
+
+real_time = [|
+  0, 5, 14, 8, 5 |
+  5, 0, 17, 9, 6 |
+  14, 17, 0, 11, 13 |
+  8, 9, 11, 0, 8 |
+  5, 6, 13, 8, 0 |
+|];
+
+node_location = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 3, 4, 4, 3, 2, 2, 5, 2, 5, 2, 3, 5, 4, 2, 3, 3, 4, 3, 3, 2, 5, 3, 5, 4, 4, 4, 4, 5, 2, 3, 4, 3, 3, 2, 5, 3, 4, 4, 3, 2, 2, 5, 2, 5, 2, 3, 5, 4, 2, 3, 3, 4, 3, 3, 2, 5, 3, 5, 4, 4, 4, 4, 5, 2, 3, 4, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+early_time = [496, 432, 429, 539, 455, 529, 565, 481, 462, 504, 448, 510, 442, 440, 443, 512, 513, 437, 459, 522, 542, 553, 523, 466, 503, 478, 432, 420, 545, 494, 539, 503, 545, 500, 541, 501, 446, 437, 547, 469, 534, 570, 486, 467, 509, 453, 524, 447, 448, 448, 526, 527, 445, 473, 536, 547, 558, 537, 471, 511, 486, 440, 428, 550, 499, 553, 511, 559, 514, 546, 668, 715, 713, 851, 666, 800, 913, 820, 727, 676, 796, 713, 697, 681, 694, 779, 873, 802, 859, 759, 739, 786, 696, 700, 810, 656, 622, 640, 914, 837, 831, 774, 774, 833, 733, 673, 729, 721, 859, 680, 805, 918, 825, 732, 681, 801, 727, 702, 689, 699, 793, 887, 810, 873, 773, 744, 791, 710, 705, 818, 664, 630, 648, 919, 842, 845, 782, 788, 847, 738, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+late_time = [526, 462, 459, 569, 485, 559, 595, 511, 492, 534, 478, 540, 472, 470, 473, 542, 543, 467, 489, 552, 572, 583, 553, 496, 533, 508, 462, 450, 575, 524, 569, 533, 575, 530, 571, 531, 476, 467, 577, 499, 564, 600, 516, 497, 539, 483, 554, 477, 478, 478, 556, 557, 475, 503, 566, 577, 588, 567, 501, 541, 516, 470, 458, 580, 529, 583, 541, 589, 544, 576, 698, 745, 743, 881, 696, 830, 943, 850, 757, 706, 826, 743, 727, 711, 724, 809, 903, 832, 889, 789, 769, 816, 726, 730, 840, 686, 652, 670, 944, 867, 861, 804, 804, 863, 763, 733, 789, 781, 919, 740, 865, 978, 885, 792, 741, 861, 787, 762, 749, 759, 853, 947, 870, 933, 833, 804, 851, 770, 765, 878, 724, 690, 708, 979, 902, 905, 842, 848, 907, 798, 1440, 1440, 1440, 1440, 1440, 1440, 1440, 1440, 1440, 1440];
+demand = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+service = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+
+
+
+STRATEGIA DI RICERCA:
+
+solve 
+    :: restart_geometric(1.5, 500) 
+    :: int_search(next, first_fail, indomain_split, complete)
+    minimize total_dist;
+
+
+RISULTATI:
+
+C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts>python run_benchmark_subset.py
+--- VERIFICA PERCORSI ---
+Cartella Script:   C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts
+Modello .mzn:      C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\ACS_chuffed.mzn
+Cartella Dati:     C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts\instances
+Istanze da testare: [98, 99, 100]
+Istanze trovate: 3
+-------------------------
+
+Inizio Benchmark SUBSET con solver: ['chuffed']
+
+[CHUFFED] su inst_098.dzn (Cars:5, Users:34)... [DEBUG] Possibile timeout o istanza non completata
+[DEBUG] Status: UNKNOWN, Obj: None, Time: 299.421s
+-> TIMEOUT (299.42s, obj=None)
+[CHUFFED] su inst_099.dzn (Cars:5, Users:34)... [DEBUG] Possibile timeout o istanza non completata
+[DEBUG] Status: UNKNOWN, Obj: None, Time: 298.843s
+-> UNKNOWN (298.84s, obj=None)
+[CHUFFED] su inst_100.dzn (Cars:5, Users:35)... [DEBUG] Possibile timeout o istanza non completata
+[DEBUG] Status: UNKNOWN, Obj: None, Time: 298.76s
+-> UNKNOWN (298.76s, obj=None)
+
+============================================================
+Benchmark completato!
+Risultati salvati in: C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts\statistics\benchmark_chuffed_results_subset.csv
+Istanze testate: 3
+============================================================
+
+    Instance  Solver  Users  Cars    Time Objective  Status
+inst_098.dzn chuffed     34     5 299.421      None TIMEOUT
+inst_099.dzn chuffed     34     5 298.843      None UNKNOWN
+inst_100.dzn chuffed     35     5 298.760      None UNKNOWN
+
+C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts>     
+
+STRATEGIA DI RICERCA:
+
+% Strategia "Aggressiva" per Chuffed
+solve 
+    :: restart_geometric(1.5, 100) % Restart molto frequenti all'inizio
+    :: int_search(next, first_fail, indomain_min, complete) % Prova subito il nodo più vicino (min)
+    minimize total_dist;
+
+
+RISULTATI:
+
+C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts>python run_benchmark_subset.py
+--- VERIFICA PERCORSI ---
+Cartella Script:   C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts
+Modello .mzn:      C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\ACS_chuffed.mzn
+Cartella Dati:     C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts\instances
+Istanze da testare: [98, 99, 100]
+Istanze trovate: 3
+-------------------------
+
+Inizio Benchmark SUBSET con solver: ['chuffed']
+
+[CHUFFED] su inst_098.dzn (Cars:5, Users:34)... [DEBUG] Possibile timeout o istanza non completata
+[DEBUG] Status: UNKNOWN, Obj: None, Time: 299.451s
+-> TIMEOUT (299.45s, obj=None)
+[CHUFFED] su inst_099.dzn (Cars:5, Users:34)... [DEBUG] Possibile timeout o istanza non completata
+[DEBUG] Status: UNKNOWN, Obj: None, Time: 299.506s
+-> TIMEOUT (299.51s, obj=None)
+[CHUFFED] su inst_100.dzn (Cars:5, Users:35)... [DEBUG] Possibile timeout o istanza non completata
+[DEBUG] Status: UNKNOWN, Obj: None, Time: 299.421s
+-> TIMEOUT (299.42s, obj=None)
+
+============================================================
+Benchmark completato!
+Risultati salvati in: C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts\statistics\benchmark_chuffed_results_subset.csv
+Istanze testate: 3
+============================================================
+
+    Instance  Solver  Users  Cars    Time Objective  Status
+inst_098.dzn chuffed     34     5 299.451      None TIMEOUT
+inst_099.dzn chuffed     34     5 299.506      None TIMEOUT
+inst_100.dzn chuffed     35     5 299.421      None TIMEOUT
+
+C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts>
+
+
+STRATEGIA DI RICERCA:
+
+solve 
+    :: restart_geometric(1.5, 500) 
+    minimize total_dist;
+
+
+RISULTATI:
+
+C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts>python run_benchmark_subset.py
+--- VERIFICA PERCORSI ---
+Cartella Script:   C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts
+Modello .mzn:      C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\ACS_chuffed.mzn
+Cartella Dati:     C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts\instances
+Istanze da testare: [98, 99, 100]
+Istanze trovate: 3
+-------------------------
+
+Inizio Benchmark SUBSET con solver: ['chuffed']
+
+[CHUFFED] su inst_098.dzn (Cars:5, Users:34)... [DEBUG] Possibile timeout o istanza non completata
+[DEBUG] Status: UNKNOWN, Obj: None, Time: 299.475s
+-> TIMEOUT (299.48s, obj=None)
+[CHUFFED] su inst_099.dzn (Cars:5, Users:34)... [DEBUG] Possibile timeout o istanza non completata
+[DEBUG] Status: UNKNOWN, Obj: None, Time: 299.485s
+-> TIMEOUT (299.49s, obj=None)
+[CHUFFED] su inst_100.dzn (Cars:5, Users:35)... [DEBUG] Possibile timeout o istanza non completata
+[DEBUG] Status: UNKNOWN, Obj: None, Time: 299.502s
+-> TIMEOUT (299.50s, obj=None)
+
+============================================================
+Benchmark completato!
+Risultati salvati in: C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts\statistics\benchmark_chuffed_results_subset.csv       
+Istanze testate: 3
+============================================================
+
+    Instance  Solver  Users  Cars    Time Objective  Status
+inst_098.dzn chuffed     34     5 299.475      None TIMEOUT
+inst_099.dzn chuffed     34     5 299.485      None TIMEOUT
+inst_100.dzn chuffed     35     5 299.502      None TIMEOUT
+
+C:\Users\utente\OneDrive\UNIPR\ANNO 4\CONSTRAINT PROGRAMMING\CSP Autonomous Car Sharing\scripts>
+
