@@ -13,6 +13,8 @@ REAL_DIST_METERS = [
     [1400,  1800,   4100,     2600,       0]  # 5. Barilla Center
 ]
 
+SHARED_SEED = 2
+
 SPEED_MPM = 333 # 20 km/h
 
 def calculate_time_matrix(dist_matrix):
@@ -23,7 +25,7 @@ def calculate_time_matrix(dist_matrix):
             if i == j: 
                 time_matrix[i][j] = 0
             else:
-                minutes = math.ceil(dist_matrix[i][j] / SPEED_MPM) + 2
+                minutes = math.ceil(dist_matrix[i][j] / SPEED_MPM) 
                 time_matrix[i][j] = int(minutes)
     return time_matrix
 
@@ -52,13 +54,21 @@ def generate_dzn(filename, k_vehicles, n_users, capacity=4):
     for r in requests:
         node_locs.append(r['orig'])
         travel_t = REAL_TIME_MINUTES[r['orig']-1][r['dest']-1]
-        early.append(0); late.append(r['y'] - travel_t)
+        earliest_pickup = r['y'] - travel_t - 30
+        
+        # Sicurezza: mai scendere sotto zero
+        if earliest_pickup < 0:
+            earliest_pickup = 0
+        early.append(earliest_pickup); #in questo modo il solver non prova a prendere l'utente a 00:01, cosa che poi viene tolta dal max_ride_time
+        
+        late.append(r['y'] - travel_t)
         dem.append(1); serv.append(2)
 
     # 2. Drop Andata
     for r in requests:
         node_locs.append(r['dest'])
-        early.append(r['y'] - 30); late.append(r['y'])
+        early.append(r['y'] - 30); 
+        late.append(r['y'])
         dem.append(-1); serv.append(2)
 
     # 3. Pickup Ritorno
@@ -123,7 +133,8 @@ if __name__ == "__main__":
         os.makedirs(output_dir)
         
     print(f"Generazione 100 istanze lineari in '{output_dir}'...")
-    
+    random.seed(SHARED_SEED) 
+
     for i in range(100):
         # LOGICA LINEARE (i parte da 0)
         
@@ -138,5 +149,7 @@ if __name__ == "__main__":
             
         fname = f"{output_dir}/inst_{i+1:03d}.dzn"
         generate_dzn(fname, k, n)
+        
+    generate_dzn("inst_34_users_fixed.dzn", k_vehicles=8, n_users=34)
         
     print("Fatto. Istanze ottimizzate generate.")

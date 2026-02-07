@@ -43,10 +43,27 @@ array[1..N_USERS] of var int: ride_time_inbound;
 % ==============================================================================
 function bool: is_feasible(int: i, int: j) =
     if i == j then false               
-    elseif j in STARTS then false % Un nodo normale non va mai a uno START (ci va solo un END)
-    elseif i in ENDS then false   % Un END ha il successore fissato, non usiamo is_feasible
+    elseif j in STARTS then false
+    elseif i in ENDS then false
     else
-        early_time[i] + service[i] + real_time[node_location[i], node_location[j]] <= late_time[j]
+        let {
+            % Tempo minimo di arrivo a J partendo "il prima possibile" da I
+            int: travel_time = real_time[node_location[i], node_location[j]];
+            int: arrival_at_j = early_time[i] + service[i] + travel_time;
+        } in
+        % 1. Controllo base: Arrivo a J in tempo?
+        arrival_at_j <= late_time[j] 
+        /\
+        % 2. LOOK-AHEAD: Se J è un Pickup, ho tempo poi di andare al suo Dropoff?
+        if j <= N_USERS then 
+            let {
+                int: dest_travel = real_time[node_location[j], node_location[j+N_USERS]];
+                int: dest_arrival = max(arrival_at_j, early_time[j]) + service[j] + dest_travel;
+            } in
+            dest_arrival <= late_time[j+N_USERS]
+        else 
+            true 
+        endif
     endif;
 
 constraint forall(i in TotalTrip union STARTS)(

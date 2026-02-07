@@ -9,7 +9,7 @@ import csv
 # CONFIGURAZIONE
 # ==============================================================================
 SOLVER = "Gecode"
-MODEL = "ACS.mzn"           # Il tuo modello (aggiornato col parametro N_LOCS=5)
+MODEL = "ACSsymmetry.mzn"           # Il tuo modello (aggiornato col parametro N_LOCS=5)
 INSTANCES_DIR = "instances" # La cartella coi file .dzn
 TIMEOUT_MS = 300000         # 5 minuti in millisecondi (per MiniZinc)
 TIMEOUT_SEC = 305           # 5 min + 5 sec di buffer (per Python kill)
