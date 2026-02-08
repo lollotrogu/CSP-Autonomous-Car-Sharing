@@ -137,7 +137,9 @@ def generate_dzn(filename, k_vehicles, n_users, capacity=4):
     idx_pm = 0
     
     for i in range(n_users):
-        shift = SHIFT_AM if i < n_users / 2 else SHIFT_PM
+
+        shift = SHIFT_AM if i < n_am else SHIFT_PM
+
         
         # ... (scelta zona resta uguale) ...
         zone_name = balanced_zones[i]
@@ -244,5 +246,18 @@ if __name__ == "__main__":
     random.seed(42)
     
     # Generazione Test
-    generate_dzn(f"{out_dir}/inst_60u_6k_buffer.dzn", 10, 60)
+    
+    for i in range(100):
+
+
+        n = 4 + int((i / 99) * 56)
+        
+        # K_VEHICLES: Vogliamo andare da 2 a 8 (Delta = 6) su 99 passi.
+        k = 2 + int((i / 99) * 6)
+        
+
+            
+        fname = f"{out_dir}/inst_{i+1:03d}.dzn"
+        generate_dzn(fname, k, n)
+
     print("Istanze generate. Appuntamenti start 15:00 (PM) e 07:30 (AM). Buffer OK.")
