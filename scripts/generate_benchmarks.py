@@ -139,13 +139,11 @@ if __name__ == "__main__":
         # LOGICA LINEARE (i parte da 0)
         
         # N_USERS: Aumenta di 1 ogni 3 istanze.
-        n = 2 + (i // 3)
+        n = 1 + (i // 2)
         
         # K_VEHICLES: A gradini fissi
-        if i < 30:   k = 2  # Fino a N=11 circa
-        elif i < 60: k = 3  # Fino a N=21 circa
-        elif i < 85: k = 4  # Fino a N=30 circa
-        else:        k = 5
+        k = max(2, math.ceil(n / 5)+1) 
+
             
         fname = f"{output_dir}/inst_{i+1:03d}.dzn"
         generate_dzn(fname, k, n)
