@@ -14,7 +14,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_FILE = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "ACS_gecode.mzn"))
 
 # Le istanze sono nella stessa cartella dello script, sottocartella "instances"
-INSTANCES_DIR = os.path.join(SCRIPT_DIR, "instances")
+INSTANCES_DIR = os.path.join(SCRIPT_DIR, "instances_buffer_100")
 
 # File di output (lo salviamo dentro scripts per comodità)
 OUTPUT_CSV = os.path.join(SCRIPT_DIR, "statistics", "benchmark_results_gecode.csv")

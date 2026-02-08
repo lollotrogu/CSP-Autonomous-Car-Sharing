@@ -207,9 +207,7 @@ var int: total_dist = sum(i in TotalTrip union STARTS)(
 % 2. indomain_random: Ad ogni riavvio, sceglie un arco 'next' casuale tra quelli possibili.
 %    Questo simula la fase di "Distruzione" e "Ricostruzione" della LNS.
 
-solve 
-    :: restart_geometric(1.5, 500) 
-    minimize total_dist;
+solve minimize total_dist;
 
 output [
     "==========================================================\n",

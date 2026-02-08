@@ -52,34 +52,9 @@
 
 % --- INTRODUZIONE ---
 \section{Introduzione}
+Il presente progetto affronta una variante multi-veicolo del \textit{Dial-a-Ride Problem} (DARP): una flotta di $K$ veicoli autonomi deve servire $N$ utenti nella città di Parma, ciascuno con un viaggio di andata verso un Punto di Interesse e uno di ritorno all'Hub, rispettando finestre temporali rigide e vincoli di capacità, minimizzando la distanza totale percorsa.
 
-\subsection{Il Contesto: La Mobilità del Futuro}
-La convergenza tra veicoli a guida autonoma e modelli di \textit{Car Sharing} rappresenta una delle sfide più promettenti per la mobilità urbana sostenibile. In questo scenario, l'efficienza del sistema non dipende più dall'abilità del singolo guidatore, ma dalla capacità dell'algoritmo centrale di orchestrare la flotta in modo ottimale. 
-Il progetto "ACS Parma" simula uno scenario operativo in cui una flotta di $K$ veicoli autonomi deve servire $N$ richieste di trasporto giornaliere, minimizzando i chilometri percorsi a vuoto e garantendo il rispetto degli orari degli utenti.
-
-\subsection{Definizione del Problema (DARP)}
-Il problema affrontato rientra nella classe dei problemi NP-Hard noti come \textit{Dial-a-Ride Problem} (DARP). A differenza del classico \textit{Vehicle Routing Problem} (VRP), il DARP prevede che il trasporto coinvolga persone e non merci, introducendo vincoli specifici legati alla \textit{Quality of Service} (QoS):
-\begin{itemize}
-    \item \textbf{Precedenza:} Ogni utente deve essere prelevato (\textit{Pickup}) prima di essere accompagnato a destinazione (\textit{Drop}).
-    \item \textbf{Time Windows:} I ritardi non sono tollerati. Il servizio deve avvenire entro finestre temporali rigide.
-    \item \textbf{Max Ride Time:} Il tempo di permanenza a bordo dell'utente deve essere limitato per evitare percorsi eccessivamente tortuosi.
-\end{itemize}
-
-Nello specifico, il nostro caso di studio prevede che ogni utente effettui un ciclo completo: un viaggio di andata verso un Punto di Interesse (POI) e un viaggio di ritorno verso l'Hub centrale dopo un periodo di sosta.
-
-\subsection{Obiettivi del Progetto}
-L'obiettivo principale è lo sviluppo di un modello matematico in \textit{Constraint Programming} in grado di:
-\begin{enumerate}
-    \item \textbf{Modellare} fedelmente la topologia della città di Parma e i vincoli operativi.
-    \item \textbf{Risolvere} il problema di routing e scheduling in tempi ragionevoli.
-    \item \textbf{Scalare} efficientemente al crescere del numero di utenti, grazie all'utilizzo di strategie di ricerca avanzate e tecniche di rottura delle simmetrie.
-\end{enumerate}
-
-\subsection{Metodologia: L'Approccio Giant Tour}
-La complessità principale del DARP multi-veicolo risiede nel dover decidere contemporaneamente \textit{quale} veicolo assegnare a \textit{quale} utente e in \textit{che ordine}.
-Per affrontare questa complessità, abbiamo adottato la formulazione del \textbf{Giant Tour} (o Circuito Unico). Invece di gestire $K$ percorsi separati, il modello costruisce un unico anello logico che visita tutti i nodi. I veicoli sono rappresentati come segmenti contigui di questo anello, separati da nodi speciali di deposito ($Start$ ed $End$).
-
-Questa astrazione permette di utilizzare il potente vincolo globale \texttt{circuit}, delegando al solver la gestione della sequenza, mentre vincoli logici aggiuntivi ("Ponti Virtuali") si occupano di mantenere la distinzione fisica tra i diversi mezzi della flotta.
+Il modello è stato implementato in MiniZinc con l'approccio \textbf{Giant Tour}: invece di gestire $K$ percorsi separati, si costruisce un unico circuito hamiltoniano logico in cui i veicoli sono segmenti contigui separati da nodi deposito. La validità dell'approccio è testata su 100 istanze realistiche a complessità crescente basate sulla topologia stradale reale di Parma.
 \section{Architettura del Modello a Grafo Esteso}
 Il cuore della modellazione risiede nella trasformazione della topologia fisica della città in un \textbf{Grafo Logico di Eventi}. Invece di ragionare su "luoghi", il solver ragiona su "azioni da compiere".
 
@@ -107,207 +82,237 @@ Per un generico utente $u$, il grafo contiene:
 
 Questa struttura a 4 fasi permette al solver di ottimizzare indipendentemente i viaggi di andata e ritorno, potenzialmente servendo l'utente con veicoli diversi nelle due tratte (coupling dinamico), pur mantenendo la coerenza globale della richiesta.
 
+\subsection{Il Vincolo Circuit e i Ponti Virtuali}
+\begin{lstlisting}
+constraint circuit(next);
+
+constraint forall(k in 1..K-1)(
+    next[End[k]] = Start[k+1]
+);
+constraint next[End[K]] = Start[1];
+
+constraint forall(i in TotalTrip union STARTS)(
+    not (next[i] in STARTS)
+);
+\end{lstlisting}
+
+Il vincolo globale \texttt{circuit(next)} impone che il vettore \texttt{next} definisca un \textbf{unico ciclo hamiltoniano} su tutti i $4N+2K$ nodi. Questa è la scelta modellistica centrale: invece di gestire $K$ percorsi separati (con la complessità di partizionare i nodi tra veicoli), si costruisce un unico anello logico.
+
+La separazione fisica tra veicoli è ottenuta dai \textbf{Ponti Virtuali}: $End_k$ è forzato a puntare a $Start_{k+1}$, creando la catena:
+$$Start_1 \to \underbrace{\cdots}_{\text{percorso veicolo 1}} \to End_1 \to Start_2 \to \underbrace{\cdots}_{\text{percorso veicolo 2}} \to End_2 \to \cdots \to End_K \to Start_1$$
+
+Ogni segmento $Start_k \to \cdots \to End_k$ è il percorso fisico del veicolo $k$. I ponti non hanno costo di distanza né propagano il tempo: sono archi puramente logici. Un vincolo aggiuntivo impedisce che nodi utente puntino direttamente a un $Start$ (vi arrivano solo i ponti), garantendo la separazione strutturale.
+
+\subsection{Il Meccanismo di Reset ai Depositi}
+La formulazione Giant Tour introduce un problema: se il tempo e il carico si accumulano lungo tutto il circuito, il veicolo 2 erediterebbe lo stato del veicolo 1. Il modello risolve questo con un \textbf{reset condizionale} ai nodi $End$:
+
+\begin{lstlisting}
+% Propagazione Temporale
+constraint forall(i in EVENTS)(
+    if i in ENDS then
+        arrival[next[i]] >= early_time[next[i]]   % RESET
+    else
+        arrival[next[i]] >= arrival[i] + service[i]
+            + real_time[node_location[i], node_location[next[i]]]
+    endif
+);
+
+% Propagazione del Carico
+constraint forall(i in EVENTS)(
+    if i in ENDS then
+        load[next[i]] = 0                          % RESET
+    else
+        load[next[i]] = load[i] + demand[next[i]]
+    endif
+);
+\end{lstlisting}
+
+Il meccanismo funziona in modo duale:
+\begin{itemize}
+    \item \textbf{Nodi normali} ($i \notin Ends$): il successore eredita lo stato. Il tempo cresce di $\texttt{service}[i] + t_{ij}$, il carico evolve con $\texttt{demand} \in \{+1, -1\}$.
+    \item \textbf{Nodi $End$} (ponti virtuali): lo stato viene \textit{azzerato}. Il veicolo successivo riparte con carico 0 e tempo libero dal suo \texttt{early\_time}. Questo disaccoppia completamente i veicoli, rendendoli indipendenti nonostante facciano parte dello stesso circuito logico.
+\end{itemize}
+
+Senza questo reset, il Giant Tour sarebbe inutilizzabile per il multi-veicolo: i vincoli di capacità e le finestre temporali diventerebbero progressivamente impossibili da soddisfare lungo la catena.
+
+\subsection{Rottura delle Simmetrie: \texttt{value\_precede\_chain}}
+\begin{lstlisting}
+constraint vehicle[1] = 1;
+constraint value_precede_chain([i | i in 1..K],
+                               [vehicle[i] | i in TotalTrip]);
+\end{lstlisting}
+
+In una flotta omogenea, i veicoli sono indistinguibili: scambiare i percorsi del Veicolo 1 e del Veicolo 2 produce una soluzione diversa nella rappresentazione ma identica nella realtà. Queste \textbf{simmetrie} moltiplicano lo spazio di ricerca per un fattore $K!$ (con $K=14$ veicoli, si tratta di $\sim 87$ miliardi di soluzioni ridondanti).
+
+Il vincolo \texttt{value\_precede\_chain} elimina queste ridondanze imponendo un \textbf{ordine lessicografico} nell'utilizzo dei veicoli:
+\begin{itemize}
+    \item Il primo evento nel tour è sempre assegnato al Veicolo 1 ($\texttt{vehicle}[1] = 1$).
+    \item Il Veicolo $k$ può comparire nell'array \texttt{vehicle} solo se il Veicolo $k-1$ è già stato utilizzato \textit{prima}.
+\end{itemize}
+
+In pratica, il solver è costretto a ``riempire'' i veicoli in ordine: prima satura il Veicolo 1, poi il 2, e così via. I rami dell'albero di ricerca che assegnerebbero il primo task al Veicolo 3 (saltando il 2) vengono potati immediatamente, senza doverli esplorare. Questo è particolarmente efficace nelle istanze grandi, dove la riduzione da $K!$ a 1 delle permutazioni equivale a ordini di grandezza di nodi risparmiati nella ricerca.
+
 \section{Generazione del Benchmark (Dataset Parma)}
 Il modello viene validato su un set di 100 istanze sintetiche realistiche, generate tramite uno script Python che simula la domanda di trasporto nella città di Parma.
 
 
-\subsection{Struttura delle Istanze}
-Lo script genera file \texttt{.dzn} in cui gli array di input sono costruiti concatenando sequenzialmente i blocchi di nodi descritti sopra:
-\begin{equation}
-    InputArray = [\underbrace{Pick_{out}}_{1..N}, \underbrace{Drop_{out}}_{N+1..2N}, \underbrace{Pick_{in}}_{2N+1..3N}, \underbrace{Drop_{in}}_{3N+1..4N}, \underbrace{Starts}_{4N+1..}, \underbrace{Ends}_{..4N+2K}]
-\end{equation}
-Questa struttura piatta è essenziale per l'indicizzazione diretta all'interno di MiniZinc.
+\subsection{Struttura delle Istanze (.dzn)}
+Ogni istanza è un file \texttt{.dzn} che fornisce al modello MiniZinc tutti i dati necessari per risolvere il problema. I parametri si dividono in tre categorie logiche.
 
-\subsection{Logica di Scaling e Stabilità}
-Per garantire un'analisi scientifica delle performance, il generatore adotta tre accorgimenti chiave:
-\begin{enumerate}
-    \item \textbf{Riproducibilità (Seed Fisso):} L'uso di \texttt{random.seed(i)} garantisce che l'istanza $i$-esima sia identica ad ogni esecuzione, permettendo il confronto diretto tra diverse configurazioni del solver.
-    \item \textbf{Crescita Controllata:}
-    \begin{itemize}
-        \item \textbf{Utenti:} Aumentano linearmente ($N = 2 + \lfloor i/3 \rfloor$), portando il sistema da 2 a circa 35 utenti.
-        \item \textbf{Veicoli:} La flotta cresce a gradini (da 2 a 5 veicoli) anticipando la saturazione della capacità per evitare istanze "impossibili" (UNSAT) causate solo dalla mancanza di risorse.
-    \end{itemize}
-    \item \textbf{Spreading Temporale:} Le richieste sono distribuite uniformemente in una finestra allargata di 5 ore (07:00 - 12:00). Questo previene la creazione di "colli di bottiglia" artificiali dove tutti gli utenti richiedono il servizio nello stesso istante, situazione che bloccherebbe qualsiasi solver.
-\end{enumerate}
-
-\section{Analisi dei Vincoli}
-Oltre ai vincoli standard di capacità e finestre temporali, il modello si basa su due pilastri fondamentali per la definizione della struttura e l'efficienza della ricerca.
-
-\subsection{Il Vincolo Circuit (Giant Tour)}
-\begin{lstlisting}
-constraint circuit(next);
-constraint forall(k in 1..K-1)(next[Ends[k]] = Starts[k+1]);
-\end{lstlisting}
-Il vincolo globale \texttt{circuit(next)} impone che il grafo formi un unico ciclo hamiltoniano che visita tutti i nodi una sola volta.
-Questa scelta modellistica riduce drasticamente la complessità rispetto alla gestione di $K$ percorsi separati. 
-Tuttavia, fisicamente i veicoli sono distinti. La discrepanza tra il "circuito unico logico" e i "veicoli fisici multipli" è risolta dai vincoli sui \textbf{Ponti Virtuali}: forzando il successore della fine del veicolo $k$ ad essere l'inizio del veicolo $k+1$, creiamo un nastro trasportatore unico dove i veicoli si passano il testimone a costo zero e tempo resettato.
-
-\subsection{Symmetry Breaking: value\_precede\_chain}
-\begin{lstlisting}
-constraint vehicle[1] = 1;
-constraint value_precede_chain([i | i in 1..K], [vehicle[i] | i in TotalTrip]);
-\end{lstlisting}
-In un problema di routing con flotta omogenea, i veicoli sono indistinguibili. La soluzione in cui il Veicolo 1 serve l'utente A e il Veicolo 2 serve l'utente B è matematicamente identica a quella in cui i veicoli sono scambiati. Queste simmetrie moltiplicano inutilmente lo spazio di ricerca.
-
-Il vincolo \texttt{value\_precede\_chain} elimina queste ridondanze imponendo un ordine lessicografico nell'utilizzo delle risorse:
+\subsubsection{Parametri Scalari}
 \begin{itemize}
-    \item Non è possibile assegnare un task al Veicolo 2 se prima non è stato assegnato almeno un task al Veicolo 1.
-    \item In generale, il veicolo $k$ entra in gioco solo dopo che il veicolo $k-1$ è stato utilizzato.
+    \item \texttt{K}: numero di veicoli autonomi nella flotta.
+    \item \texttt{N\_USERS}: numero di utenti da servire (ciascuno con un viaggio di andata e uno di ritorno).
+    \item \texttt{C}: capacità massima di ogni veicolo (posti a sedere).
 \end{itemize}
-Questo costringe il solver a riempire i veicoli in ordine sequenziale, potando rami dell'albero di ricerca che porterebbero a soluzioni simmetriche già esplorate, accelerando significativamente la convergenza verso l'ottimo, specialmente nelle istanze di grandi dimensioni.
+Da questi si derivano le dimensioni del grafo logico: il numero totale di nodi-evento è $4N + 2K$ (4 eventi per utente $+$ un nodo Start e un nodo End per veicolo).
 
-% ==============================================================================
-% SEZIONE GECODE
-% ==============================================================================
-\section{Risultati Sperimentali: Gecode}
-
-Il solver \textbf{Gecode} (Generic Constraint Development Environment) è un motore di propagazione e ricerca open-source basato su \textit{Constraint Programming} tradizionale. È stato scelto come primo solver di riferimento per la sua ampia compatibilità con il linguaggio MiniZinc e per il supporto nativo ai vincoli globali, tra cui \texttt{circuit} e \texttt{value\_precede\_chain}.
-
-\subsection{Strategia di Ricerca Adottata}
-
-La strategia di ricerca è un elemento cruciale per le prestazioni di un solver basato su CP. Per Gecode, è stata implementata una \textbf{ricerca sequenziale a tre fasi} (\texttt{seq\_search}), che stabilisce una precisa gerarchia di priorità tra le variabili decisionali:
-
-\begin{lstlisting}[caption={Strategia di ricerca per Gecode}]
-solve :: seq_search([
-    int_search(next, first_fail, indomain_random, complete),
-    int_search(arrival, first_fail, indomain_min, complete),
-    int_search(vehicle, input_order, indomain_min, complete)
-]) minimize total_dist;
-\end{lstlisting}
-
-Le tre fasi operano nel seguente ordine:
-
-\begin{enumerate}
-    \item \textbf{Fase 1 -- Routing (\texttt{next}):} È la fase più critica. Il solver decide per prima cosa la struttura del circuito, ovvero \textit{chi segue chi} nella rotta.
-    \begin{itemize}
-        \item \texttt{first\_fail}: seleziona la variabile con il dominio più piccolo, ovvero il nodo con meno successori ammissibili. Questa euristica concentra la ricerca sui nodi più vincolati, permettendo di rilevare rapidamente i fallimenti e potare l'albero di ricerca.
-        \item \texttt{indomain\_random}: assegna un valore casuale dal dominio. Questo introduce diversità nella ricerca, evitando che il solver rimanga intrappolato in zone dello spazio delle soluzioni localmente sfavorevoli.
-    \end{itemize}
-    
-    \item \textbf{Fase 2 -- Scheduling (\texttt{arrival}):} Una volta fissato il routing, il solver determina i tempi di arrivo ad ogni nodo.
-    \begin{itemize}
-        \item \texttt{first\_fail}: privilegia i nodi con finestre temporali più strette.
-        \item \texttt{indomain\_min}: assegna il tempo più basso possibile (\textit{earliest arrival}). Questa scelta è motivata dal fatto che partire il prima possibile lascia il massimo margine temporale per i nodi successivi, riducendo la probabilità di violazione delle time windows.
-    \end{itemize}
-    
-    \item \textbf{Fase 3 -- Assegnamento veicoli (\texttt{vehicle}):} L'ultima fase fissa le variabili di assegnamento veicolo.
-    \begin{itemize}
-        \item \texttt{input\_order}: le variabili vengono considerate nell'ordine naturale, senza euristica.
-        \item \texttt{indomain\_min}: assegna il veicolo con indice più basso, coerentemente con la strategia di symmetry breaking (riempimento sequenziale dei veicoli).
-    \end{itemize}
-    In pratica, grazie ai vincoli di coerenza veicolo (\texttt{vehicle[next[i]] = vehicle[i]}), queste variabili risultano già largamente determinate dalle prime due fasi, rendendo questa fase molto rapida.
-\end{enumerate}
-
-La separazione in tre fasi sfrutta la struttura gerarchica del problema: le decisioni di routing dominano la complessità, mentre scheduling e assegnamento veicoli sono in larga misura conseguenze logiche del circuito costruito.
-
-\subsection{Configurazione del Benchmark}
-
-Il benchmark è stato eseguito su \textbf{100 istanze} a complessità crescente (da 2 a 35 utenti, da 2 a 5 veicoli) con un timeout di \textbf{300 secondi} (5 minuti) per istanza. L'obiettivo è la minimizzazione della distanza totale percorsa dalla flotta.
-
-\subsection{Analisi dei Risultati}
-
-\subsubsection{Distribuzione degli Status}
-
-Dei 100 test eseguiti, i risultati si distribuiscono come segue (Figura~\ref{fig:gecode_status}):
+\subsubsection{Matrici Geografiche}
+L'istanza contiene due matrici simmetriche $10 \times 10$ che rappresentano la topologia reale della rete stradale di Parma tra le 10 zone operative:
 \begin{itemize}
-    \item \textbf{OPTIMAL (18\%):} 18 istanze risolte con certificato di ottimalità. Si tratta delle istanze più piccole, con al massimo 7 utenti.
-    \item \textbf{TIMEOUT(SAT) (70\%):} 70 istanze in cui il solver ha trovato almeno una soluzione ammissibile, ma non ha potuto provarne l'ottimalità entro il timeout. Questo è il risultato dominante: il solver è generalmente in grado di trovare una buona soluzione, ma il certificato di ottimalità richiede un tempo proibitivo.
-    \item \textbf{TIMEOUT (12\%):} 12 istanze in cui il solver non ha trovato alcuna soluzione entro il timeout. Si tratta prevalentemente delle istanze più grandi (29--35 utenti, 4--5 veicoli), dove anche la fase di costruzione della prima soluzione ammissibile risulta computazionalmente costosa.
+    \item \texttt{real\_dist}$[i,j]$: distanza in metri tra la zona $i$ e la zona $j$. Utilizzata nella funzione obiettivo per minimizzare i chilometri totali percorsi dalla flotta.
+    \item \texttt{real\_time}$[i,j]$: tempo di percorrenza in minuti tra le due zone, calcolato a partire dalle distanze con velocità media urbana di $\sim$20 km/h. Utilizzato per propagare i vincoli temporali (arrivi, partenze, finestre).
 \end{itemize}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.75\textwidth]{gecode/gecode_status_distribution.png}
-\caption{Distribuzione degli status per Gecode sulle 100 istanze di benchmark.}
-\label{fig:gecode_status}
-\end{figure}
+\subsubsection{Array degli Eventi}
+Il cuore dell'istanza è costituito da cinque array paralleli, ognuno di lunghezza $4N + 2K$, che descrivono le proprietà di ciascun nodo-evento nel grafo logico del Giant Tour:
 
-\subsubsection{Scalabilità: Tempo vs Numero di Utenti}
-
-L'analisi del tempo di risoluzione in funzione del numero di utenti rivela un comportamento di \textbf{transizione di fase} netto:
-\begin{itemize}
-    \item \textbf{Fase risolvibile ($N \leq 6$):} Le istanze vengono risolte all'ottimo in tempi molto contenuti, generalmente inferiori a 10 secondi. Si osserva una crescita esponenziale ma ancora gestibile.
-    \item \textbf{Zona di transizione ($N = 7$):} A 7 utenti si osserva un'ampia varianza nei tempi (da 2.8s a 299s), indicando che la complessità dell'istanza specifica gioca un ruolo determinante. Due istanze su tre raggiungono il timeout.
-    \item \textbf{Fase intrattabile ($N \geq 8$):} Tutte le istanze raggiungono il timeout di 300 secondi. Il tempo medio si stabilizza attorno ai 299s, confermando che la crescita esponenziale dello spazio di ricerca supera le capacità del solver entro il budget temporale assegnato.
-\end{itemize}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{gecode/gecode_time_vs_users.png}
-\caption{Tempo di risoluzione vs numero di utenti (scala logaritmica). Si nota la netta transizione di fase attorno a $N=7$.}
-\label{fig:gecode_time_vs_users}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{gecode/gecode_avg_time_by_users.png}
-\caption{Tempo medio per numero di utenti con bande min-max. Il plateau a 300s è raggiunto da $N=8$ in poi.}
-\label{fig:gecode_avg_time}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{gecode/gecode_boxplot_time.png}
-\caption{Distribuzione dei tempi per numero di utenti (box plot). La variabilità è elevata solo nella zona di transizione ($N=7$).}
-\label{fig:gecode_boxplot}
-\end{figure}
-
-\subsubsection{Qualità delle Soluzioni (Objective)}
-
-Nonostante i timeout, la qualità delle soluzioni trovate è significativa:
-\begin{itemize}
-    \item \textbf{Correlazione lineare:} Il valore dell'obiettivo (distanza totale) cresce in modo approssimativamente lineare con il numero di utenti, passando da circa 8\,000--12\,000m per $N=2$ fino a circa 200\,000--230\,000m per $N=35$. Questo andamento è coerente con l'aspettativa fisica: più utenti da servire richiede più chilometri percorsi.
-    \item \textbf{Dispersione contenuta:} A parità di numero di utenti, le variazioni nell'objective sono contenute, suggerendo che il solver trova regolarmente soluzioni di buona qualità anche quando non riesce a certificare l'ottimalità.
-    \item \textbf{Casi senza soluzione:} Le 12 istanze in TIMEOUT puro (senza soluzione) si concentrano nelle dimensioni più grandi ($N \geq 20$), dove la combinazione di molti utenti e vincoli temporali stretti rende difficile anche la costruzione di una prima soluzione ammissibile.
-\end{itemize}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{gecode/gecode_objective_vs_users.png}
-\caption{Valore dell'obiettivo (distanza totale in metri) in funzione del numero di utenti. La crescita è approssimativamente lineare.}
-\label{fig:gecode_objective}
-\end{figure}
-
-\subsubsection{Distribuzione dei Tempi}
-
-L'istogramma dei tempi di risoluzione mostra una distribuzione fortemente \textbf{bimodale}:
-\begin{itemize}
-    \item Un primo picco concentrato attorno a 0--10 secondi, corrispondente alle 18 istanze risolte all'ottimo.
-    \item Un secondo picco dominante attorno a 299--300 secondi, corrispondente alle istanze in timeout.
-    \item La media risulta pari a circa 244s e la mediana a circa 300s, confermando che la maggioranza delle istanze raggiunge il timeout.
-\end{itemize}
-
-Questa distribuzione è tipica dei problemi NP-Hard risolti con CP: esiste una soglia di complessità sotto la quale il solver è molto efficiente, e sopra la quale la crescita esponenziale diventa insormontabile.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{gecode/gecode_time_histogram.png}
-\caption{Istogramma dei tempi di risoluzione per Gecode. La distribuzione bimodale evidenzia la separazione netta tra istanze risolvibili e timeout.}
-\label{fig:gecode_histogram}
-\end{figure}
-
-\subsection{Sintesi}
-
-\begin{table}[H]
-\centering
-\begin{tabular}{|l|c|}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|p{10cm}|}
 \hline
-\textbf{Metrica} & \textbf{Valore} \\
+\textbf{Array} & \textbf{Descrizione} \\
 \hline
-Istanze totali & 100 \\
-Soluzioni OPTIMAL & 18 (18\%) \\
-Soluzioni SAT (non certificate) & 70 (70\%) \\
-Nessuna soluzione (TIMEOUT) & 12 (12\%) \\
-Tempo medio (OPTIMAL) & 28.8s \\
-Tempo mediano (OPTIMAL) & 3.3s \\
-Max utenti risolvibili all'ottimo & 7 \\
-Soglia di transizione & 7--8 utenti \\
+\texttt{node\_location}$[i]$ & Zona fisica (1--10) in cui si trova l'evento $i$. Permette al solver di recuperare distanza e tempo di viaggio tra due eventi consecutivi tramite le matrici. \\
+\hline
+\texttt{early\_time}$[i]$ & Inizio della finestra temporale. L'evento $i$ \textit{non può} essere servito prima di questo istante. \\
+\hline
+\texttt{late\_time}$[i]$ & Fine della finestra temporale. L'evento $i$ \textit{deve} essere servito entro questo istante (vincolo hard). \\
+\hline
+\texttt{demand}$[i]$ & Variazione di carico: $+1$ per un pickup (salita), $-1$ per un drop (discesa), $0$ per i nodi veicolo. \\
+\hline
+\texttt{service}$[i]$ & Tempo di servizio al nodo (es.\ tempo di salita/discesa). Nel nostro caso è sempre 0 poiché il tempo di trasferimento è già incluso nella finestra. \\
 \hline
 \end{tabular}
-\caption{Riepilogo prestazioni Gecode sul benchmark di 100 istanze (timeout: 300s).}
-\label{tab:gecode_summary}
-\end{table}
+\end{center}
 
-In conclusione, Gecode dimostra ottime capacità nella risoluzione delle istanze di piccola e media dimensione ($N \leq 6$), certificando l'ottimalità in pochi secondi grazie alla combinazione di propagazione efficiente e strategia di ricerca gerarchica. Tuttavia, la crescita esponenziale dello spazio di ricerca limita le prestazioni oltre i 7 utenti. L'approccio \texttt{seq\_search} a tre fasi rappresenta comunque una scelta efficace, garantendo che l'88\% delle istanze produca almeno una soluzione ammissibile.
+Questi array sono costruiti per concatenazione sequenziale dei blocchi di nodi:
+\begin{equation}
+    \text{Array}[1..4N\!+\!2K] = [\underbrace{Pick_{out}}_{1..N},\; \underbrace{Drop_{out}}_{N\!+\!1..2N},\; \underbrace{Pick_{in}}_{2N\!+\!1..3N},\; \underbrace{Drop_{in}}_{3N\!+\!1..4N},\; \underbrace{Start_{1..K}}_{4N\!+\!1..4N\!+\!K},\; \underbrace{End_{1..K}}_{4N\!+\!K\!+\!1..4N\!+\!2K}]
+\end{equation}
+
+Questa struttura piatta è essenziale per l'indicizzazione diretta in MiniZinc: dato l'utente $u$, il modello accede immediatamente ai suoi 4 eventi tramite gli indici $u$, $u+N$, $u+2N$, $u+3N$.
+
+\subsubsection{Interfaccia con il Modello ACS}
+Il modello MiniZinc riceve l'istanza \texttt{.dzn} e opera come segue:
+\begin{enumerate}
+    \item \textbf{Costruzione del grafo:} Per ogni coppia di eventi $(i, j)$, il solver calcola il costo dell'arco usando \texttt{real\_dist[node\_location[$i$], node\_location[$j$]]} e la fattibilità temporale usando \texttt{real\_time}.
+    \item \textbf{Vincolo \texttt{circuit}:} Il vettore \texttt{next} definisce il successore di ogni nodo nel Giant Tour. Il vincolo \texttt{circuit(next)} garantisce un unico ciclo hamiltoniano.
+    \item \textbf{Propagazione temporale:} Per ogni arco $(i, \texttt{next}[i])$ nel tour, il solver impone $\texttt{arrival}[\texttt{next}[i]] \geq \texttt{arrival}[i] + \texttt{real\_time}[\cdot]$ e verifica che $\texttt{early\_time}[j] \leq \texttt{arrival}[j] \leq \texttt{late\_time}[j]$.
+    \item \textbf{Propagazione del carico:} Il vettore \texttt{demand} guida l'evoluzione di \texttt{load}: ad ogni pickup il carico sale di 1, ad ogni drop scende di 1, con il vincolo $0 \leq \texttt{load}[i] \leq C$ sempre soddisfatto.
+    \item \textbf{Funzione obiettivo:} Minimizzazione della distanza totale percorsa, calcolata sommando \texttt{real\_dist} lungo tutti gli archi del tour.
+\end{enumerate}
+
+
+\subsection{Logica dello Script di Generazione}
+Lo script \texttt{generate\_benchmarks.py} costruisce ogni istanza attraverso una pipeline in 5 fasi, progettata per garantire \textbf{realismo} (i dati rispecchiano pattern di mobilità urbana credibili) e \textbf{ammissibilità}. La generazione è controllata da un seed fisso (\texttt{random.seed(42)}) per la piena riproducibilità degli esperimenti.
+
+
+\subsubsection{Fase 1: Topologia Geografica}
+Il punto di partenza è una matrice di distanze reali $10 \times 10$ (in metri) tra le zone operative di Parma, raggruppate in 3 cluster di domanda:
+\begin{itemize}
+    \item \textbf{CENTRO:} Stazione, DUC, Pilotta, Teatro --- zone ad alta densità pedonale.
+    \item \textbf{EST:} Barilla, Stadio, Cittadella --- polo industriale e sportivo.
+    \item \textbf{OVEST:} Ospedale, EFSA --- polo sanitario e istituzionale.
+\end{itemize}
+Le distanze sono fisse e identiche in tutte le 100 istanze (il paesaggio urbano non cambia). Da questa matrice viene derivata automaticamente la matrice dei tempi di percorrenza, calcolata con velocità media urbana di $\sim$20 km/h ($333$ m/min) e arrotondamento per eccesso:
+$$t_{ij} = \left\lceil \frac{d_{ij}}{333} \right\rceil \quad \text{[minuti]}$$
+L'arrotondamento per eccesso è una scelta conservativa: sovrastimare leggermente il tempo di viaggio garantisce che le finestre temporali generate siano sempre soddisfacibili.
+
+\subsubsection{Fase 2: Bilanciamento Zone e Turni}
+Gli $N$ utenti vengono suddivisi in due turni operativi, con finestre non sovrapposte per garantire l'indipendenza tra i due blocchi di servizio:
+\begin{itemize}
+    \item \textbf{Turno AM} ($\lfloor N/2 \rfloor$ utenti): garage apre alle 07:00, appuntamenti 07:30--09:30, rientro entro le 14:00.
+    \item \textbf{Turno PM} ($\lceil N/2 \rceil$ utenti): garage apre alle 14:30, appuntamenti 15:00--17:00, rientro entro le 20:00.
+\end{itemize}
+
+La distribuzione delle destinazioni è gestita dalla funzione \texttt{get\_balanced\_zone\_pool}, che opera in modo indipendente su ciascun turno per evitare sbilanciamenti. Il meccanismo funziona così:
+\begin{enumerate}
+    \item Si calcola la quota base: $\lfloor n_{\text{turno}} / 3 \rfloor$ utenti per cluster.
+    \item Il resto $n_{\text{turno}} \bmod 3$ viene assegnato a cluster scelti casualmente senza ripetizione.
+    \item Il pool risultante viene mescolato per eliminare correlazioni con l'ordine degli utenti.
+\end{enumerate}
+
+\textbf{Esempio:} con $N=12$ utenti ($n_{AM}=6$, $n_{PM}=6$), ogni turno riceve esattamente 2 utenti CENTRO, 2 EST e 2 OVEST. Senza questo bilanciamento, un'estrazione puramente casuale potrebbe concentrare 5 utenti su 6 nello stesso cluster, creando un collo di bottiglia geografico artificiale.
+
+All'interno di ciascun cluster, la zona specifica viene scelta con estrazione uniforme (es.\ nel cluster CENTRO, ogni utente è assegnato con uguale probabilità a Stazione, DUC, Pilotta o Teatro).
+
+\subsubsection{Fase 3: Spreading Temporale}
+\label{sec:spreading}
+Un generatore naïf che assegna orari con \texttt{random.randint(start, end)} produce inevitabilmente \textbf{picchi di domanda} concentrati in pochi minuti. Con 25 utenti per turno su una finestra di 120 minuti, è frequente che 5--8 utenti richiedano il servizio nello stesso istante, creando un'infeasibility artificiale che non ha nulla a che vedere con la complessità strutturale del problema.
+
+La funzione \texttt{get\_smoothed\_time\_slots} risolve questo problema suddividendo la finestra del turno in slot equidistanziati e distribuendo gli utenti uniformemente:
+\begin{enumerate}
+    \item Si creano slot ogni $s=15$ minuti: $n_{\text{slot}} = \lfloor(\text{end} - \text{start})/s\rfloor + 1$.
+    \item Si calcola la quota base: $\lfloor n_{\text{utenti}} / n_{\text{slot}} \rfloor$ utenti per slot.
+    \item I primi $n_{\text{utenti}} \bmod n_{\text{slot}}$ slot ricevono un utente aggiuntivo.
+    \item Il pool viene mescolato per eliminare la correlazione ordine utente $\leftrightarrow$ orario.
+\end{enumerate}
+
+\textbf{Esempio concreto:} 25 utenti PM, finestra 15:00--17:00 (120 min), step 15 min $\Rightarrow$ 9 slot. Quota base: $\lfloor 25/9 \rfloor = 2$, resto $= 7$. I primi 7 slot hanno 3 utenti ciascuno, i restanti 2 ne hanno 2. Il \textit{massimo} di utenti per slot è quindi $\mathbf{3}$, contro i potenziali 8--10 di un'estrazione casuale. Questo garantisce una distribuzione temporale uniforme che rispecchia il traffico reale di una città e permette al solver di trovare soluzioni senza combattere con picchi artificiali.
+
+\subsubsection{Fase 4: Calcolo delle Finestre Temporali (Buffer)}
+Per ogni utente $u$ con appuntamento all'istante $y_u$ presso la destinazione $d_u$, lo script costruisce le 4 finestre temporali seguendo una logica di \textbf{backward scheduling}: si parte dall'orario di appuntamento e si risale a ritroso per calcolare quando il veicolo deve partire dall'Hub.
+
+Il meccanismo si basa su un \textit{cuscinetto} (\textit{buffer}) temporale. Ogni turno prevede un intervallo di 30 minuti tra l'apertura del garage (\texttt{garage\_open}) e il primo appuntamento possibile (\texttt{appt\_start}). Poiché il tempo di viaggio massimo nella rete è $\leq 11$ minuti (coppia più distante: Hub--Stadio), questo buffer garantisce che \textit{ogni} utente possa essere raggiunto in tempo da qualsiasi posizione.
+
+Le 4 finestre vengono calcolate come segue:
+
+\begin{enumerate}
+    \item \textbf{Pickup Andata} (evento all'Hub --- l'utente sale sul veicolo):
+    \begin{itemize}
+        \item Si calcola il tempo di partenza necessario: $dep_u = y_u - t_{Hub \to d_u}$
+        \item $\texttt{early} = \max(\texttt{garage\_open},\; dep_u - 30)$ --- il veicolo non parte prima dell'apertura del garage, né più di 30 minuti prima del necessario
+        \item $\texttt{late} = dep_u$ --- deve partire al più tardi a questo istante per arrivare puntuale
+    \end{itemize}
+    
+    \item \textbf{Drop Andata} (evento a destinazione --- l'utente scende):
+    \begin{itemize}
+        \item $\texttt{early} = y_u - 30$ --- può arrivare fino a 30 minuti in anticipo
+        \item $\texttt{late} = y_u$ --- non oltre l'orario dell'appuntamento
+    \end{itemize}
+    
+    \item \textbf{Pickup Ritorno} (evento a destinazione --- l'utente risale dopo la sosta):
+    \begin{itemize}
+        \item Il tempo di sosta $z_u$ viene estratto casualmente nell'intervallo $[30, \texttt{max\_stay}]$, dove:
+        $$\texttt{max\_stay} = \max\!\big(30,\; (\texttt{deadline} - t_{d_u \to Hub} - 10) - y_u\big)$$
+        Il $-10$ introduce un margine di sicurezza. Il tempo minimo di 30 minuti garantisce una sosta realisticamente significativa (appuntamento medico, lezione, ecc.).
+        \item Inizio ritorno: $ret_u = y_u + z_u$
+        \item $\texttt{early} = ret_u$ --- non può partire prima della fine della sosta
+        \item $\texttt{late} = \min(ret_u + 30,\; \texttt{deadline} - t_{d_u \to Hub})$ --- al più tardi 30 minuti dopo, ma deve poter rientrare entro la deadline
+    \end{itemize}
+    
+    \item \textbf{Drop Ritorno} (evento all'Hub --- l'utente rientra):
+    \begin{itemize}
+        \item Arrivo ideale: $arr_u = ret_u + t_{d_u \to Hub}$
+        \item $\texttt{early} = arr_u$ --- non prima dell'arrivo calcolato
+        \item $\texttt{late} = \min(arr_u + 60,\; \texttt{deadline})$ --- tolleranza di 60 minuti per il ritorno, ma sempre entro la deadline assoluta del turno
+    \end{itemize}
+\end{enumerate}
+
+La tolleranza asimmetrica (30 min per andata, 60 min per ritorno) riflette una scelta modellistica: l'andata è più vincolata perché l'utente ha un appuntamento preciso, mentre il ritorno è più flessibile poiché dipende solo dalla deadline di fine turno.
+
+\subsubsection{Fase 5: Ordinamento e Serializzazione}
+Prima della scrittura su file, le richieste vengono ordinate secondo una chiave composta:
+$$\text{sort key} = (\texttt{shift\_label}, \texttt{zone}, \texttt{dest})$$
+
+Questo ordinamento ha un effetto diretto sulle prestazioni del solver:
+\begin{itemize}
+    \item \textbf{Raggruppamento per turno:} tutti gli utenti AM compaiono prima dei PM, evitando che il solver debba ``saltare'' continuamente tra turni diversi durante la propagazione.
+    \item \textbf{Raggruppamento per cluster/destinazione:} utenti con destinazioni identiche o vicine occupano posizioni contigue negli array. Poiché il solver esplora le variabili in ordine di indice (strategia \texttt{seq\_search}), considererà naturalmente questi utenti in sequenza, favorendo l'assegnazione allo stesso veicolo --- ovvero il \textit{ride-sharing} che minimizza la distanza.
+\end{itemize}
+
+Infine, i 5 array vengono costruiti per concatenazione dei 4 blocchi utente (Pickup Andata, Drop Andata, Pickup Ritorno, Drop Ritorno) più i $2K$ nodi veicolo, e scritti nel file \texttt{.dzn} nel formato nativo MiniZinc.
+
 
 \end{document}

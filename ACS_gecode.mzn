@@ -4,7 +4,7 @@ include "globals.mzn";
 % ==============================================================================
 % 1. PARAMETRI DI INPUT
 % ==============================================================================
-int: N_LOCS =5; 
+int: N_LOCS =10; 
 array[1..N_LOCS, 1..N_LOCS] of int: real_dist; 
 array[1..N_LOCS, 1..N_LOCS] of int: real_time;
 
@@ -182,6 +182,7 @@ constraint forall(i in EVENTS)(
     endif
 );
 
+
 % ==============================================================================
 % 7. SYMMETRY BREAKING
 % ==============================================================================
@@ -205,7 +206,7 @@ solve
         % 1. PRIORITÀ ASSOLUTA A 'NEXT'
         % 'first_fail': prova prima i nodi che hanno meno destinazioni possibili (quelli con time windows strette)
         % 'indomain_split': taglia il dominio a metà invece di provare valore per valore (velocizza l'esplorazione)
-        int_search(next, first_fail, indomain_random, complete),
+        int_search(next, first_fail,indomain_min, complete),
         
         % 2. POI FISSA I TEMPI (per potare rami impossibili temporalmente)
         int_search(arrival, first_fail, indomain_min, complete),
@@ -214,6 +215,7 @@ solve
         % Non serve nemmeno cercarli attivamente, verranno fissati dai vincoli sopra
         int_search(vehicle, input_order, indomain_min, complete)
     ])
+:: restart_luby(500)
     minimize total_dist;
 
 output [
