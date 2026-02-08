@@ -241,8 +241,19 @@ def generate_dzn(filename, k_vehicles, n_users, capacity=4):
         f.write(f"service = {str(serv)};\n")
 
 if __name__ == "__main__":
-    out_dir = "instances_buffer"
-    if not os.path.exists(out_dir): os.makedirs(out_dir)
+
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    
+    # 2. Vai alla cartella superiore (il genitore di 'scripts')
+    parent_dir = os.path.dirname(script_dir)
+    
+    # 3. Definisci il percorso della cartella di output lì dentro
+    out_dir = os.path.join(parent_dir, "instances_buffer")
+
+    # Crea la cartella se non esiste
+    if not os.path.exists(out_dir): 
+        os.makedirs(out_dir)
+        
     random.seed(42)
     
     # Generazione Test
