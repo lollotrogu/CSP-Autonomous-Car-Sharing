@@ -6,27 +6,27 @@ import pandas as pd
 import glob
 import sys
 
-# --- CONFIGURAZIONE PERCORSI ---
-# Ottieniamo la cartella dove si trova QUESTO script (cioè ".../scripts")
+# --- PATH CONFIGURATION ---
+# Get the folder where THIS script is located (i.e. ".../scripts")
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Il modello è nella cartella superiore (parent directory)
+# The model is in the parent directory
 MODEL_FILE = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "ACS.mzn"))
 
-# Le istanze sono nella stessa cartella dello script, sottocartella "instances"
+# Instances are in the same folder as the script, subfolder "instances"
 INSTANCES_DIR = os.path.join(SCRIPT_DIR, "instances")
 
-# File di output (lo salviamo dentro scripts per comodità)
-OUTPUT_CSV = os.path.join(SCRIPT_DIR, "benchmark_results.csv")
+# Output file (saved inside scripts for convenience)
+OUT_CSV = os.path.join(SCRIPT_DIR, "benchmark_results.csv")
 
 TIMEOUT_MS = 300000  # 5 Minuti
 
-# I solver da testare (in base al tuo screenshot)
-# "ortools" è l'ID da riga di comando per OR Tools CP-SAT
+# Solvers to test
+# "ortools" is the command-line ID for OR Tools CP-SAT
 SOLVERS = ["gecode", "chuffed", "ortools"] 
 
 def get_instance_info(filepath):
-    """Legge K e N_USERS dal file .dzn"""
+    """Reads K and N_USERS from the .dzn file"""
     try:
         with open(filepath, "r") as f:
             content = f.read()
@@ -34,7 +34,7 @@ def get_instance_info(filepath):
             n_users = int(re.search(r"N_USERS\s*=\s*(\d+);", content).group(1))
             return k, n_users
     except Exception as e:
-        print(f"Warn: Impossibile leggere info da {os.path.basename(filepath)}")
+        print(f"Warn: Unable to read info from {os.path.basename(filepath)}")
         return 0, 0
 
 def parse_output(output_str):
@@ -49,13 +49,13 @@ def parse_output(output_str):
     elif "----------" in output_str:
         status = "SAT"
     
-    # Cerca obiettivo
+    # Search for objective value
     obj_match = re.search(r"Distanza Totale:\s*([0-9.]+)", output_str)
     if obj_match:
         obj_val = float(obj_match.group(1))
         if status == "UNKNOWN": status = "SAT"
 
-    # Cerca tempo
+    # Search for solve time
     time_match = re.search(r"solveTime=([0-9.]+)", output_str)
     if time_match:
         solve_time = float(time_match.group(1))
@@ -63,20 +63,20 @@ def parse_output(output_str):
     return status, obj_val, solve_time
 
 def check_paths():
-    print(f"--- VERIFICA PERCORSI ---")
-    print(f"Cartella Script: {SCRIPT_DIR}")
-    print(f"Modello .mzn:    {MODEL_FILE}")
-    print(f"Cartella Dati:   {INSTANCES_DIR}")
+    print(f"--- PATH VERIFICATION ---")
+    print(f"Script Folder:   {SCRIPT_DIR}")
+    print(f"Model .mzn:      {MODEL_FILE}")
+    print(f"Data Folder:     {INSTANCES_DIR}")
     
     if not os.path.exists(MODEL_FILE):
-        print("ERRORE CRITICO: Non trovo ACS.mzn nella cartella superiore!")
+        print("CRITICAL ERROR: Cannot find ACS.mzn in the parent folder!")
         sys.exit(1)
         
     files = glob.glob(os.path.join(INSTANCES_DIR, "*.dzn"))
-    print(f"Istanze trovate: {len(files)}")
+    print(f"Instances found: {len(files)}")
     
     if len(files) == 0:
-        print("ERRORE: Nessuna istanza .dzn trovata in scripts/instances.")
+        print("ERROR: No .dzn instances found in scripts/instances.")
         sys.exit(1)
     
     print("-------------------------\n")
@@ -86,7 +86,7 @@ def run_tests():
     instance_files = check_paths()
     results = []
 
-    print(f"Inizio Benchmark con solver: {SOLVERS}")
+    print(f"Starting Benchmark with solvers: {SOLVERS}")
 
     for filepath in instance_files:
         filename = os.path.basename(filepath)
@@ -105,11 +105,11 @@ def run_tests():
             ]
             
             try:
-                # Esecuzione
+                # Execution
                 process = subprocess.run(cmd, capture_output=True, text=True)
                 status, obj, solve_time = parse_output(process.stdout)
                 
-                # Gestione timeout reale
+                # Handle real timeout
                 if solve_time >= (TIMEOUT_MS/1000) - 1:
                     status = "TIMEOUT"
                     if obj is not None: status = "TIMEOUT(SAT)" 
@@ -129,10 +129,10 @@ def run_tests():
             except Exception as e:
                 print(f"ERROR: {e}")
 
-    # Salvataggio
+    # Save results
     df = pd.DataFrame(results)
-    df.to_csv(OUTPUT_CSV, index=False)
-    print(f"\nFinito! Risultati salvati in: {OUTPUT_CSV}")
+    df.to_csv(OUT_CSV, index=False)
+    print(f"\nDone! Results saved in: {OUT_CSV}")
 
 if __name__ == "__main__":
     run_tests()
