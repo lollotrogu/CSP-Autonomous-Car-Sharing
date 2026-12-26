@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this model, benchmark dataset, or code, please cite it as below."
-title: "Giant-Tour Constraint Programming and Shortest-Path Domain Filtering for Hub-and-Spoke Autonomous Car Sharing"
+title: "Giant-Tour Constraint Programming, Shortest-Path Domain Filtering, and Hybrid CP-LNS for Autonomous Dial-a-Ride Routing"
 type: software
 authors:
   - family-names: "Trogu"
@@ -23,3 +23,5 @@ keywords:
   - MiniZinc
   - domain filtering
   - large neighborhood search
+  - hybrid matheuristics
+  - mixed-integer linear programming

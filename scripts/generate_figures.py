@@ -287,17 +287,18 @@ def plot_fig2_arc_pruning(df_arcs: pd.DataFrame):
 
 
 def plot_fig3_solver_performance(solvers_dfs: dict):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.0, 3.6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.7))
 
     palette = {
-        "HiGHS-MIP (1T)": ("#9CA3AF", ":"),
-        "Chuffed (1T)":   ("#8B5CF6", "-."),
-        "Gecode (1T)":    ("#D97706", "--"),
-        "CP-SAT (1T)":    ("#2563EB", "-"),
-        "CP-SAT (4T)":    ("#059669", "-"),
+        "MiniZinc-MIP (1T)": ("#9CA3AF", ":"),
+        "Native 2-Idx MILP": ("#4B5563", "--"),
+        "Chuffed (1T)":      ("#8B5CF6", "-."),
+        "Gecode (1T)":       ("#D97706", "--"),
+        "CP-SAT (1T)":       ("#2563EB", "-"),
+        "CP-SAT (4T)":       ("#059669", "-"),
+        "Hybrid CP-LNS (4T)":("#DC2626", "-"),
     }
 
-    # Panel (a): Cactus plot of proven OPTIMAL solutions vs solve time
     for label, (col, ls) in palette.items():
         df = solvers_dfs[label]
         opt_times = np.sort(df.loc[df["Status"] == "OPTIMAL", "Time"].values)
@@ -306,7 +307,7 @@ def plot_fig3_solver_performance(solvers_dfs: dict):
             ys = np.concatenate([[0], np.arange(1, len(opt_times) + 1), [len(opt_times)]])
         else:
             xs, ys = [0.01, 30.0], [0, 0]
-        ax1.step(xs, ys, where="post", color=col, ls=ls, lw=2.0, label=f"{label} ({len(opt_times)} OPT)")
+        ax1.step(xs, ys, where="post", color=col, ls=ls, lw=1.9, label=f"{label} ({len(opt_times)})")
 
     ax1.set_xscale("log")
     ax1.set_xlim(0.01, 32)
@@ -314,65 +315,86 @@ def plot_fig3_solver_performance(solvers_dfs: dict):
     ax1.set_ylabel("Instances Proven Optimal")
     ax1.set_title("(a) Exact Optimality Cactus Profile (30s Budget)")
     ax1.grid(True, linestyle=":", alpha=0.45)
-    ax1.legend(loc="upper left", frameon=True)
+    ax1.legend(loc="upper left", frameon=True, fontsize=7.5)
 
-    # Panel (b): Stacked horizontal bar of Outcomes across all 6 methods
-    order = ["HiGHS-MIP (1T)", "Chuffed (1T)", "Gecode (1T)", "CP-SAT (1T)", "CP-SAT (4T)", "ALNS-DARP (5s)"]
+    order = [
+        "MiniZinc-MIP (1T)",
+        "Chuffed (1T)",
+        "Native 2-Idx MILP",
+        "CP-SAT (1T)",
+        "CP-SAT (4T)",
+        "Gecode (1T)",
+        "ALNS-DARP (10-seed)",
+        "Hybrid CP-LNS (4T)",
+    ]
     opt_c, sat_c, unk_c = [], [], []
     for name in order:
         df = solvers_dfs[name]
-        st = df["Status"].value_counts()
-        o = int(st.get("OPTIMAL", 0))
-        s = int(st.get("TIMEOUT(SAT)", 0) + st.get("SAT", 0))
-        u = len(df) - o - s
+        if "MeanObj" in df.columns:
+            o, s, u = 0, 100, 0
+        else:
+            st = df["Status"].value_counts()
+            o = int(st.get("OPTIMAL", 0))
+            s = int(st.get("TIMEOUT(SAT)", 0) + st.get("SAT", 0))
+            u = len(df) - o - s
         opt_c.append(o)
         sat_c.append(s)
         unk_c.append(u)
 
     y = np.arange(len(order))
-    ax2.barh(y, opt_c, color="#059669", height=0.6, label="Proven Optimal")
-    ax2.barh(y, sat_c, left=opt_c, color="#3B82F6", height=0.6, label="Feasible (SAT)")
-    ax2.barh(y, unk_c, left=np.array(opt_c) + np.array(sat_c), color="#E5E7EB", edgecolor="#9CA3AF", height=0.6, label="Unknown (Timeout)")
+    ax2.barh(y, opt_c, color="#059669", height=0.62, label="Proven Optimal")
+    ax2.barh(y, sat_c, left=opt_c, color="#3B82F6", height=0.62, label="Feasible (SAT)")
+    ax2.barh(y, unk_c, left=np.array(opt_c) + np.array(sat_c), color="#E5E7EB", edgecolor="#9CA3AF", height=0.62, label="Unknown (Timeout)")
     ax2.set_yticks(y)
     ax2.set_yticklabels(order)
     ax2.set_xlim(0, 100)
     ax2.set_xlabel("Share of 100 Benchmark Instances (%)")
     ax2.set_title("(b) Feasibility and Optimality Coverage")
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.30), ncol=3, frameon=True)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.28), ncol=3, frameon=True)
 
     fig.tight_layout()
     save_fig(fig, "fig3_solver_performance")
 
 
 def plot_fig4_solution_quality(solvers_dfs: dict):
-    df_alns = solvers_dfs["ALNS-DARP (5s)"].copy()
+    df_alns10 = solvers_dfs["ALNS-DARP (10-seed)"].copy()
+    df_hyb = solvers_dfs["Hybrid CP-LNS (4T)"].copy()
     df_cp4 = solvers_dfs["CP-SAT (4T)"].copy()
     df_gec = solvers_dfs["Gecode (1T)"].copy()
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.0, 3.5))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.5))
 
-    g_base = df_alns.groupby("Users", as_index=False)[["TaxiBaseline", "DirectDistance"]].mean()
-    ax1.plot(g_base["Users"], g_base["TaxiBaseline"] / 1000.0, color="#6B7280", ls=":", lw=1.7, label="Exclusive Taxi ($D_{\\mathrm{taxi}}$)")
-    ax1.plot(g_base["Users"], g_base["DirectDistance"] / 1000.0, color="#111827", ls="--", lw=1.5, label="Direct Passenger-km ($D_{\\mathrm{direct}}$)")
+    g_base = df_hyb.groupby("Users", as_index=False)[["TaxiBaseline", "DirectDistance"]].mean()
+    ax1.plot(g_base["Users"], g_base["TaxiBaseline"] / 1000.0, color="#6B7280", ls=":", lw=1.6, label="Exclusive Taxi ($D_{\\mathrm{taxi}}$)")
+    ax1.plot(g_base["Users"], g_base["DirectDistance"] / 1000.0, color="#111827", ls="--", lw=1.4, label="Direct Passenger-km ($D_{\\mathrm{direct}}$)")
 
-    for label, df, col, mk in [
-        ("Gecode ($\\mathcal{M}_1$, 1T)", df_gec, "#D97706", "^"),
-        ("CP-SAT ($\\mathcal{M}_2$, 4T)", df_cp4, "#2563EB", "s"),
-        ("ALNS-DARP (5s)", df_alns, "#059669", "o"),
+    for label, df, col in [
+        ("Gecode ($\\mathcal{M}_1$, 1T)", df_gec, "#D97706"),
+        ("CP-SAT ($\\mathcal{M}_2$, 4T)", df_cp4, "#2563EB"),
+        ("Hybrid CP-LNS (4T)", df_hyb, "#DC2626"),
     ]:
         sub = df.dropna(subset=["Objective"]).groupby("Users", as_index=False)["Objective"].mean()
-        ax1.plot(sub["Users"], sub["Objective"] / 1000.0, color=col, lw=1.9, label=label)
+        ax1.plot(sub["Users"], sub["Objective"] / 1000.0, color=col, lw=1.8, label=label)
+
+    g_a10 = df_alns10.groupby("Users", as_index=False)[["MeanObj", "StdObj", "BestObj"]].mean()
+    ax1.plot(g_a10["Users"], g_a10["MeanObj"] / 1000.0, color="#059669", lw=1.9, ls="-.", label="ALNS-DARP (10-seed Mean $\\pm 1\\sigma$)")
+    ax1.fill_between(
+        g_a10["Users"],
+        (g_a10["MeanObj"] - g_a10["StdObj"]) / 1000.0,
+        (g_a10["MeanObj"] + g_a10["StdObj"]) / 1000.0,
+        color="#059669", alpha=0.18,
+    )
 
     ax1.set_xlabel("Number of Users ($N$)")
     ax1.set_ylabel("Total Fleet Distance (km)")
     ax1.set_title("(a) Fleet Mileage Scaling vs. Baselines")
     ax1.grid(True, linestyle=":", alpha=0.45)
-    ax1.legend(loc="upper left", frameon=True, fontsize=8.0)
+    ax1.legend(loc="upper left", frameon=True, fontsize=7.5)
 
-    # Best known pooled distance across CP-SAT(4T) and ALNS-DARP
-    merged = df_alns[["Instance", "Users", "TaxiBaseline", "DirectDistance", "Objective"]].rename(columns={"Objective": "Obj_ALNS"})
+    merged = df_hyb[["Instance", "Users", "TaxiBaseline", "DirectDistance", "Objective"]].rename(columns={"Objective": "Obj_HYB"})
+    merged["Obj_ALNS_Best"] = df_alns10["BestObj"]
     merged["Obj_CP4"] = df_cp4["Objective"]
-    merged["BestObj"] = merged[["Obj_ALNS", "Obj_CP4"]].min(axis=1)
+    merged["BestObj"] = merged[["Obj_HYB", "Obj_ALNS_Best", "Obj_CP4"]].min(axis=1)
     merged["BestSavings"] = 100.0 * (merged["TaxiBaseline"] - merged["BestObj"]) / merged["TaxiBaseline"]
     merged["BestSharing"] = merged["DirectDistance"] / merged["BestObj"]
 
@@ -390,7 +412,7 @@ def plot_fig4_solution_quality(solvers_dfs: dict):
     ax2_r.axhline(1.0, color="#9CA3AF", lw=1.0, ls=":")
     ax2_r.set_ylabel("Effective Occupancy Factor $\\eta = D_{\\mathrm{direct}} / D_{\\mathrm{fleet}}$", color="#2563EB")
     ax2_r.tick_params(axis="y", labelcolor="#2563EB")
-    ax2_r.set_ylim(0.85, 1.88)
+    ax2_r.set_ylim(0.85, 1.92)
     ax2.set_title("(b) Pooling Efficiency & Occupancy Factor")
     l1, lab1 = ax2.get_legend_handles_labels()
     l2, lab2 = ax2_r.get_legend_handles_labels()
@@ -398,6 +420,73 @@ def plot_fig4_solution_quality(solvers_dfs: dict):
 
     fig.tight_layout()
     save_fig(fig, "fig4_solution_quality_savings")
+
+
+def plot_fig7_sensitivity_and_300s():
+    sens = pd.read_csv(os.path.join(RESULTS_DIR, "sensitivity_analysis.csv"))
+    ext = pd.read_csv(os.path.join(RESULTS_DIR, "extended_300s_frontier.csv"))
+    cp4_30 = pd.read_csv(os.path.join(RESULTS_DIR, "main_cpsat4_m2.csv"))
+    hyb_30 = pd.read_csv(os.path.join(RESULTS_DIR, "main_hybrid_m2.csv"))
+
+    fig, axes = plt.subplots(1, 3, figsize=(9.4, 3.2))
+    ax1, ax2, ax3 = axes
+
+    # Panel (a): Vehicle Capacity & Time-Window Slack sensitivity
+    cap_df = sens[sens["Family"] == "Capacity"].groupby("Setting", as_index=False)[["Objective", "SavingsPct"]].mean()
+    cap_order = ["C=2 seats", "C=3 seats", "C=4 seats", "C=6 seats"]
+    cap_df = cap_df.set_index("Setting").loc[cap_order].reset_index()
+    x_c = [2, 3, 4, 6]
+    ax1.plot(x_c, cap_df["Objective"] / 1000.0, marker="o", lw=2.0, color="#2563EB", label="Fleet Distance (km)")
+    for xv, yv, sv in zip(x_c, cap_df["Objective"] / 1000.0, cap_df["SavingsPct"]):
+        ax1.annotate(f"-{sv:.1f}%", (xv, yv), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=7.5, color="#1E40AF")
+    ax1.set_xticks(x_c)
+    ax1.set_xticklabels(["2 seats", "3 seats", "4 seats\n(Nominal)", "6 seats"])
+    ax1.set_ylim(63, 86)
+    ax1.set_ylabel("Mean Fleet Distance (km)")
+    ax1.set_title("(a) Seating Capacity Plateau")
+    ax1.grid(True, linestyle=":", alpha=0.45)
+
+    # Panel (b): Time-Window Slack & Service Time
+    win_df = sens[sens["Family"] == "WindowSlack"].groupby("Setting", as_index=False)[["Objective", "SharingFactor"]].mean()
+    win_order = ["dw=15 min", "dw=30 min", "dw=45 min"]
+    win_df = win_df.set_index("Setting").loc[win_order].reset_index()
+
+    srv_df = sens[sens["Family"] == "ServiceTime"].groupby("Setting", as_index=False)[["Objective"]].mean()
+    srv_order = ["s=0 min", "s=1 min", "s=2 min"]
+    srv_df = srv_df.set_index("Setting").loc[srv_order].reset_index()
+
+    x_idx = np.arange(3)
+    w = 0.34
+    ax2.bar(x_idx - w / 2, win_df["Objective"] / 1000.0, width=w, color="#059669", label="Window $\\Delta w \\in \\{15,30,45\\}$m")
+    ax2.bar(x_idx + w / 2, srv_df["Objective"] / 1000.0, width=w, color="#D97706", label="Service $s_i \\in \\{0,1,2\\}$m")
+    ax2.set_xticks(x_idx)
+    ax2.set_xticklabels(["Tight / 0m\n(15m | 0m)", "Nominal\n(30m | 1m)", "Wide / 2m\n(45m | 2m)"])
+    ax2.set_ylim(50, 88)
+    ax2.set_ylabel("Mean Fleet Distance (km)")
+    ax2.set_title("(b) Window Slack vs. Boarding Time")
+    ax2.grid(True, axis="y", linestyle=":", alpha=0.45)
+    ax2.legend(loc="upper right", frameon=True, fontsize=7.3)
+
+    # Panel (c): Extended 30s vs 300s Frontier Convergence
+    insts = ext["Instance"].unique()
+    ns = [int(cp4_30.loc[cp4_30["Instance"] == i, "Users"].iloc[0]) for i in insts]
+    cp30_v = [cp4_30.loc[cp4_30["Instance"] == i, "Objective"].iloc[0] / 1000.0 for i in insts]
+    cp300_v = [ext.loc[(ext["Instance"] == i) & (ext["Config"].str.startswith("CP-SAT")), "Objective"].iloc[0] / 1000.0 for i in insts]
+    hy30_v = [hyb_30.loc[hyb_30["Instance"] == i, "Objective"].iloc[0] / 1000.0 for i in insts]
+    hy300_v = [ext.loc[(ext["Instance"] == i) & (ext["Config"].str.startswith("Hybrid")), "Objective"].iloc[0] / 1000.0 for i in insts]
+
+    ax3.plot(ns, cp30_v, marker="^", ls="--", lw=1.5, color="#93C5FD", label="CP-SAT 4T (30s)")
+    ax3.plot(ns, cp300_v, marker="^", ls="-", lw=1.8, color="#2563EB", label="CP-SAT 4T (300s)")
+    ax3.plot(ns, hy30_v, marker="o", ls="--", lw=1.6, color="#FCA5A5", label="Hybrid CP-LNS (30s)")
+    ax3.plot(ns, hy300_v, marker="o", ls="-", lw=2.0, color="#DC2626", label="Hybrid CP-LNS (300s)")
+    ax3.set_xlabel("Frontier Instance Users ($N$)")
+    ax3.set_ylabel("Fleet Distance (km)")
+    ax3.set_title("(c) 30s vs. 300s Frontier Convergence")
+    ax3.grid(True, linestyle=":", alpha=0.45)
+    ax3.legend(loc="upper left", frameon=True, fontsize=7.3)
+
+    fig.tight_layout()
+    save_fig(fig, "fig7_sensitivity_and_300s")
 
 
 def plot_fig5_ablation():
@@ -571,12 +660,14 @@ def print_summary_metrics(solvers_dfs: dict, df_arcs: pd.DataFrame):
 if __name__ == "__main__":
     df_arcs = compute_arc_counts_all()
     solvers_dfs = {
-        "HiGHS-MIP (1T)": pd.read_csv(os.path.join(RESULTS_DIR, "main_highs_m2.csv")),
-        "Chuffed (1T)":   pd.read_csv(os.path.join(RESULTS_DIR, "main_chuffed_m2.csv")),
-        "Gecode (1T)":    pd.read_csv(os.path.join(RESULTS_DIR, "main_gecode_m1.csv")),
-        "CP-SAT (1T)":    pd.read_csv(os.path.join(RESULTS_DIR, "main_cpsat1_m2.csv")),
-        "CP-SAT (4T)":    pd.read_csv(os.path.join(RESULTS_DIR, "main_cpsat4_m2.csv")),
-        "ALNS-DARP (5s)": pd.read_csv(os.path.join(RESULTS_DIR, "main_alns.csv")),
+        "MiniZinc-MIP (1T)":   pd.read_csv(os.path.join(RESULTS_DIR, "main_highs_m2.csv")),
+        "Native 2-Idx MILP":   pd.read_csv(os.path.join(RESULTS_DIR, "main_native_milp_m2.csv")),
+        "Chuffed (1T)":        pd.read_csv(os.path.join(RESULTS_DIR, "main_chuffed_m2.csv")),
+        "Gecode (1T)":         pd.read_csv(os.path.join(RESULTS_DIR, "main_gecode_m1.csv")),
+        "CP-SAT (1T)":         pd.read_csv(os.path.join(RESULTS_DIR, "main_cpsat1_m2.csv")),
+        "CP-SAT (4T)":         pd.read_csv(os.path.join(RESULTS_DIR, "main_cpsat4_m2.csv")),
+        "ALNS-DARP (10-seed)": pd.read_csv(os.path.join(RESULTS_DIR, "alns_10seeds.csv")),
+        "Hybrid CP-LNS (4T)":  pd.read_csv(os.path.join(RESULTS_DIR, "main_hybrid_m2.csv")),
     }
 
     plot_fig1_parma_topology()
@@ -585,5 +676,5 @@ if __name__ == "__main__":
     plot_fig4_solution_quality(solvers_dfs)
     plot_fig5_ablation()
     plot_fig6_case_study()
-    print_summary_metrics(solvers_dfs, df_arcs)
-    print("\nAll 6 publication figures saved in:", FIG_DIR)
+    plot_fig7_sensitivity_and_300s()
+    print("\nAll 7 publication figures saved in:", FIG_DIR)

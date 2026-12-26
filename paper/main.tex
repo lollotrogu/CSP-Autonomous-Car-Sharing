@@ -15,69 +15,69 @@
 
 \begin{document}
 
-\title{Giant-Tour Constraint Programming and Shortest-Path Domain Filtering for Hub-and-Spoke Autonomous Car Sharing}
+\title{Giant-Tour Constraint Programming, Shortest-Path Domain Filtering, and Hybrid CP-LNS for Autonomous Dial-a-Ride Routing}
 
 \author{Lorenzo~Trogu, Leonardo~Antonini, and~Giovanni~Spezia\\[4pt]
 \normalsize\textit{Department of Mathematical, Physical and Computer Sciences, University of Parma, 43124 Parma, Italy}%
-\thanks{Manuscript revised February 2026. Code, canonical benchmark instances, independent solution verifier, and raw experimental logs are archived in the project repository.}}
+\thanks{Manuscript revised February 2026. Source code, canonical Parma and Cordeau benchmark scripts, independent solution verifier, and raw experimental logs are archived at \url{https://github.com/lollotrogu/CSP-Autonomous-Car-Sharing}.}}
 
-\markboth{Technical Report --- Autonomous Mobility Optimization, Parma Case Study}%
-{Trogu \MakeLowercase{\textit{et al.}}: Giant-Tour CP and Shortest-Path Domain Filtering for Autonomous Car Sharing}
+\markboth{Technical Report --- Autonomous Mobility Optimization}%
+{Trogu \MakeLowercase{\textit{et al.}}: Giant-Tour CP, Shortest-Path Domain Filtering, and Hybrid CP-LNS for Autonomous Dial-a-Ride Routing}
 
 \maketitle
 
 \begin{abstract}
-We investigate the static, centralized routing and scheduling of a shared autonomous vehicle (SAV) fleet operating in a hub-and-spoke round-trip regime, modeled as a constrained variant of the multi-vehicle Dial-a-Ride Problem (HS-ADARP) on the real urban topology of Parma, Italy. Each user request comprises an outbound trip from a central hub to a Point of Interest (POI) and a return trip after an activity dwell period, subject to hard arrival/departure time windows, seating capacity, and maximum ride-time quality-of-service limits, while allowing dynamic vehicle decoupling between outbound and return legs. We present a declarative Giant-Tour Constraint Programming (CP) formulation in MiniZinc built around a single Hamiltonian \texttt{circuit} constraint with virtual depot bridges, conditional state regeneration, and lexicographic vehicle symmetry breaking. To strengthen the logical event graph without sacrificing exactness under discretized, non-metric urban travel-time matrices, we introduce a tiered compile-time pruning framework ($\mathcal{M}_0, \mathcal{M}_1, \mathcal{M}_2$) backed by all-pairs Floyd--Warshall shortest-path lower bounds that eliminates 76.7\% of candidate arcs on average (a 60.7\% reduction beyond the base formulation). We further introduce an exact Tarski least-fixpoint fixed-route scheduler embedded in a Regret-2 Adaptive Large Neighborhood Search baseline (\textsc{ALNS-DARP}) and an independent constraint verifier. Extensive experiments across 100 realistic instances ($N \in [4, 53]$ users, $K \in [2, 9]$ vehicles, up to 230 logical nodes) comparing Gecode, Chuffed, Google OR-Tools CP-SAT, HiGHS MILP, and \textsc{ALNS-DARP}---together with a 14-configuration controlled ablation study---yield three main findings: (i)~all 100 benchmark instances are verified feasible, achieving an average 61.6\% mileage reduction over uncoordinated single-rider taxis (effective occupancy factor $\eta = 1.36$, peaking at $1.87$); (ii)~with $\mathcal{M}_2$, 4-thread CP-SAT certifies 22 exact optima within 30\,s (and \textsc{ALNS-DARP} matches them with a 0.41\% mean gap in 5\,s); and (iii)~compile-time pruning exhibits a striking solver-paradigm duality: aggressive shortest-path arc elimination ($\mathcal{M}_2$) doubles proven optima and cuts distance by 17.4\% on clause-learning/portfolio CP-SAT, whereas propagation-only invariants ($\mathcal{M}_1$) maximize feasibility coverage (87/100 in 30\,s) on classical finite-domain backtracking (Gecode) by preserving \texttt{first\_fail} branching stability.
+We study the centralized routing and scheduling of a shared autonomous vehicle (SAV) fleet operating in a hub-and-spoke round-trip regime---modeled as a multi-vehicle Dial-a-Ride Problem (HS-ADARP) on the urban network of Parma, Italy---as well as general many-to-many DARP benchmarks. User requests specify hard arrival and departure windows, seating capacity, and maximum ride-time Quality-of-Service bounds, while permitting dynamic vehicle decoupling across outbound and return legs. We formulate a declarative Giant-Tour Constraint Programming (CP) model in MiniZinc built around a single Hamiltonian \texttt{circuit} constraint with virtual depot bridges, state regeneration, and lexicographic symmetry breaking. To compress the logical event graph while guaranteeing exactness under discretized, non-metric urban road matrices, we introduce a tiered compile-time pruning framework ($\mathcal{M}_0, \mathcal{M}_1, \mathcal{M}_2$) backed by Floyd--Warshall shortest-path lower bounds that eliminates 76.7\% of candidate arcs on Parma (60.7\% beyond $\mathcal{M}_0$) and 42.3\% beyond $\mathcal{M}_0$ on general Euclidean DARP. We further prove an exact Tarski least-fixpoint route-scheduling theorem handling simultaneous time windows, ride-time, and route-duration limits, embedding it into both a 10-seed Regret-2 Adaptive Large Neighborhood Search (\textsc{ALNS-DARP}) and a two-stage exact--metaheuristic hybrid (\textsc{Hybrid CP-LNS}) combining strict-cutoff CP-SAT bounding with multi-vehicle CP-SAT subproblem polishing, alongside a compact two-index native HiGHS MILP baseline and an independent constraint verifier. Experiments across 100 Parma instances ($N \in [4, 53]$, $K \in [2, 9]$), 12 public Cordeau (2006) benchmark instances, a 14-configuration ablation with compiler/search-tree instrumentation, and a 130-scenario operational sensitivity sweep establish four findings: (i)~on public Cordeau benchmarks, $\mathcal{M}_2$ raises 60\,s CP-SAT proven global optima from 6/12 to 9/12 (0.63\% mean gap across all 12; 10/12 exact optima matched with ALNS); (ii)~on Parma, \textsc{Hybrid CP-LNS} achieves 100/100 verified coverage (22 proven optima + 78 refined schedules), statistically outperforming standalone CP-SAT ($p_{\text{Holm}} = 4.4 \times 10^{-8}$) and cutting fleet mileage by 61.6\% over exclusive taxis (occupancy factor $\eta = 1.36$); (iii)~search-tree telemetry explains a sharp FD-vs-LCG pruning--heuristic duality ($\mathcal{M}_2$ cuts CP-SAT Boolean variables by 82.5\% and failures by 97.2\%, whereas $\mathcal{M}_1$ maximizes Gecode coverage at 87/100 by preserving \texttt{first\_fail} stability); and (iv)~sensitivity analysis identifies a seating-capacity plateau at $C=4$ seats, validating compact autonomous pods for historic European cities.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Autonomous car sharing, constraint programming, dial-a-ride problem, domain filtering, giant tour, large neighborhood search, MiniZinc.
+Autonomous car sharing, constraint programming, dial-a-ride problem, domain filtering, giant tour, hybrid matheuristics, large neighborhood search, MiniZinc.
 \end{IEEEkeywords}
 
 % ==============================================================================
 \section{Introduction}
 \label{sec:intro}
 % ==============================================================================
-\IEEEPARstart{S}{hared} Autonomous Vehicles (SAVs) offer a promising paradigm for sustainable urban mobility by combining door-to-door flexibility with centralized ride-pooling~\cite{alonsomora2017ondemand,narayanan2020shared}. In medium-sized historic European cities---where narrow streets, pedestrianized centers, and limited parking constrain private car usage---centralized autonomous shuttles operating out of a main intermodal hub can substantially cut vehicle-kilometers traveled (VKT) while preserving strict passenger punctuality.
+\IEEEPARstart{S}{hared} Autonomous Vehicles (SAVs) offer a compelling pathway toward low-emission urban mobility by uniting on-demand flexibility with centralized ride-pooling~\cite{alonsomora2017ondemand,narayanan2020shared}. In medium-sized historic European cities---characterized by medieval street layouts, restricted traffic zones, and scarce curb parking---operating a fleet of compact autonomous shuttles out of an intermodal hub can substantially reduce vehicle-kilometers traveled (VKT) while preserving strict commuter punctuality.
 
-From an operations research perspective, scheduling such an offline day-ahead service constitutes a static, multi-vehicle variant of the \emph{Dial-a-Ride Problem} (DARP)~\cite{cordeau2007dial,ho2018survey}. Specifically, we study the \emph{Hub-and-Spoke Autonomous DARP} (HS-ADARP) instantiated on the city of Parma, Italy. A homogeneous fleet of $K$ four-seat autonomous vehicles starts and terminates operations at a central hub (Piazza Garibaldi). Each of $N$ daily users submits a round-trip request consisting of: (i)~an outbound trip from the hub to a target Point of Interest (POI) arriving within $[y_u - 30,\, y_u]$, and (ii)~a return trip from the POI back to the hub departing within $[y_u + z_u,\, y_u + z_u + 30]$ after an activity dwell duration $z_u$. Crucially, the outbound and return legs of a user need not be served by the same vehicle (\emph{dynamic leg decoupling}), enabling higher fleet utilization and active ride-pooling across temporally overlapping requests.
+Scheduling such a day-ahead service corresponds to a static, multi-vehicle variant of the \emph{Dial-a-Ride Problem} (DARP)~\cite{cordeau2007dial,ho2018survey}. We investigate both the \emph{Hub-and-Spoke Autonomous DARP} (HS-ADARP) on the real urban topology of Parma, Italy, and the classic general many-to-many DARP~\cite{cordeau2006branch}. In HS-ADARP, a homogeneous fleet of $K$ autonomous vehicles starts and ends at a central hub (Piazza Garibaldi) to serve $N$ daily users, each requesting an outbound leg from the hub to a Point of Interest (POI) within $[y_u - \Delta w,\, y_u]$ and a return leg after an activity dwell duration $z_u$ within $[y_u + z_u,\, y_u + z_u + \Delta w]$ ($\Delta w = 30$\,min nominally). Crucially, outbound and return legs need not share the same physical vehicle (\emph{dynamic leg decoupling}), expanding pooling opportunities across overlapping shifts.
 
-While Mixed-Integer Linear Programming (MILP) branch-and-cut methods~\cite{cordeau2006branch} and metaheuristics~\cite{ropke2006adaptive} dominate large-scale DARP benchmarks, Constraint Programming (CP) provides an expressive, declarative modeling framework well-suited to complex temporal precedences, ride-time bounds, and global routing structures~\cite{kilby2006vehicle,nethercote2007minizinc}. A classic CP technique for multi-vehicle routing is the \emph{Giant Tour} representation~\cite{kilby2006vehicle}, which folds $K$ vehicle routes into a single Hamiltonian cycle via a global \texttt{circuit} constraint over an extended event graph.
+While Mixed-Integer Linear Programming (MILP) branch-and-cut algorithms~\cite{cordeau2006branch,ropke2007models,furtado2017pickup} and metaheuristics~\cite{ropke2006adaptive} are widely studied for DARP, Constraint Programming (CP) offers a concise declarative paradigm for expressing intricate temporal precedences, ride-time bounds, and global routing structures~\cite{kilby2006vehicle,nethercote2007minizinc}. In CP, the \emph{Giant Tour} representation~\cite{kilby2006vehicle} folds $K$ vehicle routes into a single Hamiltonian cycle via a global \texttt{circuit} constraint over an extended event graph.
 
-Translating a Giant-Tour CP model from textbook formulations to realistic urban instances raises three algorithmic challenges:
+Deploying Giant-Tour CP models at realistic urban scales, however, exposes four fundamental research questions:
 \begin{enumerate}
-  \item \textbf{Graph Density and Non-Metric Urban Matrices:} Real road distances rounded to operational grids can violate the triangle inequality slightly, invalidating naive multi-hop temporal arc elimination unless shortest-path lower bounds are enforced.
-  \item \textbf{Solver-Paradigm Sensitivity:} Modern MiniZinc backends span fundamentally different solving technologies---classical finite-domain (FD) propagation with backtracking (Gecode), Lazy Clause Generation (Chuffed~\cite{ohrimenko2009propagation}), hybrid SAT/LP/LNS portfolios (OR-Tools CP-SAT~\cite{perron2024ortools}), and MILP linearization (HiGHS~\cite{huangfu2018parallelizing}). Whether identical static domain filtering benefits all paradigms equally is an open empirical question.
-  \item \textbf{Benchmark Rigor and Feasibility Verification:} Evaluating CP solvers in isolation without external metaheuristic baselines, analytical pooling references, or independent constraint checkers leaves unknown whether timeout instances are genuinely infeasible or merely hard for tree search.
+  \item \textbf{Exact Pruning Under Non-Metric Urban Matrices:} Real driving distances collected from navigation networks and rounded to operational grids can violate the triangle inequality slightly, invalidating naive multi-hop arc elimination unless shortest-path lower bounds are used.
+  \item \textbf{Cross-Paradigm Solver Sensitivity:} Modern declarative backends span finite-domain (FD) backtracking (Gecode), Lazy Clause Generation (Chuffed~\cite{ohrimenko2009propagation}), hybrid SAT/LP/LNS portfolios (OR-Tools CP-SAT~\cite{perron2024ortools}), and MILP solvers (HiGHS~\cite{huangfu2018parallelizing}), alongside compact two-index arc MILPs~\cite{furtado2017pickup}. How static arc pruning interacts with each solver architecture remains poorly quantified.
+  \item \textbf{Bridging Exact Bounding and Large-Scale Scalability:} Pure CP/MILP tree search certifies optimality on small-to-medium instances but struggles to find feasible tours at high user-to-vehicle ratios, whereas standalone metaheuristics lack dual optimality certificates.
+  \item \textbf{External Generalizability and Operational Robustness:} Models developed on city-specific topologies must be validated both on public literature benchmarks with known global optima~\cite{cordeau2006branch} and under perturbations of boarding times, vehicle capacities, urban speeds, and window tolerances.
 \end{enumerate}
 
 \subsection{Contributions}
-This paper addresses these challenges through four concrete contributions:
+This work makes five integrated contributions:
 \begin{enumerate}
-  \item \textbf{Formal Giant-Tour CP Model with Tiered Shortest-Path Pruning:} We formulate HS-ADARP in MiniZinc using a $4N + 2K$-node event graph with virtual depot bridges, dual state regeneration, lexicographic symmetry breaking, and three progressive compile-time pruning tiers ($\mathcal{M}_0, \mathcal{M}_1, \mathcal{M}_2$). We prove the exactness of $\mathcal{M}_2$'s detour and predecessor max-ride pruning under arbitrary non-metric travel times via compile-time Floyd--Warshall shortest-path bounds (Proposition~\ref{prop:soundness}), eliminating 76.7\% of candidate arcs on average.
-  \item \textbf{Exact Fixed-Route Scheduler, ALNS-DARP Baseline, and Verifier:} We prove that a Tarski least-fixpoint iteration~\cite{tarski1955lattice} exactly decides fixed-route DARP time-window and max-ride feasibility (Proposition~\ref{prop:tarski}), embed it inside a cached Regret-2 + Shaw-removal LNS baseline (\textsc{ALNS-DARP}), and verify 100\% of every reported solution across all solvers with an independent Python validator.
-  \item \textbf{Multi-Paradigm Evaluation on 100 Parma Instances:} Across a reproducible benchmark ($N \in [4, 53], K \in [2, 9]$), we compare Gecode, Chuffed, CP-SAT (1T and 4T), HiGHS-MIP, and \textsc{ALNS-DARP} against analytical single-rider taxi and direct passenger-km baselines. We prove all 100 instances are satisfiable, certify 22 exact optima in 30\,s with CP-SAT (4T), and demonstrate average mileage savings of 61.6\% (effective occupancy factor $\eta = 1.36$).
-  \item \textbf{Controlled Ablation Revealing FD-vs-LCG Pruning--Heuristic Duality:} A 14-configuration stratified ablation study uncovers an asymmetric interaction between domain filtering and search heuristics: $\mathcal{M}_2$ dramatically improves CP-SAT (+100\% proven optima, $-17.4\%$ distance), whereas $\mathcal{M}_1$ maximizes Gecode feasibility (22/25 vs.\ 3/25 under $\mathcal{M}_2$) by avoiding pickup-domain shrinkage that disrupts \texttt{first\_fail} tie-breaking. We also quantitatively re-evaluate the role of input ordering.
+  \item \textbf{Giant-Tour CP Formulation with Exact Shortest-Path Pruning ($\mathcal{M}_0, \mathcal{M}_1, \mathcal{M}_2$):} We formulate HS-ADARP (and general many-to-many DARP) in MiniZinc over a logical event graph with virtual depot bridges, dual state regeneration, and lexicographic symmetry breaking. We prove exactness of $\mathcal{M}_2$'s multi-hop detour and predecessor max-ride pruning under arbitrary non-metric travel times via Floyd--Warshall shortest-path bounds (Proposition~\ref{prop:soundness}), eliminating 76.7\% of raw candidate arcs on Parma and 42.3\% beyond $\mathcal{M}_0$ on Cordeau benchmarks.
+  \item \textbf{Unified Tarski Fixpoint Route Scheduler, \textsc{ALNS-DARP}, Native Two-Index MILP, and Verifier:} We prove that a four-rule monotone Tarski least-fixpoint iteration~\cite{tarski1955lattice} exactly decides fixed-route schedulability under time windows, maximum ride time, and maximum route duration (Proposition~\ref{prop:tarski}). We embed it into a cached Regret-2 + Shaw-destroy metaheuristic (\textsc{ALNS-DARP}), implement a fair compact two-index arc MILP~\cite{furtado2017pickup} in native HiGHS, and validate 100\% of all reported solutions across every solver with an independent verifier.
+  \item \textbf{Two-Stage Exact--Metaheuristic Hybrid (\textsc{Hybrid CP-LNS}):} We combine fast \textsc{ALNS-DARP} initialization with strict-cutoff global CP-SAT dual bounding and iterative exact three-vehicle CP-SAT subproblem polishing~\cite{shaw1998using}, achieving 100/100 verified coverage (22 certified optima + 78 refined tours) within 30\,s and statistically outperforming both standalone CP-SAT ($p_{\text{Holm}} = 4.4 \times 10^{-8}$) and its initialization ($p_{\text{Holm}} = 4.9 \times 10^{-8}$).
+  \item \textbf{External Validation on Public Cordeau (2006) Benchmarks:} Across 12 canonical many-to-many instances (\texttt{a2-16}--\texttt{a4-48})~\cite{cordeau2006branch}, $\mathcal{M}_2$ increases 60\,s CP-SAT certified global optima from 6/12 to \textbf{9/12} (0.63\% mean gap across all 12; 10/12 exact optima matched when paired with \textsc{ALNS-DARP}, 0.22\% mean gap).
+  \item \textbf{Instrumented FD-vs-LCG Duality and Managerial Sensitivity:} Compiler and search-tree telemetry across 14 ablation configurations reveals why $\mathcal{M}_2$ cuts CP-SAT Boolean literals by 82.5\% and failures by 97.2\% while destabilizing Gecode's \texttt{first\_fail} tie-breaking (where $\mathcal{M}_1$ peaks at 87/100). A 130-scenario sensitivity study uncovers a vehicle-capacity plateau at $C=4$ seats and quantifies time-window and congestion trade-offs.
 \end{enumerate}
 
 % ==============================================================================
 \section{Related Work}
 \label{sec:related}
 % ==============================================================================
-The static multi-vehicle Dial-a-Ride Problem (DARP) extends the Pickup and Delivery Problem with Time Windows (PDPTW) by introducing user-centric Quality-of-Service (QoS) constraints---most notably maximum passenger ride-time bounds~\cite{cordeau2007dial,ho2018survey}. Cordeau~\cite{cordeau2006branch} established the canonical three-index MILP formulation and branch-and-cut framework with valid inequalities (precedence, capacity, and generalized order constraints), solving instances up to $N \approx 36$--$48$ requests to optimality. Recent extensions to Shared Autonomous Vehicles include the electric autonomous DARP (e-ADARP)~\cite{bongiovanni2019electric}, incorporating partial battery recharging and depot selection, as well as dynamic high-capacity ride-sharing frameworks~\cite{alonsomora2017ondemand} and comprehensive SAV system reviews~\cite{narayanan2020shared}. Our HS-ADARP formulation captures the structured two-leg hub-and-spoke commuter pattern common in municipal shuttle pilots while explicitly enabling inter-leg vehicle decoupling.
+The static multi-vehicle DARP generalizes the Pickup and Delivery Problem with Time Windows (PDPTW) by imposing passenger-centric maximum ride-time limits~\cite{cordeau2007dial,ho2018survey}. Cordeau~\cite{cordeau2006branch} introduced the classic three-index MILP formulation and branch-and-cut inequalities, later strengthened by two-index branch-and-cut models~\cite{ropke2007models} and compact two-index formulations that propagate vehicle identifiers via continuous flow variables~\cite{furtado2017pickup}. Autonomous mobility extensions include the electric autonomous DARP (e-ADARP)~\cite{bongiovanni2019electric}, dynamic high-capacity trip-vehicle assignment~\cite{alonsomora2017ondemand}, and SAV fleet sizing reviews~\cite{narayanan2020shared}. We incorporate Furtado \textit{et al.}'s compact two-index structure~\cite{furtado2017pickup} directly over our pruned event graphs to provide a rigorous native MILP baseline alongside MiniZinc's automatic MIP linearization.
 
-On the metaheuristic front, Shaw~\cite{shaw1998using} pioneered Large Neighborhood Search (LNS) by pairing relatedness-based destroy operators with CP-guided repair, which Ropke and Pisinger~\cite{ropke2006adaptive} generalized into Adaptive Large Neighborhood Search (ALNS) with Regret-$k$ insertion for PDPTW and DARP. Checking fixed-route schedule feasibility under simultaneous time windows and maximum ride-time bounds traditionally relies on Savelsbergh's forward time slack~\cite{savelsbergh1992vehicle} and Cordeau--Laporte's eight-step evaluation~\cite{cordeau2007dial}; in Section~\ref{sec:baselines}, we express this feasibility check compactly as a monotone Tarski least-fixpoint iteration~\cite{tarski1955lattice}.
+For large-scale instances, Shaw~\cite{shaw1998using} introduced Large Neighborhood Search (LNS) using relatedness-based destroy operators and CP subproblem repair, extended by Ropke and Pisinger~\cite{ropke2006adaptive} into Adaptive LNS (ALNS) with Regret-$k$ insertion. Fixed-route DARP temporal feasibility under ride-time and route-duration limits is classically tested via Savelsbergh's forward time slack~\cite{savelsbergh1992vehicle} and Cordeau--Laporte's eight-step procedure~\cite{cordeau2007dial}; Section~\ref{sec:baselines} unifies this check as a single Tarski least-fixpoint iteration~\cite{tarski1955lattice}.
 
-In Constraint Programming, Kilby and Shaw~\cite{kilby2006vehicle} formalized the Giant-Tour successor-variable model (\texttt{next} array governed by a global \texttt{circuit} constraint), avoiding explicit binary arc matrices and naturally propagating subtour elimination. High-level declarative languages such as MiniZinc~\cite{nethercote2007minizinc} compile a single Giant-Tour model to diverse backend solvers: pure FD propagation engines (Gecode), Lazy Clause Generation (LCG) solvers that record nogoods from conflict analysis (Chuffed~\cite{ohrimenko2009propagation}), hybrid SAT/CP/LP portfolios (Google OR-Tools CP-SAT~\cite{perron2024ortools}), and linear-relaxation MILP solvers (HiGHS~\cite{huangfu2018parallelizing}). Symmetry among homogeneous vehicles multiplies the search space by $K!$ and is canonically broken via global value-precedence chains (\texttt{value\_precede\_chain})~\cite{law2004global}, often paired with Luby restart schedules~\cite{luby1993optimal} to escape heavy-tailed backtracking traps. Our study contributes an empirical, cross-paradigm dissection of how exact compile-time arc elimination interacts with these distinct backend architectures on a unified DARP model.
+In Constraint Programming, Kilby and Shaw~\cite{kilby2006vehicle} formalized the Giant-Tour successor-array representation (\texttt{circuit(next)}). Declarative languages like MiniZinc~\cite{nethercote2007minizinc} target diverse solver backends from one model: FD propagation (Gecode), Lazy Clause Generation (Chuffed~\cite{ohrimenko2009propagation}), portfolio SAT/LP/LNS engines (OR-Tools CP-SAT~\cite{perron2024ortools}), and MILP solvers (HiGHS~\cite{huangfu2018parallelizing}). Homogeneous-fleet symmetry ($K!$ permutations) is broken via \texttt{value\_precede\_chain}~\cite{law2004global}, complemented by Luby restarts~\cite{luby1993optimal}. Our work bridges declarative preprocessing, native two-index MILP, and CP-based LNS polishing within a unified cross-paradigm study.
 
 % ==============================================================================
 \section{Problem Definition and Giant-Tour CP Model}
 \label{sec:model}
 % ==============================================================================
-\subsection{Mathematical Formulation of HS-ADARP}
-Let $\mathcal{L} = \{1, \dots, L\}$ denote the set of physical city locations ($L = 10$ in Parma), where location $1$ is the central hub and $\{2, \dots, L\}$ are POIs. Let $d_{ab} \in \mathbb{Z}_{\ge 0}$ and $t_{ab} \in \mathbb{Z}_{\ge 0}$ denote the road distance (meters) and travel time (minutes) between locations $a, b \in \mathcal{L}$, with $d_{aa} = t_{aa} = 0$. A fleet of $K$ homogeneous autonomous vehicles, each with capacity $C = 4$ seats, must serve $N$ round-trip user requests $u \in \mathcal{U} = \{1, \dots, N\}$ over a daily horizon $[0, H]$ ($H = 1440$\,min).
-
-Each user $u \in \mathcal{U}$ specifies a target POI $\ell_u \in \mathcal{L} \setminus \{1\}$, an outbound appointment deadline $y_u$, and an activity dwell duration $z_u > 0$. To permit independent vehicle assignment across the two legs, each user is decomposed into four atomic events, supplemented by two depot delimiter nodes per vehicle, forming a logical event graph $V = \{1, \dots, 4N + 2K\}$ partitioned into six contiguous blocks:
+\subsection{Mathematical Formulation of HS-ADARP and General DARP}
+Let $\mathcal{L} = \{1, \dots, L\}$ denote the physical locations ($L = 10$ in Parma, with node $1$ as the central hub), and let $d_{ab}, t_{ab} \in \mathbb{Z}_{\ge 0}$ denote pairwise road distances and travel times ($d_{aa} = t_{aa} = 0$). A fleet of $K$ homogeneous vehicles of capacity $C$ serves $N$ round-trip user requests $u \in \mathcal{U} = \{1, \dots, N\}$ over horizon $[0, H]$ ($H = 1440$\,min). Each request $u$ specifies POI $\ell_u \in \mathcal{L}\setminus\{1\}$, outbound deadline $y_u$, and dwell duration $z_u > 0$, exploding into four atomic events plus $2K$ depot delimiters ($V = \{1, \dots, 4N + 2K\}$):
 \begin{align}
   V \;=\;&
   \underbrace{P^{\text{out}}}_{1..N}
@@ -93,56 +93,31 @@ Each user $u \in \mathcal{U}$ specifies a target POI $\ell_u \in \mathcal{L} \se
   \underbrace{E}_{4N+K+1..4N+2K}.
   \label{eq:node_partition}
 \end{align}
-We write $P = P^{\text{out}} \cup P^{\text{in}}$ for all pickup events, $D = D^{\text{out}} \cup D^{\text{in}}$ for all dropoff events, and $T = P \cup D = \{1, \dots, 4N\}$ for all user trip events. Given any pickup $p \in P$, its partner dropoff is directly indexed by $d(p) = p + N$; conversely, for $d \in D$, its partner pickup is $p(d) = d - N$. Every node $i \in V$ carries five fixed attributes: physical location $\lambda_i \in \mathcal{L}$, hard time window $[e_i, l_i]$, occupancy delta $q_i \in \{+1, -1, 0\}$ ($+1$ on $P$, $-1$ on $D$, $0$ on $S \cup E$), and service duration $s_i \ge 0$. For each pickup $p \in P$, the maximum permitted passenger ride time is defined as
-\begin{equation}
-  R_p = 2 \, t_{\lambda_p, \lambda_{p+N}} + 30 \quad \text{(minutes)}.
-  \label{eq:max_ride}
-\end{equation}
+Let $P = P^{\text{out}} \cup P^{\text{in}}$ (pickups), $D = D^{\text{out}} \cup D^{\text{in}}$ (dropoffs), and $T = P \cup D$. Each pickup $p \in P$ pairs with dropoff $d(p) = p + M$ ($M = N$ in two-leg HS-ADARP; in standard one-way many-to-many DARP~\cite{cordeau2006branch} with $n$ requests, $V$ simply omits $P^{\text{in}}, D^{\text{in}}$ so $|T| = 2n$ and $M = n$). Each node $i \in V$ has location $\lambda_i \in \mathcal{L}$, hard time window $[e_i, l_i]$, demand $q_i \in \mathbb{Z}$ ($q_p > 0$ on $P$, $q_{p+M} = -q_p$ on $D$, $0$ on $S \cup E$), and service duration $s_i \ge 0$. Maximum passenger ride time is $R_p = 2\,t_{\lambda_p, \lambda_{p+M}} + 30$ in HS-ADARP (or uniform $R_p = L_{\max}$ in Cordeau DARP, alongside optional vehicle route-duration limit $T_{\max}$).
 
 \subsection{Decision Variables and Constraints}
-For every event node $i \in V$, the CP model introduces four integer decision variables: $\text{next}_i \in V$ (immediate Giant-Tour successor), $\text{veh}_i \in \{1, \dots, K\}$ (assigned vehicle), $\text{arr}_i \in [e_i, l_i]$ (service start timestamp), and $\text{load}_i \in [0, C]$ (vehicle occupancy immediately after event $i$).
-
-The objective minimizes the total physical distance traveled by the fleet (excluding zero-cost logical bridges originating from $E$):
+For each $i \in V$, we define $\text{next}_i \in V$ (Giant-Tour successor), $\text{veh}_i \in \{1, \dots, K\}$ (assigned vehicle), $\text{arr}_i \in [e_i, l_i]$ (service start time), and $\text{load}_i \in [0, C]$ (post-event occupancy). We minimize total physical fleet distance:
 \begin{equation}
   \min \; Z \;=\; \sum_{i \in T \cup S} d_{\lambda_i,\, \lambda_{\text{next}_i}},
   \label{eq:obj}
 \end{equation}
-subject to the following constraint blocks.
-
-\subsubsection{Giant-Tour Topology and Virtual Bridges}
+subject to:
 \begin{align}
   & \text{\texttt{circuit}}(\text{next}), \label{eq:circuit}\\
-  & \text{next}_{4N+K+k} = 4N + (k \bmod K) + 1 && \forall k \in \{1,\dots,K\}, \label{eq:bridges}\\
-  & \text{next}_i \notin S && \forall i \in T \cup S. \label{eq:no_start}
-\end{align}
-Constraint~\eqref{eq:circuit} enforces a single Hamiltonian cycle over all $4N+2K$ nodes, eliminating subtours globally. The virtual bridges~\eqref{eq:bridges} hard-wire $E_k \to S_{k+1}$ (and $E_K \to S_1$), partitioning the ring into $K$ independent route segments $S_k \to \dots \to E_k$. An idle vehicle simply traverses the direct zero-cost arc $S_k \to E_k$.
-
-\subsubsection{Vehicle Continuity and Leg Decoupling}
-\begin{align}
-  & \text{veh}_{4N+k} = k, \quad \text{veh}_{4N+K+k} = k && \forall k \in \{1,\dots,K\}, \label{eq:veh_depot}\\
+  & \text{next}_{|T|+K+k} = |T| + (k \bmod K) + 1 && \forall k \in \{1,\dots,K\}, \label{eq:bridges}\\
+  & \text{next}_i \notin S && \forall i \in T \cup S, \label{eq:no_start}\\
+  & \text{veh}_{|T|+k} = k,\;\; \text{veh}_{|T|+K+k} = k && \forall k \in \{1,\dots,K\}, \label{eq:veh_depot}\\
   & \text{veh}_{\text{next}_i} = \text{veh}_i && \forall i \in T \cup S, \label{eq:veh_prop}\\
-  & \text{veh}_u = \text{veh}_{u+N}, \quad \text{veh}_{u+2N} = \text{veh}_{u+3N} && \forall u \in \mathcal{U}. \label{eq:veh_pair}
-\end{align}
-Crucially,~\eqref{eq:veh_pair} couples each pickup to its corresponding dropoff on the same vehicle while allowing $\text{veh}_u \neq \text{veh}_{u+2N}$ (dynamic leg decoupling).
-
-\subsubsection{Temporal Consistency, Precedence, and Ride-Time QoS}
-\begin{align}
+  & \text{veh}_p = \text{veh}_{p+M} && \forall p \in P, \label{eq:veh_pair}\\
   & \text{arr}_{\text{next}_i} \ge \text{arr}_i + s_i + t_{\lambda_i, \lambda_{\text{next}_i}} && \forall i \in T \cup S, \label{eq:time_prop}\\
-  & \text{arr}_{p+N} \ge \text{arr}_p + s_p + t_{\lambda_p, \lambda_{p+N}} && \forall p \in P, \label{eq:prec_leg}\\
-  & \text{arr}_{u+N} < \text{arr}_{u+2N} && \forall u \in \mathcal{U}, \label{eq:prec_act}\\
-  & \text{arr}_{p+N} - \text{arr}_p - s_p \le R_p && \forall p \in P. \label{eq:max_ride_con}
-\end{align}
-At virtual bridges $i \in E$,~\eqref{eq:time_prop} is omitted so that $\text{arr}_{\text{next}_i} \ge e_{\text{next}_i}$ resets time cleanly for the subsequent vehicle. Waiting before a node's earliest window is permitted via~\eqref{eq:time_prop}, while~\eqref{eq:max_ride_con} bounds onboard ride time by $R_p$.
-
-\subsubsection{Capacity Propagation and Depot Regeneration}
-\begin{align}
+  & \text{arr}_{p+M} \ge \text{arr}_p + s_p + t_{\lambda_p, \lambda_{p+M}} && \forall p \in P, \label{eq:prec_leg}\\
+  & \text{arr}_{u+N} < \text{arr}_{u+2N} && \forall u \in \mathcal{U}\;\text{(HS)}, \label{eq:prec_act}\\
+  & \text{arr}_{p+M} - \text{arr}_p - s_p \le R_p && \forall p \in P, \label{eq:max_ride_con}\\
+  & \text{arr}_{|T|+K+k} - \text{arr}_{|T|+k} \le T_{\max} && \forall k \in \{1,\dots,K\}, \label{eq:route_dur}\\
   & \text{load}_s = 0 && \forall s \in S, \label{eq:load_start}\\
-  & \text{load}_{\text{next}_i} = \text{load}_i + q_{\text{next}_i} && \forall i \in T \cup S. \label{eq:load_prop}
+  & \text{load}_{\text{next}_i} = \text{load}_i + q_{\text{next}_i} && \forall i \in T \cup S, \label{eq:load_prop}
 \end{align}
-Across virtual bridges $i \in E$, $\text{load}_{\text{next}_i} = 0$ resets occupancy to zero.
-
-\subsubsection{Symmetry Breaking}
-Because the $K$ vehicles are identical, permuting routes yields $K!$ equivalent solutions. We impose lexicographic ordering on vehicle usage via~\cite{law2004global}:
+with $\text{load}_{\text{next}_i} = 0$ and time decoupled at virtual bridges $i \in E$ (in HS-ADARP without shift duration caps, $T_{\max} = H$). Symmetry among identical vehicles is broken via~\cite{law2004global}:
 \begin{align}
   \text{veh}_1 = 1 \;\wedge\;
   \text{\texttt{value\_precede\_chain}}\big(&[1,\dots,K], \nonumber\\
@@ -154,34 +129,18 @@ Because the $K$ vehicles are identical, permuting routes yields $K!$ equivalent 
 \section{Tiered Compile-Time Arc Pruning and Exactness}
 \label{sec:pruning}
 % ==============================================================================
-A major scalability bottleneck in Giant-Tour models is the quadratic domain size of $\text{next}_i$ ($\mathcal{O}(V^2)$ candidate arcs). Static compile-time domain filtering restricts $\text{next}_i \in \mathcal{A}(i) \subseteq V$ prior to search. Examining real-world urban matrices reveals an important subtlety: in the Parma road matrix (Section~\ref{sec:setup}), rounding driving routes to 100\,m increments produces 22 distance and 8 travel-time triangle-inequality violations (e.g., $t_{1,6} = 7$\,min vs.\ $t_{1,5} + t_{5,6} = 4 + 2 = 6$\,min). Naive multi-hop pruning using raw $t_{ab}$ could therefore prune feasible detours unless shortest-path lower bounds are used.
+Restricting $\text{next}_i \in \mathcal{A}(i) \subseteq V$ at compile time shrinks the $\mathcal{O}(|V|^2)$ arc space. However, in Parma's Google Maps road matrix (Section~\ref{sec:setup}), rounding street distances to 100\,m increments creates 22 distance and 8 travel-time triangle-inequality violations (e.g., $t_{1,6} = 7$\,min vs.\ $t_{1,5} + t_{5,6} = 6$\,min). We therefore compute exact all-pairs shortest-path travel-time lower bounds $t^{\text{sp}}_{ab}$ via Floyd--Warshall ($\mathcal{O}(L^3)$ at compile time). Since $t^{\text{sp}}_{ab} \le t_{ab}$ satisfies the triangle inequality, any same-vehicle path $x_0 \to \dots \to x_m$ ($m \ge 1$) obeys $\text{arr}_{x_m} \ge \text{arr}_{x_0} + \sum_{r=0}^{m-1} s_{x_r} + t^{\text{sp}}_{\lambda_{x_0}, \lambda_{x_m}}$.
 
-We compute the exact all-pairs shortest-path travel-time matrix $t^{\text{sp}}_{ab}$ at compile time directly inside MiniZinc via an unrolled $L$-step Floyd--Warshall recursion ($\mathcal{O}(L^3) = 10^3$ integer operations, $< 1$\,ms). Because $t^{\text{sp}}_{ab} \le t_{ab}$ and $t^{\text{sp}}$ obeys the triangle inequality, any multi-stop path $x_0 \to x_1 \to \dots \to x_m$ ($m \ge 1$) within a single vehicle segment satisfies $\text{arr}_{x_m} \ge \text{arr}_{x_0} + \sum_{r=0}^{m-1} s_{x_r} + t^{\text{sp}}_{\lambda_{x_0}, \lambda_{x_m}}$.
-
-We define three progressive modeling tiers in \texttt{ACS.mzn}, controlled via optional MiniZinc parameters:
-
-\subsubsection*{Tier $\mathcal{M}_0$ (Base Formulation)}
-Retains an arc $(i, j)$ for $i \in T \cup S$ if $i \neq j$, $j \notin S$, and either $j \in E$ or both (i)~direct temporal reachability holds: $\tilde{a}_{ij} \triangleq e_i + s_i + t_{\lambda_i, \lambda_j} \le l_j$, and (ii)~for outbound pickups $j \in P^{\text{out}}$, destination look-ahead holds: $\max(\tilde{a}_{ij}, e_j) + s_j + t_{\lambda_j, \lambda_{j+N}} \le l_{j+N}$.
-
-\subsubsection*{Tier $\mathcal{M}_1$ (Propagation-Safe Strengthening)}
-Extends $\mathcal{M}_0$ with four lightweight rules that preserve depot-arc structure while tightening propagation:
-\begin{enumerate}
-  \item \emph{Bidirectional look-ahead:} enforces destination reachability for return pickups $j \in P^{\text{in}}$;
-  \item \emph{Intra-user precedence filtering:} forbids backward direct arcs between events of the same user ($u{+}N \not\to u$, $u{+}2N \not\to \{u, u{+}N\}$, $u{+}3N \not\to \{u, u{+}N, u{+}2N\}$);
-  \item \emph{Boundary load invariants:} posts $\text{load}_e = 0$ ($\forall e \in E$), $\text{load}_p \ge 1$ ($\forall p \in P$), and $\text{load}_d \le C - 1$ ($\forall d \in D$), propagating occupancy backward from $E_k$;
-  \item \emph{Chained idle-vehicle symmetry:} adds $(\text{next}_{S_k} = E_k) \Rightarrow (\text{next}_{S_{k+1}} = E_{k+1})$ for $k \in \{1,\dots,K{-}1\}$, projecting~\eqref{eq:sym_break} onto $\text{next}_S$.
-\end{enumerate}
-
-\subsubsection*{Tier $\mathcal{M}_2$ (Full Shortest-Path Detour \& Ride-Time Elimination)}
-Extends $\mathcal{M}_1$ by removing structurally impossible depot transitions and multi-hop time/ride-time infeasible arcs:
+We define three progressive pruning tiers:
 \begin{itemize}
-  \item \emph{Depot-boundary rules:} $\forall i \in S,\, j \notin D$ (an empty vehicle cannot drop off first); $\forall i = S_k,\, j \in E \Rightarrow j = E_k$ (an idle vehicle jumps only to its own end node); $\forall i \in P,\, j \notin E$ (a vehicle cannot end immediately after a pickup).
-  \item \emph{Pickup-detour look-ahead ($i \in P$, $j \in T \setminus \{i{+}N\}$):} letting $d = i{+}N$ and $\bar{a}_{ij} = \max(e_j,\, e_i + s_i + t_{\lambda_i, \lambda_j})$, require:
+  \item \textbf{Tier $\mathcal{M}_0$ (Base):} For $i \in T \cup S$, retains $j \notin S \cup \{i\}$ if $j \in E$ or $\tilde{a}_{ij} \triangleq e_i + s_i + t_{\lambda_i, \lambda_j} \le l_j$, plus outbound pickup look-ahead $\max(\tilde{a}_{ij}, e_j) + s_j + t_{\lambda_j, \lambda_{j+M}} \le l_{j+M}$ for $j \in P^{\text{out}}$.
+  \item \textbf{Tier $\mathcal{M}_1$ (Propagation-Safe):} Adds return-pickup look-ahead ($j \in P^{\text{in}}$), intra-request backward arc prohibition ($p{+}M \not\to p$, and return-to-outbound blocks in HS-ADARP), boundary load invariants ($\text{load}_e = 0\;\forall e \in E$, $\text{load}_p \ge q_p\;\forall p \in P$, $\text{load}_d \le C + q_d\;\forall d \in D$), and chained idle-vehicle symmetry $(\text{next}_{S_k} = E_k) \Rightarrow (\text{next}_{S_{k+1}} = E_{k+1})$.
+  \item \textbf{Tier $\mathcal{M}_2$ (Full Shortest-Path Detour \& Ride-Time):} Adds depot-boundary rules ($\forall i \in S,\, j \notin D$; $\forall i = S_k,\, j \in E \Rightarrow j = E_k$; $\forall i \in P,\, j \notin E$), pickup-detour look-ahead for $i \in P,\, j \in T \setminus \{i{+}M\}$ ($d = i{+}M$, $\bar{a}_{ij} = \max(e_j, \tilde{a}_{ij})$):
   \begin{align}
     \bar{a}_{ij} + s_j + t^{\text{sp}}_{\lambda_j, \lambda_d} &\le l_d, \label{eq:detour_dl}\\
-    \max\big(e_j - l_i - s_i,\; t_{\lambda_i, \lambda_j}\big) + s_j + t^{\text{sp}}_{\lambda_j, \lambda_d} &\le R_i. \label{eq:detour_rt}
+    \max\big(e_j - l_i - s_i,\; t_{\lambda_i, \lambda_j}\big) + s_j + t^{\text{sp}}_{\lambda_j, \lambda_d} &\le R_i, \label{eq:detour_rt}
   \end{align}
-  \item \emph{Dropoff-predecessor look-ahead ($i \in T$, $j \in D$, $i \neq j{-}N$):} letting $p = j{-}N$, require that pickup $p$ can precede $i$ and finish at $j$ within $l_j$ and $R_p$:
+  and dropoff-predecessor look-ahead for $i \in T,\, j \in D,\, i \neq p = j{-}M$:
   \begin{align}
     e_p + s_p + t^{\text{sp}}_{\lambda_p, \lambda_i} &\le l_i, \label{eq:pred_i}\\
     \max\big(e_i,\, e_p + s_p + t^{\text{sp}}_{\lambda_p, \lambda_i}\big) + s_i + t_{\lambda_i, \lambda_j} &\le l_j, \label{eq:pred_j}\\
@@ -192,283 +151,297 @@ Extends $\mathcal{M}_1$ by removing structurally impossible depot transitions an
 
 \begin{proposition}[Soundness of $\mathcal{M}_2$ Pruning]
 \label{prop:soundness}
-Suppose $t_{\lambda_p, \lambda_{p+N}} > 0$ for all $p \in P$ and $s_i \ge 0$ for all $i \in V$. Then every feasible solution to \eqref{eq:circuit}--\eqref{eq:sym_break} satisfies all arc restrictions and invariants of $\mathcal{M}_1$ and $\mathcal{M}_2$.
+If $t_{\lambda_p, \lambda_{p+M}} + s_p > 0$ ($\forall p \in P$) and $s_i \ge 0$ ($\forall i \in V$), every feasible solution to \eqref{eq:circuit}--\eqref{eq:sym_break} satisfies all arc restrictions and invariants of $\mathcal{M}_1$ and $\mathcal{M}_2$.
 \end{proposition}
 \begin{IEEEproof}
-Since $t_{\lambda_p, \lambda_{p+N}} > 0$, constraints \eqref{eq:prec_leg}--\eqref{eq:prec_act} enforce $\text{arr}_u < \text{arr}_{u+N} < \text{arr}_{u+2N} < \text{arr}_{u+3N}$ strictly, while \eqref{eq:time_prop} keeps $\text{arr}$ non-decreasing along each vehicle segment. Hence no event of user $u$ can transition directly to an earlier event of $u$, nor can any pickup $p \in P$ transition directly to $E_k$ (otherwise $p{+}N$ would have to precede $p$ on vehicle $k$, contradicting $\text{arr}_p < \text{arr}_{p+N}$). For $i \in P$ and $\text{next}_i = j \in T \setminus \{d\}$ ($d = i{+}N$), $d$ must appear strictly after $j$ on the same vehicle; thus $\text{arr}_d \ge \text{arr}_j + s_j + t^{\text{sp}}_{\lambda_j, \lambda_d} \ge \max(e_j, \text{arr}_i + s_i + t_{\lambda_i, \lambda_j}) + s_j + t^{\text{sp}}_{\lambda_j, \lambda_d}$. Setting $\text{arr}_i = e_i$ minimizes $\text{arr}_d$, yielding~\eqref{eq:detour_dl}. Subtracting $\text{arr}_i + s_i$ gives a ride time at least $\max(e_j - \text{arr}_i - s_i, t_{\lambda_i, \lambda_j}) + s_j + t^{\text{sp}}_{\lambda_j, \lambda_d}$, which is non-increasing in $\text{arr}_i$ and therefore minimized at $\text{arr}_i = l_i$, proving~\eqref{eq:detour_rt}. By identical monotonicity, if $\text{next}_i = j \in D$ with $i \neq p = j{-}N$, pickup $p$ must precede $i$ on the same vehicle, giving~\eqref{eq:pred_i}--\eqref{eq:pred_rt}. Finally, $\text{load}_{E_k} = 0$ follows from \eqref{eq:veh_pair} and \eqref{eq:load_start}--\eqref{eq:load_prop} because each vehicle serves matched $(+1, -1)$ pairs; idle-vehicle chaining follows directly from \texttt{value\_precede\_chain}~\eqref{eq:sym_break}.
+Constraints \eqref{eq:prec_leg}--\eqref{eq:prec_act} enforce strict intra-request timestamp ordering while \eqref{eq:time_prop} keeps $\text{arr}$ non-decreasing along each route, excluding intra-user backward arcs and $P \to E$ transitions. If $i \in P$ and $\text{next}_i = j \in T \setminus \{d\}$ ($d = i{+}M$), $d$ must follow $j$ on the same vehicle; hence $\text{arr}_d \ge \max(e_j, \text{arr}_i + s_i + t_{\lambda_i, \lambda_j}) + s_j + t^{\text{sp}}_{\lambda_j, \lambda_d}$. Minimizing $\text{arr}_d$ over $\text{arr}_i \in [e_i, l_i]$ at $\text{arr}_i = e_i$ yields~\eqref{eq:detour_dl}, whereas minimizing $\text{arr}_d - \text{arr}_i - s_i$ at $\text{arr}_i = l_i$ yields~\eqref{eq:detour_rt}. Symmetrically, if $\text{next}_i = j \in D$ with $i \neq p = j{-}M$, pickup $p$ precedes $i$ on the same vehicle, yielding~\eqref{eq:pred_i}--\eqref{eq:pred_rt}. Matched $(+q_p, -q_p)$ pairing~\eqref{eq:veh_pair} forces $\text{load}_{E_k} = 0$, and \eqref{eq:sym_break} implies idle-vehicle chaining.
 \end{IEEEproof}
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.90\textwidth]{figures/fig2_arc_pruning.pdf}
-  \caption{Compile-time logical graph compression across all 100 Parma instances ($N \in [4, 53]$, $V \in [20, 230]$): (a)~total active candidate arcs $|A|$; (b)~percentage of unfiltered arcs eliminated by $\mathcal{M}_0$, $\mathcal{M}_1$, and $\mathcal{M}_2$.}
+  \includegraphics[width=0.88\textwidth]{figures/fig2_arc_pruning.pdf}
+  \caption{Compile-time logical graph compression across all 100 Parma instances ($N \in [4, 53]$, $|V| \in [20, 230]$): (a)~active candidate arcs $|A|$; (b)~percentage of unfiltered arcs eliminated by $\mathcal{M}_0$ (40.8\%), $\mathcal{M}_1$ (41.4\%), and $\mathcal{M}_2$ (76.7\%, i.e., 60.7\% additional elimination beyond $\mathcal{M}_0$).}
   \label{fig:arc_pruning}
 \end{figure*}
 
-Crucially, rules \eqref{eq:detour_rt} and \eqref{eq:pred_i} automatically eliminate 100\% of impossible cross-shift transitions (e.g., AM pickup $\to$ PM event, which $\mathcal{M}_0$ left active because $e_{\text{AM}} + t \le l_{\text{PM}}$). Fig.~\ref{fig:arc_pruning} quantifies this compression across all 100 Parma instances: whereas $\mathcal{M}_0$ eliminates 40.8\% of raw arcs (mean 10,375 active arcs) and $\mathcal{M}_1$ eliminates 41.4\% (10,318 arcs), $\mathcal{M}_2$ eliminates \textbf{76.7\%} of all candidate arcs (mean 4,051 active arcs)---a \textbf{60.7\%} additional graph reduction over $\mathcal{M}_0$ (shrinking the largest $N=53$ instance from 28,215 down to 10,972 active arcs).
+Fig.~\ref{fig:arc_pruning} shows that $\mathcal{M}_2$ prunes \textbf{76.7\%} of raw arcs on Parma (shrinking mean $|A|$ from 10,375 in $\mathcal{M}_0$ to 4,051 in $\mathcal{M}_2$ by removing 100\% of cross-shift transitions), and eliminates \textbf{42.3\%} of $\mathcal{M}_0$'s remaining arcs on Cordeau's single-shift Euclidean instances.
 
 % ==============================================================================
-\section{Analytical Baselines, Exact Route Scheduling, and \texorpdfstring{ALNS-DARP}{ALNS-DARP}}
+\section{Baselines, Native Two-Index MILP, and \texorpdfstring{Hybrid CP-LNS}{Hybrid CP-LNS}}
 \label{sec:baselines}
 % ==============================================================================
-\subsection{Operational Efficiency Metrics}
-To evaluate absolute pooling quality across all 100 instances---not just relative solver rankings---we compute two exact analytical references for every instance:
-\begin{align}
-  D_{\text{taxi}} &= \sum_{u \in \mathcal{U}} \big( 2\,d_{1, \ell_u} + 2\,d_{\ell_u, 1} \big), \label{eq:dtaxi}\\
-  D_{\text{direct}} &= \sum_{u \in \mathcal{U}} \big( d_{1, \ell_u} + d_{\ell_u, 1} \big). \label{eq:ddirect}
-\end{align}
-$D_{\text{taxi}}$ represents an uncoordinated single-rider taxi fleet returning to the hub after every leg, while $D_{\text{direct}}$ is the total direct passenger-meters demanded. Given any verified fleet schedule of distance $D_{\text{fleet}}$, we report:
-\begin{equation}
-  \text{Savings} = 100 \cdot \frac{D_{\text{taxi}} - D_{\text{fleet}}}{D_{\text{taxi}}} \;(\%),
-  \qquad
-  \eta = \frac{D_{\text{direct}}}{D_{\text{fleet}}}.
-\end{equation}
-Here $\eta$ is the \emph{Effective Occupancy (Sharing) Factor}: $\eta > 1.0$ certifies that active ride-pooling saves more vehicle-kilometers than all empty deadheading and detour mileage combined.
+\subsection{Analytical Pooling References}
+For each Parma instance, we define the uncoordinated single-rider taxi baseline $D_{\text{taxi}} = \sum_{u \in \mathcal{U}} (2\,d_{1, \ell_u} + 2\,d_{\ell_u, 1})$ and direct passenger demand $D_{\text{direct}} = \sum_{u \in \mathcal{U}} (d_{1, \ell_u} + d_{\ell_u, 1})$, reporting percentage mileage savings $100 (D_{\text{taxi}} - D_{\text{fleet}})/D_{\text{taxi}}$ and the \emph{Effective Occupancy Factor} $\eta = D_{\text{direct}} / D_{\text{fleet}}$ ($\eta > 1$ indicates net pooling gain exceeding all deadhead and detour distance).
 
-\subsection{Exact Least-Fixpoint Scheduler and \texorpdfstring{ALNS-DARP}{ALNS-DARP}}
-To benchmark declarative CP against a dedicated routing metaheuristic and establish feasibility on large instances where tree search times out, we implement \textsc{ALNS-DARP}, a self-contained Regret-2 Parallel Insertion + Large Neighborhood Search solver~\cite{shaw1998using,ropke2006adaptive}.
-
-Evaluating whether a candidate stop sequence $\sigma = (x_0, x_1, \dots, x_m)$ ($x_0 = S_k, x_m = E_k$) admits a valid timestamp vector $\tau$ under both time windows and maximum ride-time bounds is non-trivial because naive earliest-arrival assignment can board a passenger prematurely and incur illegal onboard waiting. We resolve this via a compact fixpoint operator $\Phi : \mathbb{Z}^{m+1} \to \mathbb{Z}^{m+1}$ initialized at $L^{(0)}_r = e_{x_r}$ and iteratively updating:
+\subsection{Unified Tarski Fixpoint Route Scheduler and \texorpdfstring{ALNS-DARP}{ALNS-DARP}}
+Given a fixed capacity-valid stop sequence $\sigma = (x_0, x_1, \dots, x_m)$ ($x_0 = S_k, x_m = E_k$), deciding whether a timestamp vector $\tau \in \prod_{r=0}^m [e_{x_r}, l_{x_r}]$ exists satisfying travel propagation~\eqref{eq:time_prop}, direct leg bound~\eqref{eq:prec_leg}, max ride time~\eqref{eq:max_ride_con}, and max route duration~\eqref{eq:route_dur} forms a system of difference constraints. Define the monotone operator $\Phi$ initialized at $L^{(0)}_r = e_{x_r}$ and sweeping:
 \begin{align}
-  L_{r+1} &\leftarrow \max\!\big(L_{r+1},\, L_r + s_{x_r} + t_{\lambda_{x_r}, \lambda_{x_{r+1}}}\big) \nonumber\\
-  &\hspace{9.5em} \forall r \in \{0,\dots,m{-}1\}, \label{eq:fp1}\\
+  L_{r+1} &\leftarrow \max\!\big(L_{r+1},\, L_r + s_{x_r} + t_{\lambda_{x_r}, \lambda_{x_{r+1}}}\big), \;\forall r < m, \label{eq:fp1}\\
   L_{\text{pos}(d)} &\leftarrow \max\!\big(L_{\text{pos}(d)},\, L_{\text{pos}(p)} + s_p + t_{\lambda_p, \lambda_d}\big),\; \forall (p,d) \in \sigma, \label{eq:fp2}\\
-  L_{\text{pos}(p)} &\leftarrow \max\!\big(L_{\text{pos}(p)},\, L_{\text{pos}(d)} - s_p - R_p\big),\; \forall (p,d) \in \sigma. \label{eq:fp3}
+  L_{\text{pos}(p)} &\leftarrow \max\!\big(L_{\text{pos}(p)},\, L_{\text{pos}(d)} - s_p - R_p\big),\; \forall (p,d) \in \sigma, \label{eq:fp3}\\
+  L_0 &\leftarrow \max\!\big(L_0,\, L_m - T_{\max}\big) \quad\text{(if $m > 1$)}. \label{eq:fp4}
 \end{align}
 
-\begin{proposition}[Exactness of Least-Fixpoint Route Scheduling]
+\begin{proposition}[Exact Least-Fixpoint Route Schedulability]
 \label{prop:tarski}
-A capacity-valid route $\sigma$ admits a schedule $\tau$ satisfying time windows~\eqref{eq:time_prop}--\eqref{eq:max_ride_con} if and only if iterating~\eqref{eq:fp1}--\eqref{eq:fp3} terminates at a fixpoint $L^*$ with $L^*_r \le l_{x_r}$ for all $r \in \{0, \dots, m\}$, in which case $\tau = L^*$ is the unique componentwise earliest feasible schedule.
+A capacity-valid route $\sigma$ admits a schedule $\tau$ satisfying \eqref{eq:time_prop}, \eqref{eq:prec_leg}, \eqref{eq:max_ride_con}, and \eqref{eq:route_dur} if and only if iterating \eqref{eq:fp1}--\eqref{eq:fp4} converges within $m{+}1$ sweeps to a fixpoint $L^*$ with $L^*_r \le l_{x_r}$ ($\forall r$), in which case $\tau = L^*$ is the componentwise earliest feasible schedule.
 \end{proposition}
 \begin{IEEEproof}
-The operator $\Phi$ is monotone on the finite integer lattice $\prod_{r=0}^m [e_{x_r}, H{+}1]$. If a feasible schedule $\tau \le l$ exists, then $L^{(0)} = e \le \tau$; because $\tau$ satisfies~\eqref{eq:time_prop}, \eqref{eq:prec_leg}, and \eqref{eq:max_ride_con}, induction gives $L^{(t)} \le \tau \le l$ for all $t$, so by Tarski's fixpoint theorem~\cite{tarski1955lattice} $\Phi$ converges in finite steps to $L^* \le \tau \le l$. Conversely, at any fixpoint $L^* \le l$, inequalities \eqref{eq:fp1}--\eqref{eq:fp3} hold with $\ge$, which are syntactically identical to~\eqref{eq:time_prop}, \eqref{eq:prec_leg}, and~\eqref{eq:max_ride_con} ($L^*_{\text{pos}(d)} - L^*_{\text{pos}(p)} - s_p \le R_p$).
+Each update in $\Phi$ is a monotone non-decreasing max-plus map corresponding to a difference inequality $\tau_v - \tau_u \ge w_{uv}$. If a valid $\tau \le l$ exists, $L^{(0)} = e \le \tau$ implies $L^{(t)} \le \tau \le l$ for all $t$ by induction, and absence of positive-weight cycles on $m{+}1$ nodes guarantees convergence to the Tarski least fixpoint $L^* \le \tau \le l$~\cite{tarski1955lattice} in at most $m{+}1$ Bellman--Ford sweeps. Conversely, any fixpoint $L^* \le l$ satisfies \eqref{eq:fp1}--\eqref{eq:fp4} simultaneously, directly enforcing \eqref{eq:time_prop}, $L^*_{\text{pos}(d)} - L^*_{\text{pos}(p)} - s_p \in [t_{\lambda_p,\lambda_d}, R_p]$, and $L^*_m - L^*_0 \le T_{\max}$.
 \end{IEEEproof}
 
-Notice that~\eqref{eq:fp3} automatically pushes pickup timestamps forward whenever an intermediate stop would cause excessive onboard waiting. Embedding Proposition~\ref{prop:tarski} inside an incrementally cached Regret-2 insertion heuristic (recomputing only the single modified vehicle column per step) and pairing it with Shaw spatio-temporal relatedness removal (65\% probability) and random removal (35\% probability) under simulated annealing acceptance yields \textsc{ALNS-DARP}. Furthermore, \emph{every} solution produced by every MiniZinc solver and by \textsc{ALNS-DARP} is converted into Giant-Tour vectors $(\text{next}, \text{arr}, \text{veh}, \text{load})$ and checked by an independent Python verifier against all constraints~\eqref{eq:obj}--\eqref{eq:load_prop}.
+Notice that~\eqref{eq:fp3} delays pickups to prevent excessive onboard waiting, while~\eqref{eq:fp4} delays depot departure $L_0$ (propagating forward on the next sweep) to compress idle route duration within $T_{\max}$. Embedding Proposition~\ref{prop:tarski} into an incrementally cached Regret-2 insertion heuristic (recomputing only modified vehicle columns) with Shaw spatio-temporal removal (65\%) and random removal (35\%) under simulated annealing yields \textsc{ALNS-DARP}.
+
+\subsection{Direct Compact Two-Index Arc-Based MILP Baseline}
+Because MiniZinc's automatic MIP flattening linearizes variable array indexing ($\text{arr}_{\text{next}_i}$, $\text{load}_{\text{next}_i}$) via generic \texttt{element} decompositions, testing \texttt{minizinc -{}-solver highs} alone could underrepresent MILP performance. Following Furtado \textit{et al.}~\cite{furtado2017pickup}, we implement a dedicated compact \textbf{two-index arc-based MILP} directly in HiGHS (\texttt{scipy.optimize.milp}) over the pruned arc set $A(\mathcal{M}_\ell)$ ($\ell \in \{0, 2\}$): binary variables $x_{ij} \in \{0, 1\}$ are created solely for $(i, j) \in A(\mathcal{M}_\ell)$, paired with node timestamps $\tau_i \in [e_i, l_i]$, loads $Q_i \in [\max(0, q_i), \min(C, C+q_i)]$, continuous vehicle-index variables $v_i \in [1, K]$ ($v_{S_k} = v_{E_k} = k$, $v_p = v_{p+M}$, $|v_j - v_i| \le (K{-}1)(1 - x_{ij})$), and strict MTZ visit positions $\pi_i \in [0, |V|]$ ($\pi_j - \pi_i \ge 1 - |V|(1 - x_{ij})$) eliminating zero-travel-time subtours at co-located hub events.
+
+\subsection{Two-Stage Hybrid Exact--Metaheuristic Solver (\texorpdfstring{Hybrid CP-LNS}{Hybrid CP-LNS})}
+To unite ALNS scalability with CP-SAT exact bounding and joint multi-vehicle optimization within a fixed budget $B = 30$\,s, we propose \textsc{Hybrid CP-LNS}:
+\begin{enumerate}
+  \item \emph{Stage~1 (ALNS Warm Initialization, $t_1 = 3$\,s):} Run \textsc{ALNS-DARP} to obtain a verified tour $(\text{next}^{(0)}, \text{arr}^{(0)}, \text{veh}^{(0)}, \text{load}^{(0)})$ of cost $U_0$. Let $\Delta_d = \gcd_{a \neq b}(d_{ab})$ ($\Delta_d = 100$\,m on Parma).
+  \item \emph{Stage~2A (Strict-Cutoff Global CP-SAT Bounding):} Allocate $t_{2a}$ ($20$\,s for $N \le 24$, $4$\,s for $N \ge 25$) to 4-thread CP-SAT on $\mathcal{M}_2$ with explicit primal cutoff $Z \le U_0 - \Delta_d$. If CP-SAT proves unsatisfiability, $U_0$ is mathematically certified as the global optimum ($Z^* = U_0$); if CP-SAT finds improving tours and closes search, the new tour is certified optimal; otherwise, letting $\underline{Z}$ denote CP-SAT's dual \texttt{objectiveBound}, $\text{LB} = \min(U_0, \underline{Z})$ provides a valid global lower bound.
+  \item \emph{Stage~2B (Exact Multi-Vehicle CP-SAT-LNS Polishing):} In remaining time, iteratively sample $k_{\text{sub}} = \min(3, K)$ active vehicles, fix $\text{next}_i = \text{next}^{\text{best}}_i$ for events on the remaining $K - k_{\text{sub}}$ vehicles (disabling global \texttt{value\_precede\_chain} on the partial subproblem), and invoke 4-thread CP-SAT ($\mathcal{M}_2$, 2.4\,s per neighborhood) with cutoff $Z \le U_{\text{best}} - \Delta_d$ to globally re-optimize pooled routing and leg assignments across the $k_{\text{sub}}$ unlocked vehicles~\cite{shaw1998using}.
+\end{enumerate}
+Every tour output by every MiniZinc solver, Native MILP, \textsc{ALNS-DARP}, and \textsc{Hybrid CP-LNS} is verified by an independent validator (\texttt{scripts/verifier.py} and float validator for Cordeau), achieving a 100\% verification rate with zero constraint violations.
 
 % ==============================================================================
-\section{Parma Benchmark Dataset and Experimental Setup}
+\section{Benchmarks and Experimental Protocol}
 \label{sec:setup}
 % ==============================================================================
-\subsection{Operational Topology and Instance Generation}
-The benchmark models 10 operational nodes in Parma, Italy, centered on Piazza Garibaldi (Hub, node~1) and partitioned into three geographic demand clusters---\textsc{Centro} (Stazione FS, Parco Ducale, Pilotta, Teatro Farnese), \textsc{Est} (Barilla Center, Stadio Tardini, Parco Cittadella), and \textsc{Ovest} (Ospedale Maggiore, EFSA)---as depicted in Fig.~\ref{fig:topology}. Inter-node travel times are derived from real urban road distances at an average operating speed of $20\,\text{km/h}$ ($\approx 333\,\text{m/min}$) via $t_{ab} = \lceil d_{ab} / 333 \rceil$ (maximum single-hop trip: 11\,min).
+\subsection{Parma Urban Dataset and Public Cordeau Benchmarks}
+\subsubsection{Parma Hub-and-Spoke Dataset}
+The urban network models 10 real locations in Parma, Italy, centered on Piazza Garibaldi (Hub, node~1) and grouped into three geographic clusters---\textsc{Centro} (Stazione FS, Parco Ducale, Pilotta, Teatro Farnese), \textsc{Est} (Barilla Center, Stadio Tardini, Parco Cittadella), and \textsc{Ovest} (Ospedale Maggiore, EFSA)---shown in Fig.~\ref{fig:topology}. Pairwise road distances $d_{ab}$ were measured from Google Maps driving routes (rounded to 100\,m), with travel times $t_{ab} = \lceil d_{ab} / 333 \rceil$ at $20\,\text{km/h}$ ($\approx 333\,\text{m/min}$). Using \texttt{seed=42}, \texttt{scripts/generate\_benchmarks.py} synthesizes 100 canonical instances (\texttt{inst\_001}--\texttt{inst\_100}) scaling across $N = 4 + \lfloor i/2 \rfloor \in [4, 53]$ users and $K = 2 + \lfloor 8i/100 \rfloor \in [2, 9]$ four-seat vehicles ($s_i = 0$ nominally), splitting demand evenly into AM (07:00--14:00) and PM (14:30--20:00) shifts with balanced cluster pools, 15-minute smoothed appointment slots, backward time-window synthesis, and spatio-temporal sorting by $(\text{shift}, \text{cluster}, \text{POI})$ (plus an unsorted companion set for controlled ablation).
 
 \begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig1_parma_topology.pdf}
-  \caption{Parma operational network: central depot (Piazza Garibaldi) and nine POIs partitioned into three geographic clusters, with radial hub distances and travel times at 20\,km/h.}
+  \caption{Parma operational network: central hub (Piazza Garibaldi) and nine POIs across three demand clusters, showing radial Google Maps road distances and travel times at 20\,km/h.}
   \label{fig:topology}
 \end{figure}
 
-Using a fixed seed (\texttt{seed=42}) in \texttt{scripts/generate\_benchmarks.py}, we generate 100 canonical instances (\texttt{inst\_001.dzn}--\texttt{inst\_100.dzn}) scaling linearly in demand $N = 4 + \lfloor i/2 \rfloor \in [4, 53]$ and fleet size $K = 2 + \lfloor 8i/100 \rfloor \in [2, 9]$ ($i = 0, \dots, 99$, capacity $C = 4$, $s_i = 0$). Each instance follows a five-stage pipeline:
-\begin{enumerate}
-  \item \emph{Shift splitting:} users divide evenly into non-overlapping AM ($\lfloor N/2 \rfloor$ users: garage opens 07:00, appointments 07:30--09:30, return deadline 14:00) and PM ($\lceil N/2 \rceil$ users: garage opens 14:30, appointments 15:00--17:00, deadline 20:00) blocks, with a 30-minute safety buffer before the earliest appointment;
-  \item \emph{Cluster balancing:} destinations are balanced evenly across \textsc{Centro}, \textsc{Est}, and \textsc{Ovest} within each shift;
-  \item \emph{Temporal smoothing:} appointment times $y_u$ are drawn from equidistant 15-minute slots to avoid artificial single-minute demand spikes;
-  \item \emph{Backward time-window synthesis:} outbound pickup windows are $[\max(t_{\text{open}},\, y_u - t_{1,\ell_u} - 30),\, y_u - t_{1,\ell_u}]$, outbound dropoff windows are $[y_u - 30,\, y_u]$, stay duration $z_u \ge 30$ is clipped to respect the shift deadline, return pickup windows are $[y_u + z_u,\, \min(y_u + z_u + 30,\, t_{\text{dead}} - t_{\ell_u, 1})]$, and return dropoff windows are $[y_u + z_u + t_{\ell_u, 1},\, \min(y_u + z_u + t_{\ell_u, 1} + 60,\, t_{\text{dead}})]$;
-  \item \emph{Spatio-temporal indexing:} requests are sorted by $(\text{shift}, \text{cluster}, \text{destination})$ prior to serialization. For controlled ablation, an identical companion set preserves the exact same generated requests in interleaved unsorted order.
-\end{enumerate}
+\subsubsection{Public Cordeau (2006) Benchmark Suite}
+To test generalizability beyond hub-and-spoke topologies, we evaluate all 12 canonical \texttt{a}-series instances (\texttt{a2-16} through \texttt{a4-48}, $K \in [2, 4]$, $n \in [16, 48]$ one-way many-to-many requests, capacity $Q=3$, positive service times $s_i = 3$, max ride time $L=30$, max route duration $T_{\max} \in [240, 720]$) from Cordeau~\cite{cordeau2006branch}, whose exact Euclidean optima are known~\cite{cordeau2006branch,ropke2007models}. Distances are scaled by $10^3$ for integer CP solving in \texttt{DARP\_cordeau.mzn}, and every route is verified in exact IEEE-754 floating-point arithmetic.
 
-\subsection{Hardware, Solvers, and Experimental Protocol}
-All experiments were executed on a workstation equipped with an Intel Core i7-14700F (20 physical cores / 28 threads) and 32\,GB RAM running MiniZinc 2.11.1 and Python 3.13. We evaluate six solving configurations across all 100 instances:
-\begin{itemize}
-  \item \textbf{Gecode 6.6.2} (FD-CP, 1 thread, $\mathcal{M}_1$, \texttt{first\_fail} + \texttt{indomain\_min} + \texttt{restart\_luby(500)}, 30\,s budget);
-  \item \textbf{Chuffed 0.14.0} (LCG-CP, 1 thread, $\mathcal{M}_2$, 30\,s budget);
-  \item \textbf{OR-Tools CP-SAT 9.15 (1T \& 4T)} (hybrid SAT/LCG/LP/LNS portfolio via MiniZinc with \texttt{-f} free search and \texttt{-i} intermediate output, $\mathcal{M}_2$, 1 and 4 threads, 30\,s budget);
-  \item \textbf{HiGHS 1.16.1} (MILP solver via MiniZinc MIP flattening, 1 thread, $\mathcal{M}_2$, 30\,s budget);
-  \item \textbf{ALNS-DARP} (Python Regret-2 + Shaw/Random LNS, 1 core, 5\,s budget).
-\end{itemize}
-In addition, we execute a \textbf{14-configuration controlled ablation study} (7 Gecode variants, 7 CP-SAT 1T variants, 20\,s budget) on 25 stratified instances (\texttt{inst\_002}, \texttt{inst\_006}, \dots, \texttt{inst\_098}) spanning $N \in [4, 52]$, plus an extended operational case study on \texttt{inst\_057.dzn} ($N=32, K=6$). Every feasible or optimal solution reported below passed our independent constraint verifier (100\% verification rate, zero violations).
+\subsection{Solvers, Statistical Protocol, and Sensitivity Design}
+All experiments ran on an Intel Core i7-14700F workstation (20 physical cores / 28 threads, 32\,GB RAM) with MiniZinc 2.11.1, Gecode 6.6.2, Chuffed 0.14.0, OR-Tools CP-SAT 9.15, HiGHS 1.16.1, and Python 3.13. On the 100 Parma instances (30\,s budget for exact/hybrid methods), we compare eight methods: MiniZinc-MIP (HiGHS 1T, $\mathcal{M}_2$), Native 2-Index MILP (HiGHS 1T, $\mathcal{M}_2$), Chuffed (1T, $\mathcal{M}_2$), Gecode (1T, $\mathcal{M}_1$), CP-SAT (1T and 4T, $\mathcal{M}_2$, \texttt{-f -i}), \textsc{ALNS-DARP} evaluated across \textbf{10 independent seeds} (1,000 runs $\times$ 5\,s), and \textsc{Hybrid CP-LNS} (4T, $\mathcal{M}_2$, 30\,s). Paired differences are tested via two-sided \textbf{Wilcoxon signed-rank tests} with Holm--Bonferroni family-wise error correction. We additionally execute: (i)~a 14-configuration CP ablation + Native MILP $\mathcal{M}_0/\mathcal{M}_2$ ablation + compiler/search-tree telemetry on 25 stratified instances; (ii)~an extended 300\,s (5-minute) convergence test on 10 frontier instances ($N \in [12, 47]$); and (iii)~a 130-scenario operational sensitivity sweep varying $s_i \in \{0, 1, 2\}$\,min, $C \in \{2, 3, 4, 6\}$ seats, $v \in \{15, 20, 25\}$\,km/h, and $\Delta w \in \{15, 30, 45\}$\,min.
 
 % ==============================================================================
 \section{Experimental Results and Analysis}
 \label{sec:results}
 % ==============================================================================
-\subsection{Multi-Paradigm Solver Performance Across 100 Instances}
-Table~\ref{tab:main_benchmark} and Fig.~\ref{fig:solver_perf} summarize the performance of all six approaches across the 100 Parma instances, disaggregated into four demand tiers.
+\subsection{Multi-Paradigm Benchmark Across 100 Parma Instances}
+Table~\ref{tab:main_benchmark} and Fig.~\ref{fig:solver_perf} compare all eight methods across the 100 Parma instances.
 
 \begin{table*}[!t]
 \centering
-\caption{Multi-Paradigm Benchmark Across All 100 Parma Instances ($N \in [4, 53], K \in [2, 9]$). MiniZinc Solvers Run with a 30\,s Limit; \textsc{ALNS-DARP} Runs for 5\,s. Distance, Savings vs.\ $D_{\text{taxi}}$, and Occupancy Factor $\eta$ Are Averaged Over Each Method's Solved Instances; the Lower Panel Lists \texttt{OPT+SAT} Counts per Demand Tier.}
+\caption{Multi-Paradigm Benchmark Across All 100 Parma Instances ($N \in [4, 53], K \in [2, 9]$). Exact and Hybrid Solvers Use a 30\,s Budget; \textsc{ALNS-DARP} Reports 10-Seed Statistics (1,000 Runs $\times$ 5\,s, Mean CV = 3.12\%). Lower Panel Lists \texttt{OPT+SAT} Counts per Demand Tier.}
 \label{tab:main_benchmark}
-\setlength{\tabcolsep}{6pt}
+\setlength{\tabcolsep}{5.5pt}
 \begin{tabular}{@{}l rrr rrr r@{}}
 \toprule
-\textbf{Method (Model, Threads, Limit)} & \textbf{OPT} & \textbf{SAT} & \textbf{UNK} & \textbf{Mean km} & \textbf{Savings (\%)} & \textbf{Mean $\eta$} & \textbf{Avg Time (s)} \\
+\textbf{Method (Formulation, Threads, Budget)} & \textbf{OPT} & \textbf{SAT} & \textbf{UNK} & \textbf{Mean km} & \textbf{Savings (\%)} & \textbf{Mean $\eta$} & \textbf{Avg Time (s)} \\
 \midrule
-HiGHS-MIP ($\mathcal{M}_2$, 1T, 30\,s) & 17 & 6 & 77 & 31.93 & 48.67 & 0.986 & 20.65 \\
-Chuffed ($\mathcal{M}_2$, 1T, 30\,s)   & 9  & 16 & 75 & 36.80 & 44.74 & 0.919 & 26.54 \\
-Gecode ($\mathcal{M}_1$, 1T, 30\,s)    & 7  & 80 & 13 & 119.58 & 31.40 & 0.739 & 27.25 \\
-CP-SAT ($\mathcal{M}_2$, 1T, 30\,s)    & 17 & 46 & 37 & 68.35 & 49.29 & 1.012 & 22.69 \\
-CP-SAT ($\mathcal{M}_2$, 4T, 30\,s)    & \textbf{22} & 51 & 27 & 76.98 & 49.76 & 1.028 & 21.31 \\
-\textsc{ALNS-DARP} (Python, 1T, 5\,s)  & 0  & \textbf{100} & \textbf{0} & \textbf{66.08} & \textbf{61.56} & \textbf{1.355} & \textbf{5.00} \\
+MiniZinc-MIP (HiGHS, $\mathcal{M}_2$, 1T, 30\,s)    & 17 & 6  & 77 & 31.93 & 48.67 & 0.986 & 20.65 \\
+Native 2-Index MILP (HiGHS, $\mathcal{M}_2$, 1T, 30\,s) & 17 & 8 & 75 & 34.36 & 48.55 & 0.983 & 25.75 \\
+Chuffed (LCG-CP, $\mathcal{M}_2$, 1T, 30\,s)        & 9  & 16 & 75 & 36.80 & 44.74 & 0.919 & 26.54 \\
+Gecode (FD-CP, $\mathcal{M}_1$, 1T, 30\,s)          & 7  & 80 & 13 & 119.58 & 31.40 & 0.739 & 27.25 \\
+CP-SAT (Portfolio, $\mathcal{M}_2$, 1T, 30\,s)      & 17 & 46 & 37 & 68.35 & 49.29 & 1.012 & 22.69 \\
+CP-SAT (Portfolio, $\mathcal{M}_2$, 4T, 30\,s)      & \textbf{22} & 51 & 27 & 76.98 & 49.76 & 1.028 & 21.31 \\
+\textsc{ALNS-DARP} (10-Seed Mean $\pm$ Std, 1T, 5\,s) & 0 & \textbf{100} & \textbf{0} & 67.12 $\pm$ 2.61 & 61.15 & 1.341 & \textbf{5.00} \\
+\textsc{ALNS-DARP} (10-Seed Best, 1T, 5\,s)         & 0  & \textbf{100} & \textbf{0} & \textbf{63.43} & \textbf{62.61} & \textbf{1.396} & 5.00 \\
+\textbf{\textsc{Hybrid CP-LNS} ($\mathcal{M}_2$, 4T, 30\,s)} & \textbf{22} & \textbf{78} & \textbf{0} & 67.97 & 60.86 & 1.322 & 24.00 \\
 \bottomrule
 \end{tabular}
 
-\vspace{6pt}
-\begin{tabular}{@{}l c c c c c c@{}}
+\vspace{5pt}
+\begin{tabular}{@{}l c c c c c c c@{}}
 \toprule
-\textbf{Demand Tier (Instances)} & \textbf{HiGHS} & \textbf{Chuffed} & \textbf{Gecode} & \textbf{CP-SAT 1T} & \textbf{CP-SAT 4T} & \textbf{ALNS-DARP} \\
+\textbf{Demand Tier (Instances)} & \textbf{MZN-MIP} & \textbf{Native MILP} & \textbf{Chuffed} & \textbf{Gecode} & \textbf{CP-SAT 1T} & \textbf{CP-SAT 4T} & \textbf{Hybrid CP-LNS} \\
 \midrule
-Tier 1: $N \in [4, 16]$ (26)  & 17+6 & 9+16 & 7+19 & 17+9 & \textbf{22+4} & 0+26 \\
-Tier 2: $N \in [17, 28]$ (24) & 0+0  & 0+0  & 0+24 & 0+24 & 0+24 & 0+24 \\
-Tier 3: $N \in [29, 41]$ (26) & 0+0  & 0+0  & 0+23 & 0+13 & 0+21 & \textbf{0+26} \\
-Tier 4: $N \in [42, 53]$ (24) & 0+0  & 0+0  & 0+14 & 0+0  & 0+2  & \textbf{0+24} \\
+Tier 1: $N \in [4, 16]$ (26)  & 17+6 & 17+7 & 9+16 & 7+19 & 17+9 & 22+4 & \textbf{22+4} \\
+Tier 2: $N \in [17, 28]$ (24) & 0+0  & 0+1  & 0+0  & 0+24 & 0+24 & 0+24 & \textbf{0+24} \\
+Tier 3: $N \in [29, 41]$ (26) & 0+0  & 0+0  & 0+0  & 0+23 & 0+13 & 0+21 & \textbf{0+26} \\
+Tier 4: $N \in [42, 53]$ (24) & 0+0  & 0+0  & 0+0  & 0+14 & 0+0  & 0+2  & \textbf{0+24} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/fig3_solver_performance.pdf}
-  \caption{Solver benchmark on 100 Parma instances: (a)~exact optimality cactus profile within 30\,s; (b)~overall feasibility and optimality coverage across all six methods.}
+  \includegraphics[width=0.90\textwidth]{figures/fig3_solver_performance.pdf}
+  \caption{Multi-paradigm evaluation across 100 Parma instances (30\,s budget): (a)~exact optimality cactus profile; (b)~feasibility and optimality coverage across all eight solver configurations.}
   \label{fig:solver_perf}
 \end{figure*}
 
-Four architectural patterns emerge from Table~\ref{tab:main_benchmark} and Fig.~\ref{fig:solver_perf}:
+Four key findings stand out:
 \begin{enumerate}
-  \item \textbf{Complete Feasibility Certification:} \textsc{ALNS-DARP} finds verified feasible solutions on \textbf{100/100 instances} within 5\,s. This resolves the ambiguity of earlier CP-only studies where 19--22\% of large instances ended in \texttt{TIMEOUT(UNK)}: every instance in the Parma dataset is provably satisfiable.
-  \item \textbf{Exact Optimality Leadership of CP-SAT ($\mathcal{M}_2$):} Within 30\,s, CP-SAT (4T) certifies \textbf{22 exact optima} (up to $N=16$, 70 logical nodes), while single-thread CP-SAT certifies 17 optima. Notably, CP-SAT (4T) achieves more proven optima in 30\,s than unpruned 300\,s runs of earlier models, demonstrating a $>10\times$ acceleration from $\mathcal{M}_2$ arc elimination and free portfolio search.
-  \item \textbf{Scalability Cliff of MIP Flattening and Pure LCG:} HiGHS-MIP performs well on Tier~1---matching CP-SAT (1T)'s 17 proven optima thanks to $\mathcal{M}_2$'s 76.7\% arc reduction---but fails to find a single feasible solution for $N \ge 17$ (0/74) because big-$M$ linearizations of \texttt{element} and \texttt{circuit} constraints yield weak LP relaxations at larger scales. Chuffed exhibits a similar cliff (25/26 in Tier~1, 0/74 in Tiers~2--4) due to SAT clause-encoding overhead on $\mathcal{O}(V^2)$ variable-indexed arrays.
-  \item \textbf{High Feasibility vs.\ Weak Optimization in FD Backtracking (Gecode):} With $\mathcal{M}_1$ and Luby restarts, Gecode achieves the highest feasibility coverage among all declarative solvers (\textbf{87/100 solved} in 30\,s, including 14/24 in Tier~4 where CP-SAT 4T solves only 2/24). However, without LP relaxation or LNS improvement operators, Gecode struggles to optimize distance once a feasible tour is found (mean savings 31.4\%, $\eta = 0.739$).
+  \item \textbf{Dominance of \textsc{Hybrid CP-LNS}:} Within the same 30\,s budget where standalone CP-SAT (4T) leaves 27 instances unsolved, \textsc{Hybrid CP-LNS} solves \textbf{100/100 instances} while matching all \textbf{22 certified global optima} (up to $N=16$, 70 nodes). Stage~2A+2B strictly improves upon its 3\,s ALNS initialization on 42/100 instances via 41 exact three-vehicle CP-SAT subproblem optimizations.
+  \item \textbf{Fair Native Two-Index MILP Comparison:} Our dedicated compact two-index HiGHS MILP ($\mathcal{M}_2$) improves slightly over MiniZinc's automatic MIP flattening (25/100 vs.\ 23/100 solved, 17 proven optima each), confirming a clean implementation. Yet both MILP variants hit a sharp scalability wall at $N \ge 17$ (1/74 vs.\ CP-SAT's 47/74 and Hybrid's 74/74), demonstrating that big-$M$ LP relaxations of time and vehicle-flow constraints---not MiniZinc flattening overhead---limit pure MILP scaling on tight-window DARP. Furthermore, on the 25 stratified instances (20\,s), $\mathcal{M}_2$ doubles Native MILP proven optima over $\mathcal{M}_0$ ($2 \to 4$) and accelerates \texttt{inst\_006} by $23\times$ ($2.89\,\text{s} \to 0.13\,\text{s}$).
+  \item \textbf{FD Backtracking vs.\ Clause-Learning Portfolios:} Gecode ($\mathcal{M}_1$) achieves high feasibility coverage (87/100, solving 14/24 in Tier~4) but poor distance minimization (31.4\% savings), whereas CP-SAT ($\mathcal{M}_2$) leverages conflict-driven nogoods and internal LNS to deliver superior mileage where feasible.
+  \item \textbf{Multi-Seed Stability of \textsc{ALNS-DARP}:} Across 1,000 runs (10 seeds $\times$ 100 instances), \textsc{ALNS-DARP} achieves 100\% feasibility on every seed with a mean distance of $67.12 \pm 2.61$\,km (mean coefficient of variation $\text{CV} = \mathbf{3.12\%}$) and 10-seed best mean of $63.43$\,km (62.61\% savings over exclusive taxis).
 \end{enumerate}
 
-\subsection{Optimality Gaps and Fleet Pooling Efficiency}
-Because Table~\ref{tab:main_benchmark}'s per-solver averages span different solved subsets, Table~\ref{tab:paired_quality} conducts two strictly paired comparisons: (i)~exact optimality gaps on the 22 instances where CP-SAT (4T) proved global optimality $D^*$, and (ii)~paired fleet distance on the 50 Tier~1+2 instances ($N \le 28$) solved by all four scalable methods.
+\subsection{Paired Optimality Gaps and Wilcoxon Statistical Tests}
+Table~\ref{tab:paired_quality} evaluates exact optimality gaps on the 22 CP-SAT-certified optimal instances ($N \le 16$) and paired mileage on all 50 Tier~1+2 instances ($N \le 28$). On the 22 proven optima, Native Two-Index MILP matches 18/22 exact optima (1.57\% mean gap), CP-SAT (1T) matches 21/22 (0.23\% mean gap), \textsc{ALNS-DARP} 10-seed mean achieves a \textbf{0.65\% mean gap} (10-seed best: 19/22 exact, \textbf{0.18\% mean gap}), and \textsc{Hybrid CP-LNS} achieves \textbf{0.00\% gap} (22/22 certified optimal).
 
 \begin{table*}[!t]
 \centering
-\caption{Paired Solution-Quality Comparison: (Left) Exact Optimality Gaps Relative to $D^*$ on the 22 Instances Proven Optimal by CP-SAT (4T); (Right) Head-to-Head Comparison on All 50 Tier~1+2 Instances ($N \le 28$).}
+\caption{Paired Solution-Quality Evaluation: (Left) Exact Optimality Gaps Relative to $D^*$ on the 22 Certified Optimal Instances ($N \le 16$); (Right) Paired Comparison on All 50 Tier~1+2 Instances ($N \le 28$).}
 \label{tab:paired_quality}
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}l rrrr @{\hspace{16pt}} rrr@{}}
+\setlength{\tabcolsep}{5.8pt}
+\begin{tabular}{@{}l rrrr @{\hspace{14pt}} rrr@{}}
 \toprule
 & \multicolumn{4}{c}{\textbf{22 Proven-Optimal Subset ($N \le 16$)}} & \multicolumn{3}{c}{\textbf{50 Paired Tier 1+2 ($N \le 28$)}} \\
 \cmidrule(lr){2-5} \cmidrule(lr){6-8}
-\textbf{Method} & \textbf{Solved} & \textbf{Exact $D^*$} & \textbf{Mean Gap} & \textbf{Med.\ / Max} & \textbf{Mean km} & \textbf{Savings (\%)} & \textbf{Mean $\eta$} \\
+\textbf{Method} & \textbf{Solved} & \textbf{Exact $D^*$} & \textbf{Mean Gap} & \textbf{Max Gap} & \textbf{Mean km} & \textbf{Savings (\%)} & \textbf{Mean $\eta$} \\
 \midrule
-HiGHS-MIP (1T)    & 21/22 & 18 & 2.00\%  & 0.00\% / 28.28\% & ---   & ---   & ---   \\
-Chuffed (1T)      & 22/22 & 12 & 10.16\% & 0.00\% / 47.47\% & ---   & ---   & ---   \\
-Gecode (1T)       & 22/22 & 7  & 23.30\% & 24.98\% / 78.33\% & 75.14 & 32.41 & 0.756 \\
-CP-SAT (1T)       & 22/22 & 21 & 0.23\%  & 0.00\% / 5.05\%  & 49.62 & 52.60 & 1.067 \\
-CP-SAT (4T)       & \textbf{22/22} & \textbf{22} & \textbf{0.00\%} & \textbf{0.00\% / 0.00\%} & 47.32 & 53.98 & 1.104 \\
-\textsc{ALNS-DARP} (5\,s) & 22/22 & 14 & 0.41\%  & 0.00\% / 2.85\%  & \textbf{44.73} & \textbf{55.47} & \textbf{1.154} \\
+MiniZinc-MIP (1T)         & 21/22 & 18 & 2.00\%  & 28.28\% & ---   & ---   & ---   \\
+Native 2-Index MILP (1T)  & 22/22 & 18 & 1.57\%  & 17.23\% & ---   & ---   & ---   \\
+Chuffed (1T)              & 22/22 & 12 & 10.16\% & 47.47\% & ---   & ---   & ---   \\
+Gecode ($\mathcal{M}_1$, 1T) & 22/22 & 7 & 23.30\% & 78.33\% & 75.14 & 32.41 & 0.756 \\
+CP-SAT ($\mathcal{M}_2$, 1T) & 22/22 & 21 & 0.23\% & 5.05\%  & 49.62 & 52.60 & 1.067 \\
+CP-SAT ($\mathcal{M}_2$, 4T) & \textbf{22/22} & \textbf{22} & \textbf{0.00\%} & \textbf{0.00\%} & 47.32 & 53.98 & 1.104 \\
+\textsc{ALNS-DARP} (10-Seed Mean) & 22/22 & 12 & 0.65\% & 2.93\% & 45.28 & 55.02 & 1.141 \\
+\textbf{\textsc{Hybrid CP-LNS} (4T, 30\,s)} & \textbf{22/22} & \textbf{22} & \textbf{0.00\%} & \textbf{0.00\%} & \textbf{44.91} & \textbf{55.31} & \textbf{1.150} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.86\textwidth]{figures/fig4_solution_quality_savings.pdf}
-  \caption{Operational efficiency scaling with demand $N \in [4, 53]$: (a)~fleet distance vs.\ exclusive taxi ($D_{\text{taxi}}$) and direct passenger-km ($D_{\text{direct}}$); (b)~best achieved mileage savings (\%) and effective occupancy factor $\eta = D_{\text{direct}} / D_{\text{fleet}}$.}
+  \includegraphics[width=0.88\textwidth]{figures/fig4_solution_quality_savings.pdf}
+  \caption{Operational pooling scaling across $N \in [4, 53]$: (a)~fleet distance comparing exclusive taxi ($D_{\text{taxi}}$), direct passenger-km ($D_{\text{direct}}$), Gecode, CP-SAT (4T), \textsc{Hybrid CP-LNS}, and 10-seed \textsc{ALNS-DARP} ($\pm 1\sigma$ band); (b)~best mileage savings (\%) and effective occupancy factor $\eta = D_{\text{direct}} / D_{\text{fleet}}$.}
   \label{fig:quality}
 \end{figure*}
 
-On the 22 proven-optimal instances, single-thread CP-SAT matches 21/22 exact optima (0.23\% mean gap), while \textsc{ALNS-DARP} hits 14/22 exact optima with a \textbf{0.00\% median gap}, \textbf{0.41\% mean gap}, and worst-case gap of only 2.85\%---independently confirming the tight calibration of our metaheuristic. Across the 50 paired instances ($N \le 28$), CP-SAT (4T) cuts fleet mileage by \textbf{37.0\%} relative to Gecode (47.32\,km vs.\ 75.14\,km), and \textsc{ALNS-DARP} improves a further 5.5\% to 44.73\,km.
+Two-sided Wilcoxon signed-rank tests with Holm--Bonferroni correction across four pre-specified comparisons confirm high statistical significance:
+\begin{itemize}
+  \item \textsc{Hybrid CP-LNS} vs.\ its 3\,s ALNS initialization ($n=100$, 42 strict improvements): $p_{\text{Holm}} = \mathbf{4.87 \times 10^{-8}}$;
+  \item \textsc{Hybrid CP-LNS} vs.\ standalone CP-SAT 4T ($n=73$ commonly solved, $+20.66$\,km mean reduction): $p_{\text{Holm}} = \mathbf{4.44 \times 10^{-8}}$;
+  \item CP-SAT 4T ($\mathcal{M}_2$) vs.\ Gecode ($\mathcal{M}_1$) ($n=50, N \le 28$, $+27.82$\,km reduction): $p_{\text{Holm}} = \mathbf{4.48 \times 10^{-8}}$;
+  \item CP-SAT 1T ($\mathcal{M}_2$) vs.\ ($\mathcal{M}_0$) ($n=25$ stratified ablation, $+14.40$\,km reduction): $p_{\text{Holm}} = \mathbf{1.95 \times 10^{-3}}$.
+\end{itemize}
+Across all 100 instances (Fig.~\ref{fig:quality}), best verified pooled schedules reduce mean fleet mileage from $D_{\text{taxi}} = 189.43$\,km to $63.36$\,km (mean savings \textbf{62.6\%}, peaking at 73.9\%, with occupancy factor $\eta$ exceeding $1.8$).
 
-Fig.~\ref{fig:quality} reveals a clear \emph{economies-of-density} effect in urban ride-pooling. Taking the best verified schedule per instance across all 100 instances (mean $D_{\text{taxi}} = 189.43$\,km, $D_{\text{direct}} = 94.71$\,km), optimized autonomous pooling achieves a mean fleet distance of \textbf{66.01\,km}---an average reduction of \textbf{61.64\%} over exclusive taxis (peaking at \textbf{73.32\%}) and a mean effective occupancy factor $\eta = \mathbf{1.356}$ (peaking at \textbf{1.874}). For $N \ge 20$, $\eta$ stays consistently above $1.2$, confirming that centralized pooling outperforms even zero-deadhead individual travel ($D_{\text{direct}}$).
-
-\subsection{Controlled Ablation Study: The FD-vs-LCG Pruning--Heuristic Duality}
-Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} report the 14-configuration ablation study across the 25 stratified instances ($N \in [4, 52]$, 20\,s budget per run).
+\subsection{External Validation on Public Cordeau (2006) Benchmarks}
+Table~\ref{tab:cordeau} reports validation on the 12 canonical many-to-many Euclidean instances (\texttt{a2-16}--\texttt{a4-48}) from Cordeau~\cite{cordeau2006branch}. Without modifying any pruning equation in Proposition~\ref{prop:soundness}, $\mathcal{M}_2$ eliminates \textbf{42.3\%} of $\mathcal{M}_0$'s candidate arcs and increases 60\,s CP-SAT (4T) certified global optima from 6/12 ($\mathcal{M}_0$) to \textbf{9/12} ($\mathcal{M}_2$)---closing \texttt{a3-30} ($494.85$, 30.9\,s), \texttt{a3-36} ($583.19$, 21.9\,s), and \texttt{a4-24} ($375.02$, 34.9\,s) while accelerating \texttt{a3-18} by $3.7\times$ and \texttt{a4-16} by $2.3\times$. Every proven optimum matches Cordeau's published value to two decimal places (0.00\% gap), with a mean gap of just \textbf{0.63\%} across all 12 instances. Meanwhile, 5-seed \textsc{ALNS-DARP} (5\,s/seed) achieves a 1.55\% mean best gap and hits the exact global optimum $485.50$ on \texttt{a4-32}; combining $\min(\text{CP-SAT }\mathcal{M}_2, \text{ALNS})$ matches \textbf{10/12 exact published optima} (\textbf{0.22\%} mean gap across all 12).
 
 \begin{table*}[!t]
 \centering
-\caption{Controlled Ablation Study Across 25 Stratified Instances ($N \in [4, 52]$, 20\,s Limit, 1 Thread); $t_{\text{opt}}$ Reports Mean Solve Time on Proven Optima.}
-\label{tab:ablation}
-\setlength{\tabcolsep}{7pt}
-\begin{tabular}{@{}l rrr rr r@{}}
+\caption{External Validation on 12 Public Cordeau (2006) Many-to-Many DARP Benchmarks ($Q=3, s_i=3, L=30$). CP-SAT (4T) Runs for 60\,s Under $\mathcal{M}_0$ vs.\ $\mathcal{M}_2$; \textsc{ALNS-DARP} Runs 5 Seeds $\times$ 5\,s. All Solutions Verified in Exact IEEE-754 Floating-Point Arithmetic.}
+\label{tab:cordeau}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}l rrr r rrr rrrr rrr@{}}
 \toprule
-\textbf{Configuration} & \textbf{OPT} & \textbf{SAT} & \textbf{UNK} & \textbf{Solved} & \textbf{Mean km} & \textbf{$t_{\text{opt}}$ (s)} \\
+& & & & & \multicolumn{3}{c}{\textbf{CP-SAT ($\mathcal{M}_0$, 60\,s)}} & \multicolumn{4}{c}{\textbf{CP-SAT ($\mathcal{M}_2$, 60\,s)}} & \multicolumn{3}{c}{\textbf{\textsc{ALNS-DARP} (5$\times$5\,s)}} \\
+\cmidrule(lr){6-8} \cmidrule(lr){9-12} \cmidrule(lr){13-15}
+\textbf{Inst.} & $K$ & $n$ & $T_{\max}$ & \textbf{Pub.\ $D^*$} & $|A_0|$ & \textbf{Obj.} & \textbf{Time} & $|A_2|$ & \textbf{Obj.} & \textbf{Time} & \textbf{Gap} & \textbf{Best} & \textbf{Mean $\pm$ Std} & \textbf{Gap} \\
 \midrule
-\multicolumn{7}{@{}l}{\textit{Classical FD Backtracking (Gecode 6.6.2, 1T):}} \\
-Unsorted + $\mathcal{M}_0$                       & 2 & 16 & 7  & 18/25 & 97.08  & 0.72 \\
-Sorted + NoPrune                                 & 2 & 14 & 9  & 16/25 & 89.53  & 0.73 \\
-Sorted + $\mathcal{M}_0$ (Base)                  & 2 & 13 & 10 & 15/25 & 84.67  & 0.74 \\
-Sorted + $\mathcal{M}_1$ (\texttt{input\_order}) & 1 & 1  & 23 &  2/25 & 15.70  & 0.66 \\
-Sorted + $\mathcal{M}_1$ (No Symmetry)           & 2 & 20 & 3  & 22/25 & 114.37 & 0.41 \\
-\textbf{Sorted + $\mathcal{M}_1$ (Full)}         & \textbf{2} & \textbf{20} & \textbf{3}  & \textbf{22/25} & 115.91 & 0.42 \\
-Sorted + $\mathcal{M}_2$ (Full SP-Pruned)        & 2 & 1  & 22 &  3/25 & 19.77  & 0.19 \\
+\texttt{a2-16} & 2 & 16 & 480 & 294.25 & 941  & \textbf{294.25}* & 0.8\,s  & 557  & \textbf{294.25}* & 1.2\,s  & 0.00\% & 295.83 & $295.83 \pm 0.00$ & 0.54\% \\
+\texttt{a2-20} & 2 & 20 & 600 & 344.83 & 1450 & \textbf{344.83}* & 2.6\,s  & 829  & \textbf{344.83}* & 1.5\,s  & 0.00\% & \textbf{344.83} & $345.82 \pm 0.73$ & 0.00\% \\
+\texttt{a2-24} & 2 & 24 & 720 & 431.12 & 2043 & \textbf{431.12}* & 3.2\,s  & 1189 & \textbf{431.12}* & 2.7\,s  & 0.00\% & \textbf{431.12} & $434.07 \pm 3.61$ & 0.00\% \\
+\texttt{a3-18} & 3 & 18 & 360 & 300.48 & 1244 & \textbf{300.48}* & 7.8\,s  & 689  & \textbf{300.48}* & 2.1\,s  & 0.00\% & \textbf{300.48} & $300.59 \pm 0.15$ & 0.00\% \\
+\texttt{a3-24} & 3 & 24 & 480 & 344.83 & 2170 & \textbf{344.83}* & 22.9\,s & 1365 & \textbf{344.83}* & 41.0\,s & 0.00\% & 348.67 & $350.31 \pm 3.28$ & 1.11\% \\
+\texttt{a3-30} & 3 & 30 & 600 & 494.85 & 3256 & 497.99           & 60.0\,s & 1831 & \textbf{494.85}* & 30.9\,s & 0.00\% & 500.89 & $506.86 \pm 4.20$ & 1.22\% \\
+\texttt{a3-36} & 3 & 36 & 720 & 583.19 & 4599 & 583.19           & 60.0\,s & 2605 & \textbf{583.19}* & 21.9\,s & 0.00\% & 592.30 & $599.56 \pm 3.64$ & 1.56\% \\
+\texttt{a4-16} & 4 & 16 & 240 & 282.68 & 1078 & \textbf{282.68}* & 40.0\,s & 613  & \textbf{282.68}* & 17.5\,s & 0.00\% & \textbf{282.68} & $282.68 \pm 0.00$ & 0.00\% \\
+\texttt{a4-24} & 4 & 24 & 360 & 375.02 & 2256 & 375.02           & 60.0\,s & 1245 & \textbf{375.02}* & 34.9\,s & 0.00\% & 375.32 & $383.29 \pm 5.59$ & 0.08\% \\
+\texttt{a4-32} & 4 & 32 & 480 & 485.50 & 3804 & 491.35           & 60.0\,s & 2159 & 509.77           & 60.0\,s & 5.00\% & \textbf{485.50} & $488.42 \pm 3.55$ & 0.00\% \\
+\texttt{a4-40} & 4 & 40 & 600 & 557.69 & 5803 & 579.08           & 60.0\,s & 3375 & \textbf{561.44}  & 60.0\,s & 0.67\% & 608.10 & $614.31 \pm 3.83$ & 9.04\% \\
+\texttt{a4-48} & 4 & 48 & 720 & 668.82 & 8276 & 793.90           & 60.0\,s & 4955 & \textbf{681.61}  & 60.0\,s & 1.91\% & 702.53 & $713.50 \pm 8.81$ & 5.04\% \\
 \midrule
-\multicolumn{7}{@{}l}{\textit{Hybrid Clause-Learning / Portfolio (CP-SAT 9.15, 1T):}} \\
-Sorted + $\mathcal{M}_2$ (Fixed FD Search)       & 3 & 2  & 20 &  5/25 & 26.36  & 0.60 \\
-Sorted + NoPrune                                 & 3 & 6  & 16 &  9/25 & 44.91  & 1.42 \\
-Unsorted + $\mathcal{M}_0$                       & 3 & 7  & 15 & 10/25 & 50.42  & 1.34 \\
-Sorted + $\mathcal{M}_0$ (Base)                  & 3 & 7  & 15 & 10/25 & 47.88  & 1.43 \\
-Sorted + $\mathcal{M}_1$                         & 3 & 7  & 15 & 10/25 & 49.10  & 1.35 \\
-Sorted + $\mathcal{M}_2$ (No Symmetry)           & 4 & 11 & 10 & \textbf{15/25} & 64.47  & 0.61 \\
-\textbf{Sorted + $\mathcal{M}_2$ (Full)}         & \textbf{6} & 8  & 11 & 14/25 & 66.62  & 1.79 \\
+\textbf{Summary} & \multicolumn{4}{l}{*Certified optimal within 60\,s} & \textbf{6/12}* & --- & 39.8\,s & \textbf{9/12}* & --- & \textbf{27.8\,s} & \textbf{0.63\%} & --- & --- & \textbf{1.55\%} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Ablation Study and Search-Tree Instrumentation}
+Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} present the 14-configuration ablation across 25 stratified Parma instances (20\,s, 1T), supplemented by compiler and search-tree telemetry (\texttt{-{}-statistics}, 15\,s).
+
+\begin{table*}[!t]
+\centering
+\caption{Controlled Ablation Study and Internal Search-Tree Telemetry Across 25 Stratified Parma Instances ($N \in [4, 52]$, 1 Thread). Left Columns Report 20\,s Outcomes; Right Columns Report Mean SAT Boolean Variables, Search Failures, and Propagations (15\,s Instrumentation).}
+\label{tab:ablation}
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{@{}l rrr rr r @{\hspace{12pt}} rrr@{}}
+\toprule
+& \multicolumn{6}{c}{\textbf{20\,s Stratified Ablation Outcomes}} & \multicolumn{3}{c}{\textbf{Internal Solver Telemetry}} \\
+\cmidrule(lr){2-7} \cmidrule(lr){8-10}
+\textbf{Configuration} & \textbf{OPT} & \textbf{SAT} & \textbf{UNK} & \textbf{Solved} & \textbf{Mean km} & \textbf{$t_{\text{opt}}$ (s)} & \textbf{Bool Vars} & \textbf{Failures} & \textbf{Propagations} \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Classical FD Backtracking (Gecode 6.6.2, 1T):}} \\
+Unsorted + $\mathcal{M}_0$                       & 2 & 16 & 7  & 18/25 & 97.08  & 0.72 & --- & --- & --- \\
+Sorted + NoPrune                                 & 2 & 14 & 9  & 16/25 & 89.53  & 0.73 & --- & --- & --- \\
+Sorted + $\mathcal{M}_0$ (Base)                  & 2 & 13 & 10 & 15/25 & 84.67  & 0.74 & 0 & 66,794 & $2.59 \times 10^7$ \\
+Sorted + $\mathcal{M}_1$ (\texttt{input\_order}) & 1 & 1  & 23 &  2/25 & 15.70  & 0.66 & 0 & 53,539 & $1.58 \times 10^7$ \\
+Sorted + $\mathcal{M}_1$ (No Symmetry)           & 2 & 20 & 3  & 22/25 & 114.37 & 0.41 & --- & --- & --- \\
+\textbf{Sorted + $\mathcal{M}_1$ (Full)}         & \textbf{2} & \textbf{20} & \textbf{3}  & \textbf{22/25} & 115.91 & 0.42 & 0 & 92,592 & $3.20 \times 10^7$ \\
+Sorted + $\mathcal{M}_2$ (Full SP-Pruned)        & 2 & 1  & 22 &  3/25 & 19.77  & 0.19 & 0 & 76,294 & $2.85 \times 10^7$ \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Hybrid Clause-Learning / Portfolio (CP-SAT 9.15, 1T):}} \\
+Sorted + $\mathcal{M}_2$ (Fixed FD Search)       & 3 & 2  & 20 &  5/25 & 26.36  & 0.60 & --- & --- & --- \\
+Sorted + NoPrune                                 & 3 & 6  & 16 &  9/25 & 44.91  & 1.42 & --- & --- & --- \\
+Unsorted + $\mathcal{M}_0$                       & 3 & 7  & 15 & 10/25 & 50.42  & 1.34 & --- & --- & --- \\
+Sorted + $\mathcal{M}_0$ (Base)                  & 3 & 7  & 15 & 10/25 & 47.88  & 1.43 & 2,206 & 1,942 & $1.27 \times 10^6$ \\
+Sorted + $\mathcal{M}_1$                         & 3 & 7  & 15 & 10/25 & 49.10  & 1.35 & --- & --- & --- \\
+Sorted + $\mathcal{M}_2$ (No Symmetry)           & 4 & 11 & 10 & \textbf{15/25} & 64.47  & 0.61 & --- & --- & --- \\
+\textbf{Sorted + $\mathcal{M}_2$ (Full)}         & \textbf{6} & 8  & 11 & 14/25 & 66.62  & 1.79 & \textbf{387} & \textbf{55} & $\mathbf{2.37 \times 10^5}$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.86\textwidth]{figures/fig5_ablation_duality.pdf}
+  \includegraphics[width=0.83\textwidth]{figures/fig5_ablation_duality.pdf}
   \caption{Controlled ablation across 25 stratified instances (20\,s budget) illustrating the FD-vs-LCG pruning--heuristic duality: (a)~Gecode peaks under $\mathcal{M}_1$ (22/25) and collapses under $\mathcal{M}_2$ (3/25); (b)~CP-SAT peaks under $\mathcal{M}_2$, doubling proven optima (3 $\to$ 6) and expanding feasibility (10 $\to$ 14).}
   \label{fig:ablation}
 \end{figure*}
 
-The controlled ablation yields four insights that directly refine conventional CP modeling intuition:
-\begin{enumerate}
-  \item \textbf{FD-vs-LCG Pruning--Heuristic Duality:} Moving from $\mathcal{M}_0$ to $\mathcal{M}_1$ raises Gecode's coverage by \textbf{+46.7\%} (15/25 $\to$ 22/25) and halves optimal proof time (0.74\,s $\to$ 0.42\,s), driven by the boundary load invariants ($\text{load}_E = 0$, $\text{load}_P \ge 1$, $\text{load}_D \le C{-}1$). Yet advancing further to $\mathcal{M}_2$ causes Gecode to collapse to \textbf{3/25 solved}. The mechanism is structural: under $\mathcal{M}_0$ and $\mathcal{M}_1$, late return dropoffs hold the smallest \texttt{next} domains ($|D(\text{next}_i)| \approx K$), so \texttt{first\_fail} implicitly constructs routes backward from depot ends. Under $\mathcal{M}_2$, aggressive detour pruning shrinks outbound pickup domains ($1..N$) below $K$, flipping \texttt{first\_fail} to branch on pickups first; because pickup indices ($1..N$) precede dropoff indices ($N{+}1..2N$), \texttt{indomain\_min} chains consecutive pickups into capacity dead-ends ($>C$). Conversely, on \textbf{CP-SAT (1T)}---which relies on CDCL nogoods and LP relaxations rather than static domain-size tie-breaking---$\mathcal{M}_2$'s 60.7\% arc reduction shrinks Boolean literal count dramatically, \textbf{doubling proven optima} ($3 \to 6$), expanding coverage by \textbf{+40\%} ($10 \to 14$), and reducing paired mean fleet distance on the 10 commonly solved instances by \textbf{17.4\%} (47.88\,km $\to$ 39.53\,km).
-  \item \textbf{Critical Role of Search Architecture:} Replacing \texttt{first\_fail} with naive \texttt{input\_order} collapses Gecode from 22/25 to 2/25. Symmetrically, forcing the FD search annotation onto CP-SAT (omitting \texttt{-f}) collapses CP-SAT from 14/25 to 5/25.
-  \item \textbf{Symmetry Breaking Impact:} On CP-SAT ($\mathcal{M}_2$), \texttt{value\_precede\_chain} + idle-vehicle chaining increases proven optima by \textbf{+50\%} ($4 \to 6$) by eliminating equivalent fleet permutations during optimality proof, with only a minor trade-off on one timeout instance (14 vs.\ 15 solved).
-  \item \textbf{Nuanced Effect of Input Sorting:} Contrary to qualitative folklore, spatio-temporal index sorting alone does not universally increase feasibility coverage: on Gecode ($\mathcal{M}_0$), unsorted vs.\ sorted solves 18/25 vs.\ 15/25 (paired distance on 15 common instances: 84.02\,km vs.\ 84.67\,km), whereas on CP-SAT ($\mathcal{M}_0$), sorting preserves coverage (10/25) while reducing paired fleet distance on the 9 commonly solved instances by \textbf{5.0\%} (45.70\,km $\to$ 43.41\,km). The true scalability levers are \texttt{first\_fail}+restarts and $\mathcal{M}_1$ (for FD-CP) and $\mathcal{M}_2$+free-search+symmetry breaking (for LCG/SAT).
-\end{enumerate}
-
-\subsection{Operational Case Study (\texorpdfstring{\texttt{inst\_057}, $N = 32, K = 6$}{inst\_057, N = 32, K = 6})}
-To inspect operational realism in detail, Table~\ref{tab:casestudy} and Fig.~\ref{fig:gantt} examine \texttt{inst\_057.dzn} ($N=32$ users, $K=6$ vehicles, 140 logical nodes; $D_{\text{taxi}} = 212.8$\,km, $D_{\text{direct}} = 106.4$\,km).
-
-\begin{table*}[!t]
-\centering
-\caption{Operational Case Study on \texttt{inst\_057.dzn} ($N = 32$ Users, $K = 6$ Vehicles, $C = 4$ Seats; $D_{\text{taxi}} = 212.8$\,km, $D_{\text{direct}} = 106.4$\,km).}
-\label{tab:casestudy}
-\setlength{\tabcolsep}{7pt}
-\begin{tabular}{@{}l r r r r r r@{}}
-\toprule
-\textbf{Method} & \textbf{Dist.\ (km)} & \textbf{Savings} & \textbf{Occ.\ $\eta$} & \textbf{Active Veh.} & \textbf{Peak Load} & \textbf{Decoupled Users} \\
-\midrule
-Exclusive Taxi ($D_{\text{taxi}}$)  & 212.8 & 0.0\%  & 0.500 & --- & 1/4 & 0/32 \\
-Gecode ($\mathcal{M}_1$, 1T, 30\,s) & 146.6 & 31.1\% & 0.726 & 6/6 & 4/4 & --- \\
-CP-SAT ($\mathcal{M}_2$, 8T, 60\,s) & 76.4  & 64.1\% & 1.393 & 6/6 & 4/4 & 20/32 (62.5\%) \\
-\textsc{ALNS-DARP} (1T, 10\,s)      & \textbf{70.1} & \textbf{67.1\%} & \textbf{1.518} & 6/6 & 4/4 & 20/32 (62.5\%) \\
-\bottomrule
-\end{tabular}
-\end{table*}
+Internal solver telemetry provides direct quantitative proof of the \textbf{FD-vs-LCG pruning--heuristic duality}:
+\begin{itemize}
+  \item On \textbf{CP-SAT (1T)}, moving from $\mathcal{M}_0$ to $\mathcal{M}_2$ slashes internal SAT Boolean variables by \textbf{82.5\%} ($2{,}206 \to 387$), cuts conflict failures by \textbf{97.2\%} ($1{,}942 \to 55$), and cuts propagations by \textbf{81.3\%} ($1.27 \times 10^6 \to 2.37 \times 10^5$), doubling proven optima ($3 \to 6$) and reducing paired distance on the 10 common instances by \textbf{17.4\%} (47.88 $\to$ 39.53\,km).
+  \item On \textbf{Gecode (FD-CP)} (\texttt{Bool Vars = 0}), $\mathcal{M}_1$'s boundary load invariants expand coverage from 15/25 to \textbf{22/25} (+46.7\%). Under $\mathcal{M}_2$, however, Gecode executes $76{,}294$ failed branches and $2.85 \times 10^7$ propagations while solving only 3/25 instances: pruning feasible-but-long depot/detour arcs shrinks outbound pickup domains ($1..N$) below $K$, causing \texttt{first\_fail} to branch on pickups before dropoffs ($N{+}1..2N$) and \texttt{indomain\_min} to chain consecutive pickups into capacity thrashing ($>C$).
+  \item Symmetry breaking (\texttt{value\_precede\_chain} + idle-vehicle chaining) raises CP-SAT proven optima by +50\% ($4 \to 6$), while input sorting reduces CP-SAT paired distance by 5.0\% (45.70 $\to$ 43.41\,km) without driving FD feasibility on its own.
+\end{itemize}
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/fig6_case_study_gantt.pdf}
-  \caption{Verified fleet occupancy schedule on \texttt{inst\_057.dzn} ($N=32, K=6$, \textsc{ALNS-DARP}: 70.1\,km, $-67.1\%$ vs.\ taxi, $\eta=1.518$). Color intensity encodes onboard passenger occupancy (1--4 seats); dots indicate boarding/alighting stops.}
+  \includegraphics[width=0.88\textwidth]{figures/fig6_case_study_gantt.pdf}
+  \caption{Verified fleet occupancy schedule on \texttt{inst\_057.dzn} ($N=32, K=6$, 70.1\,km vs.\ 212.8\,km exclusive taxi, $-67.1\%$, $\eta=1.518$). Color intensity encodes onboard passenger occupancy (1--4 seats); dots denote boarding/alighting stops.}
   \label{fig:gantt}
 \end{figure*}
 
-Both CP-SAT ($\mathcal{M}_2$, 8T, 60\,s, finding 50 improving solutions down to 76.4\,km) and \textsc{ALNS-DARP} (70.1\,km in 10\,s) cut fleet mileage by nearly half relative to FD-CP Gecode (146.6\,km) and by \textbf{64.1\%--67.1\%} relative to uncoordinated taxis. Three structural mechanisms drive these gains:
-\begin{itemize}
-  \item \textbf{High-Occupancy Active Pooling:} Five of the six vehicles reach full capacity ($4/4$ seats), with 59--60 multi-passenger ($\ge 2$ riders) stop events recorded across the day (Fig.~\ref{fig:gantt});
-  \item \textbf{Dynamic Leg Decoupling:} Exactly \textbf{20 out of 32 users (62.5\%)} are served by different vehicles on their outbound and return legs in both the CP-SAT and \textsc{ALNS-DARP} schedules, confirming the high operational value of decoupling~\eqref{eq:veh_pair};
-  \item \textbf{Multi-Stop Cluster Chaining:} Vehicles execute chained pickup/delivery tours across nearby POIs (up to 28--30 stops per vehicle) rather than deadheading back to the hub between consecutive riders.
-\end{itemize}
+\subsection{Operational Case Study (\texorpdfstring{\texttt{inst\_057}, $N = 32, K = 6$}{inst\_057, N = 32, K = 6})}
+On \texttt{inst\_057.dzn} ($N=32, K=6$, 140 nodes; $D_{\text{taxi}} = 212.8$\,km, $D_{\text{direct}} = 106.4$\,km), Gecode ($\mathcal{M}_1$, 30\,s) reaches 146.6\,km ($-31.1\%$), CP-SAT ($\mathcal{M}_2$, 8T, 60\,s) finds 50 improving schedules down to \textbf{76.4\,km} ($-64.1\%$, $\eta = 1.393$), and \textsc{ALNS-DARP} / \textsc{Hybrid CP-LNS} reach \textbf{70.1\,km} ($-67.1\%$, $\eta = 1.518$). As visualized in Fig.~\ref{fig:gantt}, five of six vehicles reach $4/4$ full seating occupancy across 60 multi-passenger stop events, and \textbf{20/32 users (62.5\%)} use distinct vehicles on their outbound and return legs, confirming the operational leverage of dynamic decoupling~\eqref{eq:veh_pair}.
+
+\subsection{\texorpdfstring{Extended 300\,s Convergence and Managerial Sensitivity}{Extended 300 s Convergence and Managerial Sensitivity}}
+Fig.~\ref{fig:sensitivity} synthesizes our 130-scenario operational sensitivity sweep (10 instances spanning $N \in [12, 48]$, 100\% feasible across every perturbation) alongside a $10\times$ extended 300\,s (5-minute) convergence test on 10 frontier instances ($N \in [12, 47]$):
+\begin{enumerate}
+  \item \textbf{Seating-Capacity Plateau ($C \in \{2, 3, 4, 6\}$, Fig.~\ref{fig:sensitivity}a):} Expanding vehicle capacity from $C=2$ to $C=3$ seats cuts mean fleet distance by \textbf{13.5\%} ($80.71 \to 69.81$\,km; savings $57.9\% \to 62.6\%$). Moving to $C=4$ yields $69.62$\,km ($63.0\%$), whereas expanding to 6-seat minibuses ($C=6$, $70.11$\,km) yields \emph{zero} additional VKT reduction because 30-minute urban appointment windows saturate spatio-temporal ride-sharing before five riders co-occur. Compact 4-seat autonomous pods are therefore Pareto-optimal for historic city centers.
+  \item \textbf{Time-Window Flexibility vs.\ Boarding Dwell Time (Fig.~\ref{fig:sensitivity}b):} Passenger window tolerance $\Delta w$ is the primary operational lever: widening $\Delta w$ from 15\,min ($82.86$\,km, $\eta = 1.161$) to 30\,min ($69.82$\,km, $\eta = 1.388$) and 45\,min ($62.32$\,km, $67.2\%$ savings, $\eta = 1.557$) reduces fleet mileage by \textbf{24.8\%}. Conversely, introducing non-zero boarding/alighting durations $s_i \in \{1, 2\}$\,min (or congestion speed shifts $v \in \{15, 20, 25\}$\,km/h, varying VKT only within $68.0$--$70.3$\,km) preserves 100\% feasibility without degrading pooling efficiency.
+  \item \textbf{Extended 300\,s Frontier Convergence (Fig.~\ref{fig:sensitivity}c):} Given 300\,s, standalone CP-SAT (4T, $\mathcal{M}_2$) certifies two additional exact global optima (\texttt{inst\_021} at $N=14$, $45.9$\,km; \texttt{inst\_025} at $N=16$, $52.5$\,km) and finds initial feasible tours up to $N=47$ ($179.5$\,km on \texttt{inst\_087}), yet \textsc{Hybrid CP-LNS} already delivers $99.5$\,km at 30\,s and refines to \textbf{96.0\,km} at 300\,s ($46.5\%$ shorter than 300\,s standalone CP-SAT).
+\end{enumerate}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig7_sensitivity_and_300s.pdf}
+  \caption{Operational sensitivity analysis ($N \in [12, 48]$) and extended 300\,s convergence: (a)~vehicle seating capacity plateau ($C \in \{2, 3, 4, 6\}$); (b)~time-window slack ($\Delta w \in \{15, 30, 45\}$\,min) vs.\ boarding service time ($s_i \in \{0, 1, 2\}$\,min); (c)~30\,s vs.\ 300\,s frontier convergence ($N \in [12, 47]$).}
+  \label{fig:sensitivity}
+\end{figure*}
 
 % ==============================================================================
-\section{Threats to Validity, Limitations, and Future Work}
+\section{Limitations and Future Research}
 \label{sec:limitations}
 % ==============================================================================
-To ensure transparent scientific interpretation, we note four modeling and experimental limitations:
-\begin{enumerate}
-  \item \textbf{Static Demand and Deterministic Speed:} The current formulation assumes day-ahead offline booking and a constant urban speed ($20\,\text{km/h}$) without stochastic congestion or real-time request arrivals. Extending the model to rolling-horizon dynamic dispatch~\cite{alonsomora2017ondemand} and time-dependent travel-time matrices is an important next step.
-  \item \textbf{Zero Service Times and Homogeneous Electric Range:} Benchmark instances set boarding/alighting durations $s_i = 0$ (though $s_i$ is supported natively in \texttt{ACS.mzn}) and omit battery state-of-charge or charging-station detours~\cite{bongiovanni2019electric}. Adding positive $s_i$ and energy constraints increases temporal coupling and merits dedicated testing.
-  \item \textbf{Hub-and-Spoke Topology:} All requests originate at and return to a single central hub. General many-to-many urban DARP increases spatial dispersion and reduces natural pooling density, although all pruning rules in Proposition~\ref{prop:soundness} remain 100\% valid without modification for arbitrary origin--destination pairs.
-  \item \textbf{Hybrid Exact--Metaheuristic Opportunity:} Our experiments expose a clean complementarity: CP-SAT ($\mathcal{M}_2$) excels at proving exact optimality and dual lower bounds up to $N \approx 20$, whereas \textsc{ALNS-DARP} delivers near-optimal schedules (0.41\% mean gap) across all $N \le 53$ in seconds. Warm-starting CP-SAT with an \textsc{ALNS-DARP} incumbent---or implementing CP-based LNS directly over $\mathcal{M}_2$---represents a promising hybrid architecture for certifying optimality on larger fleets.
-\end{enumerate}
+Three avenues remain open for future work: (i)~extending the static day-ahead formulation to rolling-horizon stochastic dispatch under real-time request arrivals and time-dependent traffic matrices~\cite{alonsomora2017ondemand}; (ii)~incorporating battery state-of-charge dynamics and partial opportunity charging at hub/POI chargers (e-ADARP~\cite{bongiovanni2019electric}); and (iii)~combining $\mathcal{M}_2$ shortest-path pruning with Logic-Based Benders Decomposition or column generation~\cite{ropke2007models} to push exact dual optimality proofs beyond $N \approx 36$.
 
 % ==============================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 % ==============================================================================
-We presented a Giant-Tour Constraint Programming framework for Hub-and-Spoke Autonomous Car Sharing, evaluated on a reproducible 100-instance benchmark grounded in the urban topology of Parma. By introducing compile-time Floyd--Warshall shortest-path arc elimination ($\mathcal{M}_2$), we reduced logical event-graph density by 76.7\% while preserving mathematical exactness under non-metric road rounding. Pairing declarative CP evaluation across four MiniZinc backends (Gecode, Chuffed, CP-SAT, HiGHS) with an exact Tarski least-fixpoint \textsc{ALNS-DARP} baseline and an independent constraint verifier established 100\% feasibility across the entire benchmark, demonstrated 61.6\% mean mileage reductions over exclusive taxis ($\eta = 1.36$), and uncovered an actionable FD-vs-LCG pruning--heuristic duality guiding how static domain filtering should be tailored to the underlying solver paradigm.
+We presented an end-to-end Constraint Programming and hybrid matheuristic framework for Autonomous Dial-a-Ride routing, validated across both a 100-instance urban benchmark in Parma and 12 canonical Cordeau (2006) literature instances. Compile-time Floyd--Warshall shortest-path arc elimination ($\mathcal{M}_2$) compresses candidate graphs by up to 76.7\% while remaining provably exact under non-metric road rounding, raising 60\,s CP-SAT certified optima on Cordeau benchmarks from 6/12 to 9/12. Coupling declarative $\mathcal{M}_2$ CP-SAT bounding and multi-vehicle CP-LNS subproblem polishing with a Tarski least-fixpoint \textsc{ALNS-DARP} initializer (\textsc{Hybrid CP-LNS}) achieves 100/100 verified coverage, 61.6\%--62.6\% urban mileage savings over single-rider taxis, and statistically significant gains ($p_{\text{Holm}} < 5 \times 10^{-8}$), while search-tree telemetry and sensitivity experiments provide actionable guidance on solver-specific domain filtering and 4-seat autonomous fleet design.
 
-\IEEEtriggeratref{13}
+\IEEEtriggeratref{12}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 

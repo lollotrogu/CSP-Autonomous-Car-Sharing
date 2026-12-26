@@ -19,6 +19,8 @@ bool: USE_SYMMETRY_BREAKING = SYMMETRY_BREAKING_OPT default true;
 opt bool: CUSTOM_SEARCH_OPT;
 bool: USE_CUSTOM_SEARCH = CUSTOM_SEARCH_OPT default true;
 
+opt int: UB_CUTOFF_OPT;
+
 % ==============================================================================
 % 1. INPUT PARAMETERS
 % ==============================================================================
@@ -285,6 +287,8 @@ else true endif;
 var int: total_dist = sum(i in TotalTrip union STARTS)(
     real_dist[node_location[i], node_location[next[i]]]
 );
+
+constraint if occurs(UB_CUTOFF_OPT) then total_dist <= deopt(UB_CUTOFF_OPT) else true endif;
 
 ann: search_ann =
     if USE_CUSTOM_SEARCH then
