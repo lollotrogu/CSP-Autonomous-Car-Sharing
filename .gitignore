@@ -1,1 +1,15 @@
-/instances_buffer/*
+instances_buffer/
+instances_unsorted/
+__pycache__/
+*.pyc
+*.ozn
+*.fzn
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc

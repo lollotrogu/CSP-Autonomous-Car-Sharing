@@ -1,0 +1,2179 @@
+{
+  "cpsat_60s_p8": {
+    "instance": "inst_057.dzn",
+    "N": 32,
+    "K": 6,
+    "objective_m": 76400,
+    "taxi_baseline_m": 212800,
+    "direct_passenger_m": 106400,
+    "savings_vs_taxi_pct": 64.1,
+    "sharing_factor": 1.393,
+    "active_vehicles": 6,
+    "max_occupancy": 4,
+    "decoupled_outbound_return_users": 20,
+    "multi_passenger_stop_events": 59,
+    "vehicles": [
+      {
+        "vehicle": 1,
+        "num_stops": 24,
+        "distance_m": 12000,
+        "peak_load": 4,
+        "stops": [
+          {
+            "event_1b": 13,
+            "user": 13,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 420,
+            "load_after": 1
+          },
+          {
+            "event_1b": 5,
+            "user": 5,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 432,
+            "load_after": 2
+          },
+          {
+            "event_1b": 1,
+            "user": 1,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 432,
+            "load_after": 3
+          },
+          {
+            "event_1b": 33,
+            "user": 1,
+            "type": "OUT_DROP",
+            "location": 2,
+            "arrival": 439,
+            "load_after": 2
+          },
+          {
+            "event_1b": 37,
+            "user": 5,
+            "type": "OUT_DROP",
+            "location": 9,
+            "arrival": 445,
+            "load_after": 1
+          },
+          {
+            "event_1b": 45,
+            "user": 13,
+            "type": "OUT_DROP",
+            "location": 4,
+            "arrival": 450,
+            "load_after": 0
+          },
+          {
+            "event_1b": 77,
+            "user": 13,
+            "type": "RET_PICK",
+            "location": 4,
+            "arrival": 674,
+            "load_after": 1
+          },
+          {
+            "event_1b": 67,
+            "user": 3,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 706,
+            "load_after": 2
+          },
+          {
+            "event_1b": 68,
+            "user": 4,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 715,
+            "load_after": 3
+          },
+          {
+            "event_1b": 100,
+            "user": 4,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 718,
+            "load_after": 2
+          },
+          {
+            "event_1b": 109,
+            "user": 13,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 718,
+            "load_after": 1
+          },
+          {
+            "event_1b": 99,
+            "user": 3,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 718,
+            "load_after": 0
+          },
+          {
+            "event_1b": 31,
+            "user": 31,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 870,
+            "load_after": 1
+          },
+          {
+            "event_1b": 20,
+            "user": 20,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 882,
+            "load_after": 2
+          },
+          {
+            "event_1b": 17,
+            "user": 17,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 882,
+            "load_after": 3
+          },
+          {
+            "event_1b": 19,
+            "user": 19,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 882,
+            "load_after": 4
+          },
+          {
+            "event_1b": 52,
+            "user": 20,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 885,
+            "load_after": 3
+          },
+          {
+            "event_1b": 51,
+            "user": 19,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 885,
+            "load_after": 2
+          },
+          {
+            "event_1b": 49,
+            "user": 17,
+            "type": "OUT_DROP",
+            "location": 2,
+            "arrival": 888,
+            "load_after": 1
+          },
+          {
+            "event_1b": 63,
+            "user": 31,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 891,
+            "load_after": 0
+          },
+          {
+            "event_1b": 94,
+            "user": 30,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 1088,
+            "load_after": 1
+          },
+          {
+            "event_1b": 95,
+            "user": 31,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 1124,
+            "load_after": 2
+          },
+          {
+            "event_1b": 126,
+            "user": 30,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1130,
+            "load_after": 1
+          },
+          {
+            "event_1b": 127,
+            "user": 31,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1160,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 2,
+        "num_stops": 16,
+        "distance_m": 8300,
+        "peak_load": 3,
+        "stops": [
+          {
+            "event_1b": 4,
+            "user": 4,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 462,
+            "load_after": 1
+          },
+          {
+            "event_1b": 3,
+            "user": 3,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 492,
+            "load_after": 2
+          },
+          {
+            "event_1b": 2,
+            "user": 2,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 492,
+            "load_after": 3
+          },
+          {
+            "event_1b": 35,
+            "user": 3,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 495,
+            "load_after": 2
+          },
+          {
+            "event_1b": 36,
+            "user": 4,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 495,
+            "load_after": 1
+          },
+          {
+            "event_1b": 34,
+            "user": 2,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 495,
+            "load_after": 0
+          },
+          {
+            "event_1b": 80,
+            "user": 16,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 693,
+            "load_after": 1
+          },
+          {
+            "event_1b": 65,
+            "user": 1,
+            "type": "RET_PICK",
+            "location": 2,
+            "arrival": 723,
+            "load_after": 2
+          },
+          {
+            "event_1b": 66,
+            "user": 2,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 731,
+            "load_after": 3
+          },
+          {
+            "event_1b": 98,
+            "user": 2,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 735,
+            "load_after": 2
+          },
+          {
+            "event_1b": 97,
+            "user": 1,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 735,
+            "load_after": 1
+          },
+          {
+            "event_1b": 112,
+            "user": 16,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 735,
+            "load_after": 0
+          },
+          {
+            "event_1b": 23,
+            "user": 23,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 893,
+            "load_after": 1
+          },
+          {
+            "event_1b": 24,
+            "user": 24,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 923,
+            "load_after": 2
+          },
+          {
+            "event_1b": 56,
+            "user": 24,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 930,
+            "load_after": 1
+          },
+          {
+            "event_1b": 55,
+            "user": 23,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 930,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 3,
+        "num_stops": 16,
+        "distance_m": 16300,
+        "peak_load": 3,
+        "stops": [
+          {
+            "event_1b": 6,
+            "user": 6,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 476,
+            "load_after": 1
+          },
+          {
+            "event_1b": 12,
+            "user": 12,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 476,
+            "load_after": 2
+          },
+          {
+            "event_1b": 38,
+            "user": 6,
+            "type": "OUT_DROP",
+            "location": 5,
+            "arrival": 480,
+            "load_after": 1
+          },
+          {
+            "event_1b": 44,
+            "user": 12,
+            "type": "OUT_DROP",
+            "location": 4,
+            "arrival": 510,
+            "load_after": 0
+          },
+          {
+            "event_1b": 76,
+            "user": 12,
+            "type": "RET_PICK",
+            "location": 4,
+            "arrival": 591,
+            "load_after": 1
+          },
+          {
+            "event_1b": 108,
+            "user": 12,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 629,
+            "load_after": 0
+          },
+          {
+            "event_1b": 26,
+            "user": 26,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 924,
+            "load_after": 1
+          },
+          {
+            "event_1b": 32,
+            "user": 32,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 924,
+            "load_after": 2
+          },
+          {
+            "event_1b": 58,
+            "user": 26,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 934,
+            "load_after": 1
+          },
+          {
+            "event_1b": 64,
+            "user": 32,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 945,
+            "load_after": 0
+          },
+          {
+            "event_1b": 81,
+            "user": 17,
+            "type": "RET_PICK",
+            "location": 2,
+            "arrival": 1167,
+            "load_after": 1
+          },
+          {
+            "event_1b": 83,
+            "user": 19,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 1178,
+            "load_after": 2
+          },
+          {
+            "event_1b": 85,
+            "user": 21,
+            "type": "RET_PICK",
+            "location": 9,
+            "arrival": 1183,
+            "load_after": 3
+          },
+          {
+            "event_1b": 115,
+            "user": 19,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1200,
+            "load_after": 2
+          },
+          {
+            "event_1b": 113,
+            "user": 17,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1200,
+            "load_after": 1
+          },
+          {
+            "event_1b": 117,
+            "user": 21,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1200,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 4,
+        "num_stops": 28,
+        "distance_m": 13300,
+        "peak_load": 4,
+        "stops": [
+          {
+            "event_1b": 7,
+            "user": 7,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 503,
+            "load_after": 1
+          },
+          {
+            "event_1b": 9,
+            "user": 9,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 503,
+            "load_after": 2
+          },
+          {
+            "event_1b": 8,
+            "user": 8,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 533,
+            "load_after": 3
+          },
+          {
+            "event_1b": 10,
+            "user": 10,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 533,
+            "load_after": 4
+          },
+          {
+            "event_1b": 41,
+            "user": 9,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 540,
+            "load_after": 3
+          },
+          {
+            "event_1b": 40,
+            "user": 8,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 540,
+            "load_after": 2
+          },
+          {
+            "event_1b": 39,
+            "user": 7,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 540,
+            "load_after": 1
+          },
+          {
+            "event_1b": 42,
+            "user": 10,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 544,
+            "load_after": 0
+          },
+          {
+            "event_1b": 71,
+            "user": 7,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 666,
+            "load_after": 1
+          },
+          {
+            "event_1b": 72,
+            "user": 8,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 666,
+            "load_after": 2
+          },
+          {
+            "event_1b": 70,
+            "user": 6,
+            "type": "RET_PICK",
+            "location": 5,
+            "arrival": 681,
+            "load_after": 3
+          },
+          {
+            "event_1b": 104,
+            "user": 8,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 685,
+            "load_after": 2
+          },
+          {
+            "event_1b": 103,
+            "user": 7,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 685,
+            "load_after": 1
+          },
+          {
+            "event_1b": 102,
+            "user": 6,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 715,
+            "load_after": 0
+          },
+          {
+            "event_1b": 22,
+            "user": 22,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 942,
+            "load_after": 1
+          },
+          {
+            "event_1b": 30,
+            "user": 30,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 954,
+            "load_after": 2
+          },
+          {
+            "event_1b": 18,
+            "user": 18,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 971,
+            "load_after": 3
+          },
+          {
+            "event_1b": 21,
+            "user": 21,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 971,
+            "load_after": 4
+          },
+          {
+            "event_1b": 54,
+            "user": 22,
+            "type": "OUT_DROP",
+            "location": 9,
+            "arrival": 974,
+            "load_after": 3
+          },
+          {
+            "event_1b": 53,
+            "user": 21,
+            "type": "OUT_DROP",
+            "location": 9,
+            "arrival": 974,
+            "load_after": 2
+          },
+          {
+            "event_1b": 50,
+            "user": 18,
+            "type": "OUT_DROP",
+            "location": 3,
+            "arrival": 976,
+            "load_after": 1
+          },
+          {
+            "event_1b": 62,
+            "user": 30,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 980,
+            "load_after": 0
+          },
+          {
+            "event_1b": 96,
+            "user": 32,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 994,
+            "load_after": 1
+          },
+          {
+            "event_1b": 84,
+            "user": 20,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 1023,
+            "load_after": 2
+          },
+          {
+            "event_1b": 90,
+            "user": 26,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 1030,
+            "load_after": 3
+          },
+          {
+            "event_1b": 122,
+            "user": 26,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1036,
+            "load_after": 2
+          },
+          {
+            "event_1b": 128,
+            "user": 32,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1036,
+            "load_after": 1
+          },
+          {
+            "event_1b": 116,
+            "user": 20,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1049,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 5,
+        "num_stops": 22,
+        "distance_m": 17100,
+        "peak_load": 4,
+        "stops": [
+          {
+            "event_1b": 11,
+            "user": 11,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 429,
+            "load_after": 1
+          },
+          {
+            "event_1b": 43,
+            "user": 11,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 435,
+            "load_after": 0
+          },
+          {
+            "event_1b": 74,
+            "user": 10,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 770,
+            "load_after": 1
+          },
+          {
+            "event_1b": 106,
+            "user": 10,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 776,
+            "load_after": 0
+          },
+          {
+            "event_1b": 78,
+            "user": 14,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 803,
+            "load_after": 1
+          },
+          {
+            "event_1b": 73,
+            "user": 9,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 827,
+            "load_after": 2
+          },
+          {
+            "event_1b": 75,
+            "user": 11,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 833,
+            "load_after": 3
+          },
+          {
+            "event_1b": 110,
+            "user": 14,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 839,
+            "load_after": 2
+          },
+          {
+            "event_1b": 105,
+            "user": 9,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 839,
+            "load_after": 1
+          },
+          {
+            "event_1b": 107,
+            "user": 11,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 839,
+            "load_after": 0
+          },
+          {
+            "event_1b": 29,
+            "user": 29,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 922,
+            "load_after": 1
+          },
+          {
+            "event_1b": 28,
+            "user": 28,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 922,
+            "load_after": 2
+          },
+          {
+            "event_1b": 60,
+            "user": 28,
+            "type": "OUT_DROP",
+            "location": 4,
+            "arrival": 930,
+            "load_after": 1
+          },
+          {
+            "event_1b": 61,
+            "user": 29,
+            "type": "OUT_DROP",
+            "location": 4,
+            "arrival": 930,
+            "load_after": 0
+          },
+          {
+            "event_1b": 93,
+            "user": 29,
+            "type": "RET_PICK",
+            "location": 4,
+            "arrival": 1039,
+            "load_after": 1
+          },
+          {
+            "event_1b": 92,
+            "user": 28,
+            "type": "RET_PICK",
+            "location": 4,
+            "arrival": 1039,
+            "load_after": 2
+          },
+          {
+            "event_1b": 86,
+            "user": 22,
+            "type": "RET_PICK",
+            "location": 9,
+            "arrival": 1044,
+            "load_after": 3
+          },
+          {
+            "event_1b": 82,
+            "user": 18,
+            "type": "RET_PICK",
+            "location": 3,
+            "arrival": 1069,
+            "load_after": 4
+          },
+          {
+            "event_1b": 114,
+            "user": 18,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1073,
+            "load_after": 3
+          },
+          {
+            "event_1b": 124,
+            "user": 28,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1073,
+            "load_after": 2
+          },
+          {
+            "event_1b": 125,
+            "user": 29,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1075,
+            "load_after": 1
+          },
+          {
+            "event_1b": 118,
+            "user": 22,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1075,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 6,
+        "num_stops": 22,
+        "distance_m": 9400,
+        "peak_load": 4,
+        "stops": [
+          {
+            "event_1b": 16,
+            "user": 16,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 444,
+            "load_after": 1
+          },
+          {
+            "event_1b": 14,
+            "user": 14,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 459,
+            "load_after": 2
+          },
+          {
+            "event_1b": 15,
+            "user": 15,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 459,
+            "load_after": 3
+          },
+          {
+            "event_1b": 48,
+            "user": 16,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 465,
+            "load_after": 2
+          },
+          {
+            "event_1b": 47,
+            "user": 15,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 480,
+            "load_after": 1
+          },
+          {
+            "event_1b": 46,
+            "user": 14,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 495,
+            "load_after": 0
+          },
+          {
+            "event_1b": 79,
+            "user": 15,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 529,
+            "load_after": 1
+          },
+          {
+            "event_1b": 69,
+            "user": 5,
+            "type": "RET_PICK",
+            "location": 9,
+            "arrival": 535,
+            "load_after": 2
+          },
+          {
+            "event_1b": 111,
+            "user": 15,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 547,
+            "load_after": 1
+          },
+          {
+            "event_1b": 101,
+            "user": 5,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 571,
+            "load_after": 0
+          },
+          {
+            "event_1b": 25,
+            "user": 25,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 984,
+            "load_after": 1
+          },
+          {
+            "event_1b": 27,
+            "user": 27,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 984,
+            "load_after": 2
+          },
+          {
+            "event_1b": 59,
+            "user": 27,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 990,
+            "load_after": 1
+          },
+          {
+            "event_1b": 57,
+            "user": 25,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 990,
+            "load_after": 0
+          },
+          {
+            "event_1b": 91,
+            "user": 27,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 1156,
+            "load_after": 1
+          },
+          {
+            "event_1b": 89,
+            "user": 25,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 1156,
+            "load_after": 2
+          },
+          {
+            "event_1b": 88,
+            "user": 24,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 1179,
+            "load_after": 3
+          },
+          {
+            "event_1b": 87,
+            "user": 23,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 1179,
+            "load_after": 4
+          },
+          {
+            "event_1b": 120,
+            "user": 24,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1186,
+            "load_after": 3
+          },
+          {
+            "event_1b": 121,
+            "user": 25,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1186,
+            "load_after": 2
+          },
+          {
+            "event_1b": 119,
+            "user": 23,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1198,
+            "load_after": 1
+          },
+          {
+            "event_1b": 123,
+            "user": 27,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1198,
+            "load_after": 0
+          }
+        ]
+      }
+    ],
+    "num_improving_solutions": 50
+  },
+  "alns_10s": {
+    "instance": "inst_057.dzn",
+    "N": 32,
+    "K": 6,
+    "objective_m": 70100,
+    "taxi_baseline_m": 212800,
+    "direct_passenger_m": 106400,
+    "savings_vs_taxi_pct": 67.06,
+    "sharing_factor": 1.518,
+    "active_vehicles": 6,
+    "max_occupancy": 4,
+    "decoupled_outbound_return_users": 20,
+    "multi_passenger_stop_events": 60,
+    "vehicles": [
+      {
+        "vehicle": 1,
+        "num_stops": 26,
+        "distance_m": 14100,
+        "peak_load": 4,
+        "stops": [
+          {
+            "event_1b": 3,
+            "user": 3,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 492,
+            "load_after": 1
+          },
+          {
+            "event_1b": 4,
+            "user": 4,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 492,
+            "load_after": 2
+          },
+          {
+            "event_1b": 2,
+            "user": 2,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 492,
+            "load_after": 3
+          },
+          {
+            "event_1b": 12,
+            "user": 12,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 492,
+            "load_after": 4
+          },
+          {
+            "event_1b": 35,
+            "user": 3,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 495,
+            "load_after": 3
+          },
+          {
+            "event_1b": 36,
+            "user": 4,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 495,
+            "load_after": 2
+          },
+          {
+            "event_1b": 34,
+            "user": 2,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 495,
+            "load_after": 1
+          },
+          {
+            "event_1b": 44,
+            "user": 12,
+            "type": "OUT_DROP",
+            "location": 4,
+            "arrival": 502,
+            "load_after": 0
+          },
+          {
+            "event_1b": 77,
+            "user": 13,
+            "type": "RET_PICK",
+            "location": 4,
+            "arrival": 672,
+            "load_after": 1
+          },
+          {
+            "event_1b": 80,
+            "user": 16,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 680,
+            "load_after": 2
+          },
+          {
+            "event_1b": 67,
+            "user": 3,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 684,
+            "load_after": 3
+          },
+          {
+            "event_1b": 68,
+            "user": 4,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 715,
+            "load_after": 4
+          },
+          {
+            "event_1b": 109,
+            "user": 13,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 718,
+            "load_after": 3
+          },
+          {
+            "event_1b": 100,
+            "user": 4,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 718,
+            "load_after": 2
+          },
+          {
+            "event_1b": 99,
+            "user": 3,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 718,
+            "load_after": 1
+          },
+          {
+            "event_1b": 112,
+            "user": 16,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 718,
+            "load_after": 0
+          },
+          {
+            "event_1b": 32,
+            "user": 32,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 909,
+            "load_after": 1
+          },
+          {
+            "event_1b": 28,
+            "user": 28,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 909,
+            "load_after": 2
+          },
+          {
+            "event_1b": 29,
+            "user": 29,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 909,
+            "load_after": 3
+          },
+          {
+            "event_1b": 60,
+            "user": 28,
+            "type": "OUT_DROP",
+            "location": 4,
+            "arrival": 917,
+            "load_after": 2
+          },
+          {
+            "event_1b": 61,
+            "user": 29,
+            "type": "OUT_DROP",
+            "location": 4,
+            "arrival": 917,
+            "load_after": 1
+          },
+          {
+            "event_1b": 64,
+            "user": 32,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 925,
+            "load_after": 0
+          },
+          {
+            "event_1b": 94,
+            "user": 30,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 1088,
+            "load_after": 1
+          },
+          {
+            "event_1b": 95,
+            "user": 31,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 1124,
+            "load_after": 2
+          },
+          {
+            "event_1b": 126,
+            "user": 30,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1130,
+            "load_after": 1
+          },
+          {
+            "event_1b": 127,
+            "user": 31,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1130,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 2,
+        "num_stops": 30,
+        "distance_m": 19600,
+        "peak_load": 4,
+        "stops": [
+          {
+            "event_1b": 1,
+            "user": 1,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 420,
+            "load_after": 1
+          },
+          {
+            "event_1b": 13,
+            "user": 13,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 420,
+            "load_after": 2
+          },
+          {
+            "event_1b": 33,
+            "user": 1,
+            "type": "OUT_DROP",
+            "location": 2,
+            "arrival": 425,
+            "load_after": 1
+          },
+          {
+            "event_1b": 45,
+            "user": 13,
+            "type": "OUT_DROP",
+            "location": 4,
+            "arrival": 432,
+            "load_after": 0
+          },
+          {
+            "event_1b": 76,
+            "user": 12,
+            "type": "RET_PICK",
+            "location": 4,
+            "arrival": 591,
+            "load_after": 1
+          },
+          {
+            "event_1b": 108,
+            "user": 12,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 599,
+            "load_after": 0
+          },
+          {
+            "event_1b": 24,
+            "user": 24,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 923,
+            "load_after": 1
+          },
+          {
+            "event_1b": 23,
+            "user": 23,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 923,
+            "load_after": 2
+          },
+          {
+            "event_1b": 56,
+            "user": 24,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 930,
+            "load_after": 1
+          },
+          {
+            "event_1b": 55,
+            "user": 23,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 930,
+            "load_after": 0
+          },
+          {
+            "event_1b": 22,
+            "user": 22,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 942,
+            "load_after": 1
+          },
+          {
+            "event_1b": 21,
+            "user": 21,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 942,
+            "load_after": 2
+          },
+          {
+            "event_1b": 30,
+            "user": 30,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 954,
+            "load_after": 3
+          },
+          {
+            "event_1b": 18,
+            "user": 18,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 971,
+            "load_after": 4
+          },
+          {
+            "event_1b": 54,
+            "user": 22,
+            "type": "OUT_DROP",
+            "location": 9,
+            "arrival": 974,
+            "load_after": 3
+          },
+          {
+            "event_1b": 53,
+            "user": 21,
+            "type": "OUT_DROP",
+            "location": 9,
+            "arrival": 974,
+            "load_after": 2
+          },
+          {
+            "event_1b": 50,
+            "user": 18,
+            "type": "OUT_DROP",
+            "location": 3,
+            "arrival": 976,
+            "load_after": 1
+          },
+          {
+            "event_1b": 62,
+            "user": 30,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 980,
+            "load_after": 0
+          },
+          {
+            "event_1b": 96,
+            "user": 32,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 989,
+            "load_after": 1
+          },
+          {
+            "event_1b": 84,
+            "user": 20,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 1013,
+            "load_after": 2
+          },
+          {
+            "event_1b": 116,
+            "user": 20,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1016,
+            "load_after": 1
+          },
+          {
+            "event_1b": 128,
+            "user": 32,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1016,
+            "load_after": 0
+          },
+          {
+            "event_1b": 86,
+            "user": 22,
+            "type": "RET_PICK",
+            "location": 9,
+            "arrival": 1039,
+            "load_after": 1
+          },
+          {
+            "event_1b": 93,
+            "user": 29,
+            "type": "RET_PICK",
+            "location": 4,
+            "arrival": 1044,
+            "load_after": 2
+          },
+          {
+            "event_1b": 92,
+            "user": 28,
+            "type": "RET_PICK",
+            "location": 4,
+            "arrival": 1044,
+            "load_after": 3
+          },
+          {
+            "event_1b": 82,
+            "user": 18,
+            "type": "RET_PICK",
+            "location": 3,
+            "arrival": 1069,
+            "load_after": 4
+          },
+          {
+            "event_1b": 125,
+            "user": 29,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1073,
+            "load_after": 3
+          },
+          {
+            "event_1b": 118,
+            "user": 22,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1073,
+            "load_after": 2
+          },
+          {
+            "event_1b": 124,
+            "user": 28,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1073,
+            "load_after": 1
+          },
+          {
+            "event_1b": 114,
+            "user": 18,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1073,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 3,
+        "num_stops": 18,
+        "distance_m": 9000,
+        "peak_load": 4,
+        "stops": [
+          {
+            "event_1b": 5,
+            "user": 5,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 432,
+            "load_after": 1
+          },
+          {
+            "event_1b": 15,
+            "user": 15,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 444,
+            "load_after": 2
+          },
+          {
+            "event_1b": 16,
+            "user": 16,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 444,
+            "load_after": 3
+          },
+          {
+            "event_1b": 14,
+            "user": 14,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 459,
+            "load_after": 4
+          },
+          {
+            "event_1b": 37,
+            "user": 5,
+            "type": "OUT_DROP",
+            "location": 9,
+            "arrival": 462,
+            "load_after": 3
+          },
+          {
+            "event_1b": 47,
+            "user": 15,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 468,
+            "load_after": 2
+          },
+          {
+            "event_1b": 48,
+            "user": 16,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 468,
+            "load_after": 1
+          },
+          {
+            "event_1b": 46,
+            "user": 14,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 468,
+            "load_after": 0
+          },
+          {
+            "event_1b": 79,
+            "user": 15,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 529,
+            "load_after": 1
+          },
+          {
+            "event_1b": 69,
+            "user": 5,
+            "type": "RET_PICK",
+            "location": 9,
+            "arrival": 535,
+            "load_after": 2
+          },
+          {
+            "event_1b": 101,
+            "user": 5,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 538,
+            "load_after": 1
+          },
+          {
+            "event_1b": 111,
+            "user": 15,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 538,
+            "load_after": 0
+          },
+          {
+            "event_1b": 27,
+            "user": 27,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 954,
+            "load_after": 1
+          },
+          {
+            "event_1b": 26,
+            "user": 26,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 954,
+            "load_after": 2
+          },
+          {
+            "event_1b": 59,
+            "user": 27,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 960,
+            "load_after": 1
+          },
+          {
+            "event_1b": 58,
+            "user": 26,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 960,
+            "load_after": 0
+          },
+          {
+            "event_1b": 90,
+            "user": 26,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 1030,
+            "load_after": 1
+          },
+          {
+            "event_1b": 122,
+            "user": 26,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1036,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 4,
+        "num_stops": 22,
+        "distance_m": 8300,
+        "peak_load": 4,
+        "stops": [
+          {
+            "event_1b": 7,
+            "user": 7,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 503,
+            "load_after": 1
+          },
+          {
+            "event_1b": 9,
+            "user": 9,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 503,
+            "load_after": 2
+          },
+          {
+            "event_1b": 6,
+            "user": 6,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 503,
+            "load_after": 3
+          },
+          {
+            "event_1b": 38,
+            "user": 6,
+            "type": "OUT_DROP",
+            "location": 5,
+            "arrival": 507,
+            "load_after": 2
+          },
+          {
+            "event_1b": 39,
+            "user": 7,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 510,
+            "load_after": 1
+          },
+          {
+            "event_1b": 41,
+            "user": 9,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 510,
+            "load_after": 0
+          },
+          {
+            "event_1b": 72,
+            "user": 8,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 641,
+            "load_after": 1
+          },
+          {
+            "event_1b": 71,
+            "user": 7,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 641,
+            "load_after": 2
+          },
+          {
+            "event_1b": 70,
+            "user": 6,
+            "type": "RET_PICK",
+            "location": 5,
+            "arrival": 681,
+            "load_after": 3
+          },
+          {
+            "event_1b": 102,
+            "user": 6,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 685,
+            "load_after": 2
+          },
+          {
+            "event_1b": 104,
+            "user": 8,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 685,
+            "load_after": 1
+          },
+          {
+            "event_1b": 103,
+            "user": 7,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 685,
+            "load_after": 0
+          },
+          {
+            "event_1b": 25,
+            "user": 25,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 984,
+            "load_after": 1
+          },
+          {
+            "event_1b": 57,
+            "user": 25,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 990,
+            "load_after": 0
+          },
+          {
+            "event_1b": 91,
+            "user": 27,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 1149,
+            "load_after": 1
+          },
+          {
+            "event_1b": 89,
+            "user": 25,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 1156,
+            "load_after": 2
+          },
+          {
+            "event_1b": 88,
+            "user": 24,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 1179,
+            "load_after": 3
+          },
+          {
+            "event_1b": 87,
+            "user": 23,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 1179,
+            "load_after": 4
+          },
+          {
+            "event_1b": 123,
+            "user": 27,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1186,
+            "load_after": 3
+          },
+          {
+            "event_1b": 120,
+            "user": 24,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1186,
+            "load_after": 2
+          },
+          {
+            "event_1b": 119,
+            "user": 23,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1186,
+            "load_after": 1
+          },
+          {
+            "event_1b": 121,
+            "user": 25,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1186,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 5,
+        "num_stops": 8,
+        "distance_m": 5800,
+        "peak_load": 2,
+        "stops": [
+          {
+            "event_1b": 8,
+            "user": 8,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 533,
+            "load_after": 1
+          },
+          {
+            "event_1b": 10,
+            "user": 10,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 533,
+            "load_after": 2
+          },
+          {
+            "event_1b": 42,
+            "user": 10,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 539,
+            "load_after": 1
+          },
+          {
+            "event_1b": 40,
+            "user": 8,
+            "type": "OUT_DROP",
+            "location": 6,
+            "arrival": 543,
+            "load_after": 0
+          },
+          {
+            "event_1b": 73,
+            "user": 9,
+            "type": "RET_PICK",
+            "location": 6,
+            "arrival": 797,
+            "load_after": 1
+          },
+          {
+            "event_1b": 75,
+            "user": 11,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 806,
+            "load_after": 2
+          },
+          {
+            "event_1b": 107,
+            "user": 11,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 812,
+            "load_after": 1
+          },
+          {
+            "event_1b": 105,
+            "user": 9,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 812,
+            "load_after": 0
+          }
+        ]
+      },
+      {
+        "vehicle": 6,
+        "num_stops": 24,
+        "distance_m": 13300,
+        "peak_load": 4,
+        "stops": [
+          {
+            "event_1b": 11,
+            "user": 11,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 429,
+            "load_after": 1
+          },
+          {
+            "event_1b": 43,
+            "user": 11,
+            "type": "OUT_DROP",
+            "location": 10,
+            "arrival": 435,
+            "load_after": 0
+          },
+          {
+            "event_1b": 74,
+            "user": 10,
+            "type": "RET_PICK",
+            "location": 10,
+            "arrival": 740,
+            "load_after": 1
+          },
+          {
+            "event_1b": 66,
+            "user": 2,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 747,
+            "load_after": 2
+          },
+          {
+            "event_1b": 65,
+            "user": 1,
+            "type": "RET_PICK",
+            "location": 2,
+            "arrival": 750,
+            "load_after": 3
+          },
+          {
+            "event_1b": 78,
+            "user": 14,
+            "type": "RET_PICK",
+            "location": 8,
+            "arrival": 773,
+            "load_after": 4
+          },
+          {
+            "event_1b": 97,
+            "user": 1,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 779,
+            "load_after": 3
+          },
+          {
+            "event_1b": 110,
+            "user": 14,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 779,
+            "load_after": 2
+          },
+          {
+            "event_1b": 98,
+            "user": 2,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 779,
+            "load_after": 1
+          },
+          {
+            "event_1b": 106,
+            "user": 10,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 779,
+            "load_after": 0
+          },
+          {
+            "event_1b": 19,
+            "user": 19,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 870,
+            "load_after": 1
+          },
+          {
+            "event_1b": 20,
+            "user": 20,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 882,
+            "load_after": 2
+          },
+          {
+            "event_1b": 17,
+            "user": 17,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 882,
+            "load_after": 3
+          },
+          {
+            "event_1b": 31,
+            "user": 31,
+            "type": "OUT_PICK",
+            "location": 1,
+            "arrival": 882,
+            "load_after": 4
+          },
+          {
+            "event_1b": 51,
+            "user": 19,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 885,
+            "load_after": 3
+          },
+          {
+            "event_1b": 52,
+            "user": 20,
+            "type": "OUT_DROP",
+            "location": 7,
+            "arrival": 885,
+            "load_after": 2
+          },
+          {
+            "event_1b": 63,
+            "user": 31,
+            "type": "OUT_DROP",
+            "location": 8,
+            "arrival": 889,
+            "load_after": 1
+          },
+          {
+            "event_1b": 49,
+            "user": 17,
+            "type": "OUT_DROP",
+            "location": 2,
+            "arrival": 892,
+            "load_after": 0
+          },
+          {
+            "event_1b": 81,
+            "user": 17,
+            "type": "RET_PICK",
+            "location": 2,
+            "arrival": 1167,
+            "load_after": 1
+          },
+          {
+            "event_1b": 83,
+            "user": 19,
+            "type": "RET_PICK",
+            "location": 7,
+            "arrival": 1170,
+            "load_after": 2
+          },
+          {
+            "event_1b": 85,
+            "user": 21,
+            "type": "RET_PICK",
+            "location": 9,
+            "arrival": 1183,
+            "load_after": 3
+          },
+          {
+            "event_1b": 113,
+            "user": 17,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1186,
+            "load_after": 2
+          },
+          {
+            "event_1b": 115,
+            "user": 19,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1186,
+            "load_after": 1
+          },
+          {
+            "event_1b": 117,
+            "user": 21,
+            "type": "RET_DROP",
+            "location": 1,
+            "arrival": 1186,
+            "load_after": 0
+          }
+        ]
+      }
+    ]
+  }
+}

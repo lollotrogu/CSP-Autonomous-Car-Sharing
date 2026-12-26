@@ -1,0 +1,26 @@
+Instance,Config,Solver,Users,Cars,Status,Time,WallTime,Objective,FirstObjective,NumSolutions,BestBound,ActiveArcs,TaxiBaseline,DirectDistance,SavingsPct,SharingFactor,Verified
+inst_002.dzn,Gecode: Sorted + M1 (Full),gecode,4,2,OPTIMAL,0.016,0.686,13200.0,19800.0,7,13200.0,196.0,26400,13200,50.0,1.0,True
+inst_006.dzn,Gecode: Sorted + M1 (Full),gecode,6,2,OPTIMAL,0.824,1.491,18200.0,32400.0,16,18200.0,397.0,40400,20200,54.95,1.11,True
+inst_010.dzn,Gecode: Sorted + M1 (Full),gecode,8,2,TIMEOUT(SAT),19.443,20.142,32000.0,41800.0,10,,680.0,50800,25400,37.01,0.794,True
+inst_014.dzn,Gecode: Sorted + M1 (Full),gecode,10,3,TIMEOUT(SAT),19.443,20.169,40900.0,52400.0,17,,1081.0,70000,35000,41.57,0.856,True
+inst_018.dzn,Gecode: Sorted + M1 (Full),gecode,12,3,TIMEOUT(SAT),19.424,20.148,48000.0,62000.0,31,,1513.0,73200,36600,34.43,0.762,True
+inst_022.dzn,Gecode: Sorted + M1 (Full),gecode,14,3,TIMEOUT(SAT),19.401,20.163,64200.0,74000.0,14,,1998.0,94000,47000,31.7,0.732,True
+inst_026.dzn,Gecode: Sorted + M1 (Full),gecode,16,4,TIMEOUT(SAT),19.395,20.27,68300.0,75800.0,11,,2679.0,94400,47200,27.65,0.691,True
+inst_030.dzn,Gecode: Sorted + M1 (Full),gecode,18,4,TIMEOUT(SAT),19.356,20.169,90000.0,99900.0,18,,3365.0,118800,59400,24.24,0.66,True
+inst_034.dzn,Gecode: Sorted + M1 (Full),gecode,20,4,TIMEOUT(SAT),19.316,20.158,103400.0,110600.0,8,,4103.0,138000,69000,25.07,0.667,True
+inst_038.dzn,Gecode: Sorted + M1 (Full),gecode,22,4,TIMEOUT(SAT),19.316,20.166,110100.0,117000.0,9,,4844.0,140000,70000,21.36,0.636,True
+inst_042.dzn,Gecode: Sorted + M1 (Full),gecode,24,5,TIMEOUT(SAT),19.278,20.161,106900.0,111300.0,8,,5896.0,155200,77600,31.12,0.726,True
+inst_046.dzn,Gecode: Sorted + M1 (Full),gecode,26,5,TIMEOUT(SAT),19.179,20.177,132300.0,139200.0,5,,6830.0,186000,93000,28.87,0.703,True
+inst_050.dzn,Gecode: Sorted + M1 (Full),gecode,28,5,TIMEOUT(SAT),19.134,20.194,129800.0,137700.0,11,,7820.0,193600,96800,32.95,0.746,True
+inst_054.dzn,Gecode: Sorted + M1 (Full),gecode,30,6,TIMEOUT(SAT),19.304,20.182,144100.0,156200.0,24,,9197.0,190400,95200,24.32,0.661,True
+inst_058.dzn,Gecode: Sorted + M1 (Full),gecode,32,6,TIMEOUT(SAT),19.294,20.194,149100.0,156100.0,10,,10356.0,208800,104400,28.59,0.7,True
+inst_062.dzn,Gecode: Sorted + M1 (Full),gecode,34,6,TIMEOUT(SAT),19.041,20.179,150200.0,154100.0,7,,11637.0,214400,107200,29.94,0.714,True
+inst_066.dzn,Gecode: Sorted + M1 (Full),gecode,36,7,TIMEOUT(SAT),19.159,20.179,165700.0,172500.0,4,,13226.0,252800,126400,34.45,0.763,True
+inst_070.dzn,Gecode: Sorted + M1 (Full),gecode,38,7,TIMEOUT(SAT),18.98,20.185,181200.0,186700.0,4,,14553.0,252800,126400,28.32,0.698,True
+inst_074.dzn,Gecode: Sorted + M1 (Full),gecode,40,7,TIMEOUT(SAT),19.02,20.188,198900.0,206700.0,11,,16053.0,259600,129800,23.38,0.653,True
+inst_078.dzn,Gecode: Sorted + M1 (Full),gecode,42,8,TIMEOUT(SAT),18.926,20.193,179900.0,182000.0,2,,17964.0,279200,139600,35.57,0.776,True
+inst_082.dzn,Gecode: Sorted + M1 (Full),gecode,44,8,TIMEOUT(SAT),18.716,20.186,209700.0,216200.0,12,,19582.0,278400,139200,24.68,0.664,True
+inst_086.dzn,Gecode: Sorted + M1 (Full),gecode,46,8,TIMEOUT(UNK),18.623,20.188,,,0,,,308400,154200,,,
+inst_090.dzn,Gecode: Sorted + M1 (Full),gecode,48,9,TIMEOUT(UNK),18.615,20.203,,,0,,,319200,159600,,,
+inst_094.dzn,Gecode: Sorted + M1 (Full),gecode,50,9,TIMEOUT(SAT),18.543,20.206,213900.0,223800.0,14,,25230.0,328400,164200,34.87,0.768,True
+inst_098.dzn,Gecode: Sorted + M1 (Full),gecode,52,9,TIMEOUT(UNK),18.752,20.221,,,0,,,360400,180200,,,

@@ -1,138 +1,251 @@
-import os
-import subprocess
-import time
-import re
-import pandas as pd
+"""Unified, reproducible multi-solver and ablation benchmark runner for Parma ACS-DARP."""
+import argparse
 import glob
+import os
+import re
+import shutil
+import subprocess
 import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from typing import Dict, List, Optional
 
-# --- PATH CONFIGURATION ---
-# Get the folder where THIS script is located (i.e. ".../scripts")
+import pandas as pd
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
 
-# The model is in the parent directory
-MODEL_FILE = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "ACS.mzn"))
+import alns_baseline
+import verifier
 
-# Instances are in the same folder as the script, subfolder "instances"
-INSTANCES_DIR = os.path.join(SCRIPT_DIR, "instances")
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+MODEL_FILE = os.path.join(PROJECT_ROOT, "ACS.mzn")
+DEFAULT_INSTANCES_DIR = os.path.join(PROJECT_ROOT, "instances")
+DEFAULT_RESULTS_DIR = os.path.join(PROJECT_ROOT, "results")
 
-# Output file (saved inside scripts for convenience)
-OUT_CSV = os.path.join(SCRIPT_DIR, "benchmark_results.csv")
 
-TIMEOUT_MS = 300000  # 5 Minuti
+def find_minizinc() -> str:
+    in_path = shutil.which("minizinc")
+    if in_path:
+        return in_path
+    candidates = [
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "MiniZinc", "minizinc.exe"),
+        r"C:\Program Files\MiniZinc\minizinc.exe",
+    ]
+    for c in candidates:
+        if os.path.exists(c):
+            return c
+    raise FileNotFoundError("Could not find minizinc executable.")
 
-# Solvers to test
-# "ortools" is the command-line ID for OR Tools CP-SAT
-SOLVERS = ["gecode", "chuffed", "ortools"] 
 
-def get_instance_info(filepath):
-    """Reads K and N_USERS from the .dzn file"""
+def run_minizinc_instance(
+    mzn_bin: str,
+    filepath: str,
+    solver_id: str,
+    timeout_ms: int,
+    threads: int = 1,
+    free_search: bool = False,
+    d_flags: Optional[str] = None,
+    config_tag: str = "",
+) -> Dict:
+    inst = verifier.load_dzn(filepath)
+    taxi_dist = inst.exclusive_taxi_distance()
+    direct_dist = inst.direct_passenger_distance()
+
+    cmd = [
+        mzn_bin,
+        "--solver",
+        solver_id,
+        "-i",
+        "--statistics",
+        "--time-limit",
+        str(timeout_ms),
+    ]
+    if solver_id in ("gecode", "cp-sat", "highs", "coin-bc"):
+        cmd.extend(["-p", str(threads)])
+    if free_search:
+        cmd.append("-f")
+    if d_flags:
+        cmd.extend(["-D", d_flags])
+    cmd.extend([MODEL_FILE, filepath])
+
+    creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    t0 = time.time()
+    proc = subprocess.Popen(
+        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, creationflags=creationflags
+    )
+    hard_timeout_s = (timeout_ms / 1000.0) + 6.0
     try:
-        with open(filepath, "r") as f:
-            content = f.read()
-            k = int(re.search(r"K\s*=\s*(\d+);", content).group(1))
-            n_users = int(re.search(r"N_USERS\s*=\s*(\d+);", content).group(1))
-            return k, n_users
-    except Exception as e:
-        print(f"Warn: Unable to read info from {os.path.basename(filepath)}")
-        return 0, 0
+        out, err = proc.communicate(timeout=hard_timeout_s)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                capture_output=True,
+                creationflags=creationflags,
+            )
+        else:
+            proc.kill()
+        out, err = proc.communicate()
+    wall_time = round(time.time() - t0, 3)
 
-def parse_output(output_str):
-    status = "UNKNOWN"
-    obj_val = None
-    solve_time = TIMEOUT_MS / 1000.0 
+    objs = [int(x) for x in re.findall(r"Total Distance:\s*(\d+)m", out)]
+    arcs_m = re.findall(r"Active Arcs:\s*(\d+)", out)
+    active_arcs = int(arcs_m[-1]) if arcs_m else None
 
-    if "=====UNSATISFIABLE=====" in output_str:
+    st_matches = re.findall(r"%%%mzn-stat:\s*solveTime=([0-9.]+)", out)
+    solve_time = round(float(st_matches[-1]), 3) if st_matches else min(wall_time, timeout_ms / 1000.0)
+
+    bound_matches = re.findall(r"%%%mzn-stat:\s*bestObjectiveBound=([0-9.-]+)", out)
+    best_bound = float(bound_matches[-1]) if bound_matches else None
+
+    is_unsat = "=====UNSATISFIABLE=====" in out
+    is_optimal = bool(re.search(r"^==========\s*$", out, re.M))
+
+    if is_unsat:
         status = "UNSAT"
-    elif "==========" in output_str:
+    elif is_optimal and objs:
         status = "OPTIMAL"
-    elif "----------" in output_str:
-        status = "SAT"
-    
-    # Search for objective value
-    obj_match = re.search(r"Distanza Totale:\s*([0-9.]+)", output_str)
-    if obj_match:
-        obj_val = float(obj_match.group(1))
-        if status == "UNKNOWN": status = "SAT"
+    elif objs:
+        status = "TIMEOUT(SAT)"
+    else:
+        status = "TIMEOUT(UNK)"
 
-    # Search for solve time
-    time_match = re.search(r"solveTime=([0-9.]+)", output_str)
-    if time_match:
-        solve_time = float(time_match.group(1))
-    
-    return status, obj_val, solve_time
+    best_obj = objs[-1] if objs else None
+    first_obj = objs[0] if objs else None
 
-def check_paths():
-    print(f"--- PATH VERIFICATION ---")
-    print(f"Script Folder:   {SCRIPT_DIR}")
-    print(f"Model .mzn:      {MODEL_FILE}")
-    print(f"Data Folder:     {INSTANCES_DIR}")
-    
-    if not os.path.exists(MODEL_FILE):
-        print("CRITICAL ERROR: Cannot find ACS.mzn in the parent folder!")
-        sys.exit(1)
-        
-    files = glob.glob(os.path.join(INSTANCES_DIR, "*.dzn"))
-    print(f"Instances found: {len(files)}")
-    
-    if len(files) == 0:
-        print("ERROR: No .dzn instances found in scripts/instances.")
-        sys.exit(1)
-    
-    print("-------------------------\n")
-    return sorted(files)
+    verified = None
+    if best_obj is not None:
+        nxt_m = re.findall(r"next = \[(.*?)\];", out)
+        arr_m = re.findall(r"arrival = \[(.*?)\];", out)
+        veh_m = re.findall(r"vehicle = \[(.*?)\];", out)
+        ld_m = re.findall(r"load = \[(.*?)\];", out)
+        if nxt_m and arr_m and veh_m and ld_m:
+            nxt = [int(x) for x in nxt_m[-1].split(",")]
+            arr = [int(x) for x in arr_m[-1].split(",")]
+            veh = [int(x) for x in veh_m[-1].split(",")]
+            ld = [int(x) for x in ld_m[-1].split(",")]
+            verified, errs, _ = verifier.verify_solution(inst, nxt, arr, veh, ld, best_obj)
+            if not verified:
+                raise RuntimeError(f"Verification failed on {inst.name} ({solver_id}): {errs[:3]}")
 
-def run_tests():
-    instance_files = check_paths()
-    results = []
+    savings_pct = round(100.0 * (taxi_dist - best_obj) / taxi_dist, 2) if best_obj is not None else None
+    sharing_factor = round(direct_dist / best_obj, 3) if best_obj else None
+    if status == "OPTIMAL" and best_obj is not None:
+        best_bound = float(best_obj)
 
-    print(f"Starting Benchmark with solvers: {SOLVERS}")
+    return {
+        "Instance": inst.name,
+        "Config": config_tag or solver_id,
+        "Solver": solver_id,
+        "Users": inst.N,
+        "Cars": inst.K,
+        "Status": status,
+        "Time": solve_time,
+        "WallTime": wall_time,
+        "Objective": best_obj,
+        "FirstObjective": first_obj,
+        "NumSolutions": len(objs),
+        "BestBound": best_bound,
+        "ActiveArcs": active_arcs,
+        "TaxiBaseline": taxi_dist,
+        "DirectDistance": direct_dist,
+        "SavingsPct": savings_pct,
+        "SharingFactor": sharing_factor,
+        "Verified": verified,
+    }
 
-    for filepath in instance_files:
-        filename = os.path.basename(filepath)
-        cars, users = get_instance_info(filepath)
-        
-        for solver_name in SOLVERS:
-            print(f"[{solver_name.upper()}] su {filename} (U:{users})... ", end="", flush=True)
-            
-            cmd = [
-                "minizinc",
-                "--solver", solver_name,
-                "--time-limit", str(TIMEOUT_MS),
-                "--statistics",
-                MODEL_FILE,
-                filepath
-            ]
-            
-            try:
-                # Execution
-                process = subprocess.run(cmd, capture_output=True, text=True)
-                status, obj, solve_time = parse_output(process.stdout)
-                
-                # Handle real timeout
-                if solve_time >= (TIMEOUT_MS/1000) - 1:
-                    status = "TIMEOUT"
-                    if obj is not None: status = "TIMEOUT(SAT)" 
-                
-                print(f"-> {status} ({solve_time:.2f}s)")
-                
-                results.append({
-                    "Instance": filename,
-                    "Solver": solver_name,
-                    "Users": users,
-                    "Cars": cars,
-                    "Time": solve_time,
-                    "Objective": obj,
-                    "Status": status
-                })
 
-            except Exception as e:
-                print(f"ERROR: {e}")
+def run_alns_instance(filepath: str, time_limit_s: float = 5.0, seed: int = 42) -> Dict:
+    inst = verifier.load_dzn(filepath)
+    taxi_dist = inst.exclusive_taxi_distance()
+    direct_dist = inst.direct_passenger_distance()
+    st, obj, dt, sol = alns_baseline.solve_alns(inst, time_limit_s=time_limit_s, seed=seed)
+    verified = None
+    if sol is not None and obj is not None:
+        verified, errs, _ = verifier.verify_solution(inst, *sol, obj)
+        if not verified:
+            raise RuntimeError(f"ALNS verification failed on {inst.name}: {errs[:3]}")
+    status = "SAT" if obj is not None else "UNKNOWN"
+    savings_pct = round(100.0 * (taxi_dist - obj) / taxi_dist, 2) if obj is not None else None
+    sharing_factor = round(direct_dist / obj, 3) if obj else None
+    return {
+        "Instance": inst.name,
+        "Config": "alns-darp",
+        "Solver": "alns-darp",
+        "Users": inst.N,
+        "Cars": inst.K,
+        "Status": status,
+        "Time": dt,
+        "WallTime": dt,
+        "Objective": obj,
+        "FirstObjective": obj,
+        "NumSolutions": 1 if obj is not None else 0,
+        "BestBound": None,
+        "ActiveArcs": None,
+        "TaxiBaseline": taxi_dist,
+        "DirectDistance": direct_dist,
+        "SavingsPct": savings_pct,
+        "SharingFactor": sharing_factor,
+        "Verified": verified,
+    }
 
-    # Save results
-    df = pd.DataFrame(results)
-    df.to_csv(OUT_CSV, index=False)
-    print(f"\nDone! Results saved in: {OUT_CSV}")
+
+def _alns_worker(args_tuple):
+    fp, t_lim_s = args_tuple
+    return run_alns_instance(fp, time_limit_s=t_lim_s)
+
 
 if __name__ == "__main__":
-    run_tests()
+    parser = argparse.ArgumentParser(description="Run ACS-DARP multi-solver benchmarks.")
+    parser.add_argument("--instances-dir", default=DEFAULT_INSTANCES_DIR)
+    parser.add_argument("--out-csv", default=os.path.join(DEFAULT_RESULTS_DIR, "benchmark_results.csv"))
+    parser.add_argument("--solver", default="cp-sat", help="gecode | chuffed | cp-sat | highs | alns")
+    parser.add_argument("--timeout-ms", type=int, default=30000)
+    parser.add_argument("--threads", type=int, default=1)
+    parser.add_argument("--free-search", action="store_true")
+    parser.add_argument("--d-flags", default=None)
+    parser.add_argument("--config-tag", default="")
+    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--limit-instances", type=int, default=0)
+    args = parser.parse_args()
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.out_csv)), exist_ok=True)
+    files = sorted(glob.glob(os.path.join(args.instances_dir, "*.dzn")))
+    if not files:
+        raise FileNotFoundError(f"No .dzn instances found in {args.instances_dir}")
+    if args.limit_instances > 0:
+        files = files[: args.limit_instances]
+
+    tag = args.config_tag or args.solver
+    print(f"Running [{tag}] on {len(files)} instances (workers={args.workers}, timeout={args.timeout_ms}ms)...")
+
+    t_start = time.time()
+    if args.solver == "alns":
+        t_lim_s = args.timeout_ms / 1000.0
+        with ProcessPoolExecutor(max_workers=args.workers) as ex:
+            rows = list(ex.map(_alns_worker, [(fp, t_lim_s) for fp in files]))
+    else:
+        mzn_bin = find_minizinc()
+        with ThreadPoolExecutor(max_workers=args.workers) as ex:
+            rows = list(
+                ex.map(
+                    lambda fp: run_minizinc_instance(
+                        mzn_bin,
+                        fp,
+                        args.solver,
+                        args.timeout_ms,
+                        threads=args.threads,
+                        free_search=args.free_search,
+                        d_flags=args.d_flags,
+                        config_tag=tag,
+                    ),
+                    files,
+                )
+            )
+
+    df = pd.DataFrame(rows)
+    df.to_csv(args.out_csv, index=False)
+    counts = df["Status"].value_counts().to_dict()
+    print(f"Completed [{tag}] in {time.time()-t_start:.1f}s -> {counts} | Saved: {args.out_csv}")

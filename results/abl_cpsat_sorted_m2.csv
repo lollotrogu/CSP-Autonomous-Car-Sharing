@@ -1,0 +1,26 @@
+Instance,Config,Solver,Users,Cars,Status,Time,WallTime,Objective,FirstObjective,NumSolutions,BestBound,ActiveArcs,TaxiBaseline,DirectDistance,SavingsPct,SharingFactor,Verified
+inst_002.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,4,2,OPTIMAL,0.128,0.769,13200.0,23800.0,5,13200.0,84.0,26400,13200,50.0,1.0,True
+inst_006.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,6,2,OPTIMAL,0.311,0.945,18200.0,35700.0,6,18200.0,166.0,40400,20200,54.95,1.11,True
+inst_010.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,8,2,OPTIMAL,0.872,1.574,24600.0,41900.0,7,24600.0,297.0,50800,25400,51.57,1.033,True
+inst_014.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,10,3,OPTIMAL,1.174,1.931,31400.0,44700.0,7,31400.0,429.0,70000,35000,55.14,1.115,True
+inst_018.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,12,3,OPTIMAL,2.078,2.867,30100.0,35500.0,6,30100.0,610.0,73200,36600,58.88,1.216,True
+inst_022.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,14,3,TIMEOUT(SAT),4.664,20.411,44000.0,50400.0,6,,785.0,94000,47000,53.19,1.068,True
+inst_026.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,16,4,OPTIMAL,6.174,7.057,38300.0,41800.0,8,38300.0,1035.0,94400,47200,59.43,1.232,True
+inst_030.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,18,4,TIMEOUT(SAT),19.084,21.171,57200.0,101400.0,16,,1357.0,118800,59400,51.85,1.038,True
+inst_034.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,20,4,TIMEOUT(SAT),18.517,21.204,58500.0,102800.0,10,,1667.0,138000,69000,57.61,1.179,True
+inst_038.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,22,4,TIMEOUT(SAT),19.066,20.387,79800.0,116200.0,21,,1891.0,140000,70000,43.0,0.877,True
+inst_042.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,24,5,TIMEOUT(SAT),18.747,21.204,85400.0,120900.0,12,,2308.0,155200,77600,44.97,0.909,True
+inst_046.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,26,5,TIMEOUT(SAT),18.859,21.203,99300.0,129400.0,11,,2654.0,186000,93000,46.61,0.937,True
+inst_050.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,28,5,TIMEOUT(SAT),18.962,20.523,145600.0,156000.0,5,,3008.0,193600,96800,24.79,0.665,True
+inst_054.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,30,6,TIMEOUT(UNK),20.0,20.214,,,0,,,190400,95200,,,
+inst_058.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,32,6,TIMEOUT(UNK),20.0,20.211,,,0,,,208800,104400,,,
+inst_062.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,34,6,TIMEOUT(UNK),20.0,20.216,,,0,,,214400,107200,,,
+inst_066.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,36,7,TIMEOUT(UNK),20.0,20.227,,,0,,,252800,126400,,,
+inst_070.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,38,7,TIMEOUT(UNK),20.0,20.224,,,0,,,252800,126400,,,
+inst_074.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,40,7,TIMEOUT(UNK),20.0,21.125,,,0,,,259600,129800,,,
+inst_078.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,42,8,TIMEOUT(SAT),18.602,21.1,207100.0,207100.0,1,,7100.0,279200,139600,25.82,0.674,True
+inst_082.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,44,8,TIMEOUT(UNK),20.0,21.097,,,0,,,278400,139200,,,
+inst_086.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,46,8,TIMEOUT(UNK),20.0,21.12,,,0,,,308400,154200,,,
+inst_090.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,48,9,TIMEOUT(UNK),20.0,21.114,,,0,,,319200,159600,,,
+inst_094.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,50,9,TIMEOUT(UNK),20.0,20.208,,,0,,,328400,164200,,,
+inst_098.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,52,9,TIMEOUT(UNK),20.0,20.214,,,0,,,360400,180200,,,

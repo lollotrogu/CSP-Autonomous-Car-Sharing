@@ -1,0 +1,351 @@
+Instance,Config,Solver,Users,Cars,Status,Time,WallTime,Objective,FirstObjective,NumSolutions,BestBound,ActiveArcs,TaxiBaseline,DirectDistance,SavingsPct,SharingFactor,Verified
+inst_002.dzn,Gecode: Unsorted + M0,gecode,4,2,OPTIMAL,0.034,0.684,13200.0,18500.0,6,13200.0,204.0,26400,13200,50.0,1.0,True
+inst_006.dzn,Gecode: Unsorted + M0,gecode,6,2,OPTIMAL,1.402,2.072,18200.0,31400.0,15,18200.0,409.0,40400,20200,54.95,1.11,True
+inst_010.dzn,Gecode: Unsorted + M0,gecode,8,2,TIMEOUT(SAT),19.422,20.157,32500.0,40700.0,9,,696.0,50800,25400,36.02,0.782,True
+inst_014.dzn,Gecode: Unsorted + M0,gecode,10,3,TIMEOUT(SAT),19.476,20.154,42100.0,56300.0,15,,1101.0,70000,35000,39.86,0.831,True
+inst_018.dzn,Gecode: Unsorted + M0,gecode,12,3,TIMEOUT(SAT),19.432,20.151,49000.0,62500.0,29,,1537.0,73200,36600,33.06,0.747,True
+inst_022.dzn,Gecode: Unsorted + M0,gecode,14,3,TIMEOUT(SAT),19.386,20.162,63200.0,73500.0,28,,2026.0,94000,47000,32.77,0.744,True
+inst_026.dzn,Gecode: Unsorted + M0,gecode,16,4,TIMEOUT(SAT),19.375,20.178,70500.0,76100.0,8,,2710.0,94400,47200,25.32,0.67,True
+inst_030.dzn,Gecode: Unsorted + M0,gecode,18,4,TIMEOUT(SAT),19.304,20.178,85200.0,90900.0,9,,3401.0,118800,59400,28.28,0.697,True
+inst_034.dzn,Gecode: Unsorted + M0,gecode,20,4,TIMEOUT(SAT),19.319,20.17,91400.0,97000.0,7,,4143.0,138000,69000,33.77,0.755,True
+inst_038.dzn,Gecode: Unsorted + M0,gecode,22,4,TIMEOUT(SAT),19.297,20.28,103600.0,109100.0,10,,4888.0,140000,70000,26.0,0.676,True
+inst_042.dzn,Gecode: Unsorted + M0,gecode,24,5,TIMEOUT(SAT),19.238,20.166,107400.0,111500.0,5,,5944.0,155200,77600,30.8,0.723,True
+inst_046.dzn,Gecode: Unsorted + M0,gecode,26,5,TIMEOUT(SAT),19.252,20.167,123400.0,127200.0,2,,6882.0,186000,93000,33.66,0.754,True
+inst_050.dzn,Gecode: Unsorted + M0,gecode,28,5,TIMEOUT(SAT),19.215,20.195,130400.0,137900.0,11,,7876.0,193600,96800,32.64,0.742,True
+inst_054.dzn,Gecode: Unsorted + M0,gecode,30,6,TIMEOUT(SAT),19.423,20.188,135900.0,144000.0,19,,9257.0,190400,95200,28.62,0.701,True
+inst_058.dzn,Gecode: Unsorted + M0,gecode,32,6,TIMEOUT(SAT),19.463,20.195,147100.0,151000.0,6,,10419.0,208800,104400,29.55,0.71,True
+inst_062.dzn,Gecode: Unsorted + M0,gecode,34,6,TIMEOUT(SAT),19.266,20.186,161900.0,168400.0,5,,11705.0,214400,107200,24.49,0.662,True
+inst_066.dzn,Gecode: Unsorted + M0,gecode,36,7,TIMEOUT(UNK),19.185,20.191,,,0,,,252800,126400,,,
+inst_070.dzn,Gecode: Unsorted + M0,gecode,38,7,TIMEOUT(UNK),19.267,20.2,,,0,,,252800,126400,,,
+inst_074.dzn,Gecode: Unsorted + M0,gecode,40,7,TIMEOUT(SAT),19.127,20.204,178100.0,179600.0,2,,16132.0,259600,129800,31.39,0.729,True
+inst_078.dzn,Gecode: Unsorted + M0,gecode,42,8,TIMEOUT(SAT),19.154,20.201,194300.0,202500.0,7,,18048.0,279200,139600,30.41,0.718,True
+inst_082.dzn,Gecode: Unsorted + M0,gecode,44,8,TIMEOUT(UNK),19.028,20.191,,,0,,,278400,139200,,,
+inst_086.dzn,Gecode: Unsorted + M0,gecode,46,8,TIMEOUT(UNK),19.083,20.2,,,0,,,308400,154200,,,
+inst_090.dzn,Gecode: Unsorted + M0,gecode,48,9,TIMEOUT(UNK),19.032,20.208,,,0,,,319200,159600,,,
+inst_094.dzn,Gecode: Unsorted + M0,gecode,50,9,TIMEOUT(UNK),19.05,20.206,,,0,,,328400,164200,,,
+inst_098.dzn,Gecode: Unsorted + M0,gecode,52,9,TIMEOUT(UNK),18.895,20.216,,,0,,,360400,180200,,,
+inst_002.dzn,Gecode: Sorted + NoPrune,gecode,4,2,OPTIMAL,0.033,0.686,13200.0,18500.0,6,13200.0,308.0,26400,13200,50.0,1.0,True
+inst_006.dzn,Gecode: Sorted + NoPrune,gecode,6,2,OPTIMAL,1.422,2.079,18200.0,32300.0,12,18200.0,652.0,40400,20200,54.95,1.11,True
+inst_010.dzn,Gecode: Sorted + NoPrune,gecode,8,2,TIMEOUT(SAT),19.494,20.146,32500.0,39400.0,10,,1124.0,50800,25400,36.02,0.782,True
+inst_014.dzn,Gecode: Sorted + NoPrune,gecode,10,3,TIMEOUT(SAT),19.449,20.258,42100.0,54000.0,15,,1809.0,70000,35000,39.86,0.831,True
+inst_018.dzn,Gecode: Sorted + NoPrune,gecode,12,3,TIMEOUT(SAT),19.49,20.147,48000.0,62000.0,31,,2553.0,73200,36600,34.43,0.762,True
+inst_022.dzn,Gecode: Sorted + NoPrune,gecode,14,3,TIMEOUT(SAT),19.446,20.155,67600.0,77500.0,19,,3425.0,94000,47000,28.09,0.695,True
+inst_026.dzn,Gecode: Sorted + NoPrune,gecode,16,4,TIMEOUT(SAT),19.417,20.148,62800.0,72600.0,12,,4560.0,94400,47200,33.47,0.752,True
+inst_030.dzn,Gecode: Sorted + NoPrune,gecode,18,4,TIMEOUT(SAT),19.444,20.151,93900.0,100200.0,9,,5704.0,118800,59400,20.96,0.633,True
+inst_034.dzn,Gecode: Sorted + NoPrune,gecode,20,4,TIMEOUT(SAT),19.414,20.167,104300.0,104600.0,2,,6976.0,138000,69000,24.42,0.662,True
+inst_038.dzn,Gecode: Sorted + NoPrune,gecode,22,4,TIMEOUT(SAT),19.46,20.17,113400.0,118000.0,7,,8376.0,140000,70000,19.0,0.617,True
+inst_042.dzn,Gecode: Sorted + NoPrune,gecode,24,5,TIMEOUT(SAT),19.417,20.173,103900.0,112300.0,15,,10105.0,155200,77600,33.05,0.747,True
+inst_046.dzn,Gecode: Sorted + NoPrune,gecode,26,5,TIMEOUT(SAT),19.393,20.175,129600.0,136400.0,3,,11777.0,186000,93000,30.32,0.718,True
+inst_050.dzn,Gecode: Sorted + NoPrune,gecode,28,5,TIMEOUT(SAT),19.418,20.178,137600.0,144600.0,17,,13577.0,193600,96800,28.93,0.703,True
+inst_054.dzn,Gecode: Sorted + NoPrune,gecode,30,6,TIMEOUT(SAT),19.528,20.182,136600.0,147200.0,13,,15756.0,190400,95200,28.26,0.697,True
+inst_058.dzn,Gecode: Sorted + NoPrune,gecode,32,6,TIMEOUT(SAT),19.516,20.185,147500.0,148000.0,2,,17828.0,208800,104400,29.36,0.708,True
+inst_062.dzn,Gecode: Sorted + NoPrune,gecode,34,6,TIMEOUT(UNK),19.431,20.187,,,0,,,214400,107200,,,
+inst_066.dzn,Gecode: Sorted + NoPrune,gecode,36,7,TIMEOUT(UNK),19.419,20.19,,,0,,,252800,126400,,,
+inst_070.dzn,Gecode: Sorted + NoPrune,gecode,38,7,TIMEOUT(UNK),19.403,20.194,,,0,,,252800,126400,,,
+inst_074.dzn,Gecode: Sorted + NoPrune,gecode,40,7,TIMEOUT(SAT),19.464,20.195,181300.0,183100.0,2,,27729.0,259600,129800,30.16,0.716,True
+inst_078.dzn,Gecode: Sorted + NoPrune,gecode,42,8,TIMEOUT(UNK),19.411,20.205,,,0,,,279200,139600,,,
+inst_082.dzn,Gecode: Sorted + NoPrune,gecode,44,8,TIMEOUT(UNK),19.394,20.224,,,0,,,278400,139200,,,
+inst_086.dzn,Gecode: Sorted + NoPrune,gecode,46,8,TIMEOUT(UNK),19.337,20.197,,,0,,,308400,154200,,,
+inst_090.dzn,Gecode: Sorted + NoPrune,gecode,48,9,TIMEOUT(UNK),19.356,20.23,,,0,,,319200,159600,,,
+inst_094.dzn,Gecode: Sorted + NoPrune,gecode,50,9,TIMEOUT(UNK),19.303,20.223,,,0,,,328400,164200,,,
+inst_098.dzn,Gecode: Sorted + NoPrune,gecode,52,9,TIMEOUT(UNK),19.396,20.209,,,0,,,360400,180200,,,
+inst_002.dzn,Gecode: Sorted + M0,gecode,4,2,OPTIMAL,0.027,0.638,13200.0,18500.0,6,13200.0,204.0,26400,13200,50.0,1.0,True
+inst_006.dzn,Gecode: Sorted + M0,gecode,6,2,OPTIMAL,1.462,2.096,18200.0,32300.0,17,18200.0,409.0,40400,20200,54.95,1.11,True
+inst_010.dzn,Gecode: Sorted + M0,gecode,8,2,TIMEOUT(SAT),19.433,20.146,32500.0,39400.0,9,,696.0,50800,25400,36.02,0.782,True
+inst_014.dzn,Gecode: Sorted + M0,gecode,10,3,TIMEOUT(SAT),19.465,20.142,40300.0,52200.0,14,,1101.0,70000,35000,42.43,0.868,True
+inst_018.dzn,Gecode: Sorted + M0,gecode,12,3,TIMEOUT(SAT),19.422,20.153,48000.0,62000.0,32,,1537.0,73200,36600,34.43,0.762,True
+inst_022.dzn,Gecode: Sorted + M0,gecode,14,3,TIMEOUT(SAT),19.375,20.154,65900.0,76300.0,16,,2026.0,94000,47000,29.89,0.713,True
+inst_026.dzn,Gecode: Sorted + M0,gecode,16,4,TIMEOUT(SAT),19.433,20.155,67100.0,74700.0,6,,2710.0,94400,47200,28.92,0.703,True
+inst_030.dzn,Gecode: Sorted + M0,gecode,18,4,TIMEOUT(SAT),19.37,20.166,93800.0,100100.0,9,,3401.0,118800,59400,21.04,0.633,True
+inst_034.dzn,Gecode: Sorted + M0,gecode,20,4,TIMEOUT(SAT),19.417,20.15,106700.0,107000.0,2,,4143.0,138000,69000,22.68,0.647,True
+inst_038.dzn,Gecode: Sorted + M0,gecode,22,4,TIMEOUT(SAT),19.32,20.167,105700.0,110500.0,9,,4888.0,140000,70000,24.5,0.662,True
+inst_042.dzn,Gecode: Sorted + M0,gecode,24,5,TIMEOUT(SAT),19.29,20.169,103400.0,111800.0,15,,5944.0,155200,77600,33.38,0.75,True
+inst_046.dzn,Gecode: Sorted + M0,gecode,26,5,TIMEOUT(SAT),19.339,20.17,129600.0,136400.0,3,,6882.0,186000,93000,30.32,0.718,True
+inst_050.dzn,Gecode: Sorted + M0,gecode,28,5,TIMEOUT(SAT),19.246,20.187,138000.0,143700.0,13,,7876.0,193600,96800,28.72,0.701,True
+inst_054.dzn,Gecode: Sorted + M0,gecode,30,6,TIMEOUT(SAT),19.377,20.167,131400.0,142400.0,21,,9257.0,190400,95200,30.99,0.725,True
+inst_058.dzn,Gecode: Sorted + M0,gecode,32,6,TIMEOUT(UNK),19.416,20.194,,,0,,,208800,104400,,,
+inst_062.dzn,Gecode: Sorted + M0,gecode,34,6,TIMEOUT(UNK),19.221,20.177,,,0,,,214400,107200,,,
+inst_066.dzn,Gecode: Sorted + M0,gecode,36,7,TIMEOUT(UNK),19.119,20.184,,,0,,,252800,126400,,,
+inst_070.dzn,Gecode: Sorted + M0,gecode,38,7,TIMEOUT(UNK),19.189,20.275,,,0,,,252800,126400,,,
+inst_074.dzn,Gecode: Sorted + M0,gecode,40,7,TIMEOUT(UNK),19.267,20.178,,,0,,,259600,129800,,,
+inst_078.dzn,Gecode: Sorted + M0,gecode,42,8,TIMEOUT(SAT),19.088,20.193,176200.0,178300.0,5,,18048.0,279200,139600,36.89,0.792,True
+inst_082.dzn,Gecode: Sorted + M0,gecode,44,8,TIMEOUT(UNK),19.061,20.204,,,0,,,278400,139200,,,
+inst_086.dzn,Gecode: Sorted + M0,gecode,46,8,TIMEOUT(UNK),19.015,20.188,,,0,,,308400,154200,,,
+inst_090.dzn,Gecode: Sorted + M0,gecode,48,9,TIMEOUT(UNK),19.027,20.193,,,0,,,319200,159600,,,
+inst_094.dzn,Gecode: Sorted + M0,gecode,50,9,TIMEOUT(UNK),18.984,20.304,,,0,,,328400,164200,,,
+inst_098.dzn,Gecode: Sorted + M0,gecode,52,9,TIMEOUT(UNK),19.035,20.206,,,0,,,360400,180200,,,
+inst_002.dzn,Gecode: Sorted + M1 (NoSym),gecode,4,2,OPTIMAL,0.017,0.645,13200.0,19800.0,7,13200.0,196.0,26400,13200,50.0,1.0,True
+inst_006.dzn,Gecode: Sorted + M1 (NoSym),gecode,6,2,OPTIMAL,0.813,1.419,18200.0,32400.0,16,18200.0,397.0,40400,20200,54.95,1.11,True
+inst_010.dzn,Gecode: Sorted + M1 (NoSym),gecode,8,2,TIMEOUT(SAT),19.534,20.139,32000.0,41800.0,11,,680.0,50800,25400,37.01,0.794,True
+inst_014.dzn,Gecode: Sorted + M1 (NoSym),gecode,10,3,TIMEOUT(SAT),19.446,20.149,40900.0,54200.0,20,,1081.0,70000,35000,41.57,0.856,True
+inst_018.dzn,Gecode: Sorted + M1 (NoSym),gecode,12,3,TIMEOUT(SAT),19.369,20.147,48000.0,61800.0,27,,1513.0,73200,36600,34.43,0.762,True
+inst_022.dzn,Gecode: Sorted + M1 (NoSym),gecode,14,3,TIMEOUT(SAT),19.425,20.15,64700.0,76000.0,19,,1998.0,94000,47000,31.17,0.726,True
+inst_026.dzn,Gecode: Sorted + M1 (NoSym),gecode,16,4,TIMEOUT(SAT),19.418,20.149,70300.0,75500.0,5,,2679.0,94400,47200,25.53,0.671,True
+inst_030.dzn,Gecode: Sorted + M1 (NoSym),gecode,18,4,TIMEOUT(SAT),19.335,20.152,92100.0,93800.0,4,,3365.0,118800,59400,22.47,0.645,True
+inst_034.dzn,Gecode: Sorted + M1 (NoSym),gecode,20,4,TIMEOUT(SAT),19.334,20.165,97700.0,107200.0,8,,4103.0,138000,69000,29.2,0.706,True
+inst_038.dzn,Gecode: Sorted + M1 (NoSym),gecode,22,4,TIMEOUT(SAT),19.288,20.156,113000.0,117000.0,8,,4844.0,140000,70000,19.29,0.619,True
+inst_042.dzn,Gecode: Sorted + M1 (NoSym),gecode,24,5,TIMEOUT(SAT),19.253,20.165,106600.0,117000.0,9,,5896.0,155200,77600,31.31,0.728,True
+inst_046.dzn,Gecode: Sorted + M1 (NoSym),gecode,26,5,TIMEOUT(SAT),19.18,20.169,127800.0,140100.0,9,,6830.0,186000,93000,31.29,0.728,True
+inst_050.dzn,Gecode: Sorted + M1 (NoSym),gecode,28,5,TIMEOUT(SAT),19.222,20.17,122900.0,132800.0,11,,7820.0,193600,96800,36.52,0.788,True
+inst_054.dzn,Gecode: Sorted + M1 (NoSym),gecode,30,6,TIMEOUT(SAT),19.269,20.183,143100.0,150000.0,9,,9197.0,190400,95200,24.84,0.665,True
+inst_058.dzn,Gecode: Sorted + M1 (NoSym),gecode,32,6,TIMEOUT(SAT),19.238,20.193,145100.0,157400.0,12,,10356.0,208800,104400,30.51,0.72,True
+inst_062.dzn,Gecode: Sorted + M1 (NoSym),gecode,34,6,TIMEOUT(SAT),19.165,20.178,147400.0,151900.0,8,,11637.0,214400,107200,31.25,0.727,True
+inst_066.dzn,Gecode: Sorted + M1 (NoSym),gecode,36,7,TIMEOUT(SAT),18.992,20.167,166000.0,173300.0,7,,13226.0,252800,126400,34.34,0.761,True
+inst_070.dzn,Gecode: Sorted + M1 (NoSym),gecode,38,7,TIMEOUT(SAT),19.006,20.179,177200.0,182400.0,5,,14553.0,252800,126400,29.91,0.713,True
+inst_074.dzn,Gecode: Sorted + M1 (NoSym),gecode,40,7,TIMEOUT(SAT),18.985,20.175,198700.0,209500.0,15,,16053.0,259600,129800,23.46,0.653,True
+inst_078.dzn,Gecode: Sorted + M1 (NoSym),gecode,42,8,TIMEOUT(SAT),18.837,20.177,179600.0,184400.0,5,,17964.0,279200,139600,35.67,0.777,True
+inst_082.dzn,Gecode: Sorted + M1 (NoSym),gecode,44,8,TIMEOUT(SAT),18.898,20.205,195200.0,202600.0,12,,19582.0,278400,139200,29.89,0.713,True
+inst_086.dzn,Gecode: Sorted + M1 (NoSym),gecode,46,8,TIMEOUT(UNK),18.782,20.182,,,0,,,308400,154200,,,
+inst_090.dzn,Gecode: Sorted + M1 (NoSym),gecode,48,9,TIMEOUT(UNK),18.759,20.189,,,0,,,319200,159600,,,
+inst_094.dzn,Gecode: Sorted + M1 (NoSym),gecode,50,9,TIMEOUT(SAT),18.776,20.306,216400.0,224000.0,5,,25230.0,328400,164200,34.1,0.759,True
+inst_098.dzn,Gecode: Sorted + M1 (NoSym),gecode,52,9,TIMEOUT(UNK),18.705,20.205,,,0,,,360400,180200,,,
+inst_002.dzn,Gecode: Sorted + M1 (InputOrd),gecode,4,2,OPTIMAL,0.661,1.277,13200.0,22500.0,6,13200.0,196.0,26400,13200,50.0,1.0,True
+inst_006.dzn,Gecode: Sorted + M1 (InputOrd),gecode,6,2,TIMEOUT(SAT),19.499,20.141,18200.0,33400.0,12,,397.0,40400,20200,54.95,1.11,True
+inst_010.dzn,Gecode: Sorted + M1 (InputOrd),gecode,8,2,TIMEOUT(UNK),19.521,20.146,,,0,,,50800,25400,,,
+inst_014.dzn,Gecode: Sorted + M1 (InputOrd),gecode,10,3,TIMEOUT(UNK),19.412,20.142,,,0,,,70000,35000,,,
+inst_018.dzn,Gecode: Sorted + M1 (InputOrd),gecode,12,3,TIMEOUT(UNK),19.436,20.154,,,0,,,73200,36600,,,
+inst_022.dzn,Gecode: Sorted + M1 (InputOrd),gecode,14,3,TIMEOUT(UNK),19.403,20.153,,,0,,,94000,47000,,,
+inst_026.dzn,Gecode: Sorted + M1 (InputOrd),gecode,16,4,TIMEOUT(UNK),19.307,20.148,,,0,,,94400,47200,,,
+inst_030.dzn,Gecode: Sorted + M1 (InputOrd),gecode,18,4,TIMEOUT(UNK),19.305,20.152,,,0,,,118800,59400,,,
+inst_034.dzn,Gecode: Sorted + M1 (InputOrd),gecode,20,4,TIMEOUT(UNK),19.307,20.142,,,0,,,138000,69000,,,
+inst_038.dzn,Gecode: Sorted + M1 (InputOrd),gecode,22,4,TIMEOUT(UNK),19.255,20.274,,,0,,,140000,70000,,,
+inst_042.dzn,Gecode: Sorted + M1 (InputOrd),gecode,24,5,TIMEOUT(UNK),19.251,20.16,,,0,,,155200,77600,,,
+inst_046.dzn,Gecode: Sorted + M1 (InputOrd),gecode,26,5,TIMEOUT(UNK),19.185,20.167,,,0,,,186000,93000,,,
+inst_050.dzn,Gecode: Sorted + M1 (InputOrd),gecode,28,5,TIMEOUT(UNK),19.178,20.177,,,0,,,193600,96800,,,
+inst_054.dzn,Gecode: Sorted + M1 (InputOrd),gecode,30,6,TIMEOUT(UNK),19.348,20.186,,,0,,,190400,95200,,,
+inst_058.dzn,Gecode: Sorted + M1 (InputOrd),gecode,32,6,TIMEOUT(UNK),19.081,20.192,,,0,,,208800,104400,,,
+inst_062.dzn,Gecode: Sorted + M1 (InputOrd),gecode,34,6,TIMEOUT(UNK),19.145,20.181,,,0,,,214400,107200,,,
+inst_066.dzn,Gecode: Sorted + M1 (InputOrd),gecode,36,7,TIMEOUT(UNK),19.04,20.184,,,0,,,252800,126400,,,
+inst_070.dzn,Gecode: Sorted + M1 (InputOrd),gecode,38,7,TIMEOUT(UNK),19.002,20.179,,,0,,,252800,126400,,,
+inst_074.dzn,Gecode: Sorted + M1 (InputOrd),gecode,40,7,TIMEOUT(UNK),18.942,20.205,,,0,,,259600,129800,,,
+inst_078.dzn,Gecode: Sorted + M1 (InputOrd),gecode,42,8,TIMEOUT(UNK),18.813,20.188,,,0,,,279200,139600,,,
+inst_082.dzn,Gecode: Sorted + M1 (InputOrd),gecode,44,8,TIMEOUT(UNK),18.851,20.196,,,0,,,278400,139200,,,
+inst_086.dzn,Gecode: Sorted + M1 (InputOrd),gecode,46,8,TIMEOUT(UNK),18.593,20.199,,,0,,,308400,154200,,,
+inst_090.dzn,Gecode: Sorted + M1 (InputOrd),gecode,48,9,TIMEOUT(UNK),18.596,20.212,,,0,,,319200,159600,,,
+inst_094.dzn,Gecode: Sorted + M1 (InputOrd),gecode,50,9,TIMEOUT(UNK),18.572,20.206,,,0,,,328400,164200,,,
+inst_098.dzn,Gecode: Sorted + M1 (InputOrd),gecode,52,9,TIMEOUT(UNK),18.611,20.218,,,0,,,360400,180200,,,
+inst_002.dzn,Gecode: Sorted + M1 (Full),gecode,4,2,OPTIMAL,0.016,0.686,13200.0,19800.0,7,13200.0,196.0,26400,13200,50.0,1.0,True
+inst_006.dzn,Gecode: Sorted + M1 (Full),gecode,6,2,OPTIMAL,0.824,1.491,18200.0,32400.0,16,18200.0,397.0,40400,20200,54.95,1.11,True
+inst_010.dzn,Gecode: Sorted + M1 (Full),gecode,8,2,TIMEOUT(SAT),19.443,20.142,32000.0,41800.0,10,,680.0,50800,25400,37.01,0.794,True
+inst_014.dzn,Gecode: Sorted + M1 (Full),gecode,10,3,TIMEOUT(SAT),19.443,20.169,40900.0,52400.0,17,,1081.0,70000,35000,41.57,0.856,True
+inst_018.dzn,Gecode: Sorted + M1 (Full),gecode,12,3,TIMEOUT(SAT),19.424,20.148,48000.0,62000.0,31,,1513.0,73200,36600,34.43,0.762,True
+inst_022.dzn,Gecode: Sorted + M1 (Full),gecode,14,3,TIMEOUT(SAT),19.401,20.163,64200.0,74000.0,14,,1998.0,94000,47000,31.7,0.732,True
+inst_026.dzn,Gecode: Sorted + M1 (Full),gecode,16,4,TIMEOUT(SAT),19.395,20.27,68300.0,75800.0,11,,2679.0,94400,47200,27.65,0.691,True
+inst_030.dzn,Gecode: Sorted + M1 (Full),gecode,18,4,TIMEOUT(SAT),19.356,20.169,90000.0,99900.0,18,,3365.0,118800,59400,24.24,0.66,True
+inst_034.dzn,Gecode: Sorted + M1 (Full),gecode,20,4,TIMEOUT(SAT),19.316,20.158,103400.0,110600.0,8,,4103.0,138000,69000,25.07,0.667,True
+inst_038.dzn,Gecode: Sorted + M1 (Full),gecode,22,4,TIMEOUT(SAT),19.316,20.166,110100.0,117000.0,9,,4844.0,140000,70000,21.36,0.636,True
+inst_042.dzn,Gecode: Sorted + M1 (Full),gecode,24,5,TIMEOUT(SAT),19.278,20.161,106900.0,111300.0,8,,5896.0,155200,77600,31.12,0.726,True
+inst_046.dzn,Gecode: Sorted + M1 (Full),gecode,26,5,TIMEOUT(SAT),19.179,20.177,132300.0,139200.0,5,,6830.0,186000,93000,28.87,0.703,True
+inst_050.dzn,Gecode: Sorted + M1 (Full),gecode,28,5,TIMEOUT(SAT),19.134,20.194,129800.0,137700.0,11,,7820.0,193600,96800,32.95,0.746,True
+inst_054.dzn,Gecode: Sorted + M1 (Full),gecode,30,6,TIMEOUT(SAT),19.304,20.182,144100.0,156200.0,24,,9197.0,190400,95200,24.32,0.661,True
+inst_058.dzn,Gecode: Sorted + M1 (Full),gecode,32,6,TIMEOUT(SAT),19.294,20.194,149100.0,156100.0,10,,10356.0,208800,104400,28.59,0.7,True
+inst_062.dzn,Gecode: Sorted + M1 (Full),gecode,34,6,TIMEOUT(SAT),19.041,20.179,150200.0,154100.0,7,,11637.0,214400,107200,29.94,0.714,True
+inst_066.dzn,Gecode: Sorted + M1 (Full),gecode,36,7,TIMEOUT(SAT),19.159,20.179,165700.0,172500.0,4,,13226.0,252800,126400,34.45,0.763,True
+inst_070.dzn,Gecode: Sorted + M1 (Full),gecode,38,7,TIMEOUT(SAT),18.98,20.185,181200.0,186700.0,4,,14553.0,252800,126400,28.32,0.698,True
+inst_074.dzn,Gecode: Sorted + M1 (Full),gecode,40,7,TIMEOUT(SAT),19.02,20.188,198900.0,206700.0,11,,16053.0,259600,129800,23.38,0.653,True
+inst_078.dzn,Gecode: Sorted + M1 (Full),gecode,42,8,TIMEOUT(SAT),18.926,20.193,179900.0,182000.0,2,,17964.0,279200,139600,35.57,0.776,True
+inst_082.dzn,Gecode: Sorted + M1 (Full),gecode,44,8,TIMEOUT(SAT),18.716,20.186,209700.0,216200.0,12,,19582.0,278400,139200,24.68,0.664,True
+inst_086.dzn,Gecode: Sorted + M1 (Full),gecode,46,8,TIMEOUT(UNK),18.623,20.188,,,0,,,308400,154200,,,
+inst_090.dzn,Gecode: Sorted + M1 (Full),gecode,48,9,TIMEOUT(UNK),18.615,20.203,,,0,,,319200,159600,,,
+inst_094.dzn,Gecode: Sorted + M1 (Full),gecode,50,9,TIMEOUT(SAT),18.543,20.206,213900.0,223800.0,14,,25230.0,328400,164200,34.87,0.768,True
+inst_098.dzn,Gecode: Sorted + M1 (Full),gecode,52,9,TIMEOUT(UNK),18.752,20.221,,,0,,,360400,180200,,,
+inst_002.dzn,Gecode: Sorted + M2,gecode,4,2,OPTIMAL,0.008,0.598,13200.0,17700.0,4,13200.0,84.0,26400,13200,50.0,1.0,True
+inst_006.dzn,Gecode: Sorted + M2,gecode,6,2,OPTIMAL,0.364,1.015,18200.0,29300.0,8,18200.0,166.0,40400,20200,54.95,1.11,True
+inst_010.dzn,Gecode: Sorted + M2,gecode,8,2,TIMEOUT(SAT),19.478,20.146,27900.0,40700.0,10,,297.0,50800,25400,45.08,0.91,True
+inst_014.dzn,Gecode: Sorted + M2,gecode,10,3,TIMEOUT(UNK),19.434,20.149,,,0,,,70000,35000,,,
+inst_018.dzn,Gecode: Sorted + M2,gecode,12,3,TIMEOUT(UNK),19.413,20.14,,,0,,,73200,36600,,,
+inst_022.dzn,Gecode: Sorted + M2,gecode,14,3,TIMEOUT(UNK),19.343,20.141,,,0,,,94000,47000,,,
+inst_026.dzn,Gecode: Sorted + M2,gecode,16,4,TIMEOUT(UNK),19.332,20.154,,,0,,,94400,47200,,,
+inst_030.dzn,Gecode: Sorted + M2,gecode,18,4,TIMEOUT(UNK),19.327,20.156,,,0,,,118800,59400,,,
+inst_034.dzn,Gecode: Sorted + M2,gecode,20,4,TIMEOUT(UNK),19.291,20.158,,,0,,,138000,69000,,,
+inst_038.dzn,Gecode: Sorted + M2,gecode,22,4,TIMEOUT(UNK),19.129,20.161,,,0,,,140000,70000,,,
+inst_042.dzn,Gecode: Sorted + M2,gecode,24,5,TIMEOUT(UNK),19.162,20.176,,,0,,,155200,77600,,,
+inst_046.dzn,Gecode: Sorted + M2,gecode,26,5,TIMEOUT(UNK),19.079,20.179,,,0,,,186000,93000,,,
+inst_050.dzn,Gecode: Sorted + M2,gecode,28,5,TIMEOUT(UNK),18.978,20.179,,,0,,,193600,96800,,,
+inst_054.dzn,Gecode: Sorted + M2,gecode,30,6,TIMEOUT(UNK),19.137,20.18,,,0,,,190400,95200,,,
+inst_058.dzn,Gecode: Sorted + M2,gecode,32,6,TIMEOUT(UNK),19.09,20.187,,,0,,,208800,104400,,,
+inst_062.dzn,Gecode: Sorted + M2,gecode,34,6,TIMEOUT(UNK),18.892,20.17,,,0,,,214400,107200,,,
+inst_066.dzn,Gecode: Sorted + M2,gecode,36,7,TIMEOUT(UNK),18.973,20.173,,,0,,,252800,126400,,,
+inst_070.dzn,Gecode: Sorted + M2,gecode,38,7,TIMEOUT(UNK),18.664,20.179,,,0,,,252800,126400,,,
+inst_074.dzn,Gecode: Sorted + M2,gecode,40,7,TIMEOUT(UNK),18.554,20.18,,,0,,,259600,129800,,,
+inst_078.dzn,Gecode: Sorted + M2,gecode,42,8,TIMEOUT(UNK),18.606,20.193,,,0,,,279200,139600,,,
+inst_082.dzn,Gecode: Sorted + M2,gecode,44,8,TIMEOUT(UNK),18.656,20.194,,,0,,,278400,139200,,,
+inst_086.dzn,Gecode: Sorted + M2,gecode,46,8,TIMEOUT(UNK),18.513,20.203,,,0,,,308400,154200,,,
+inst_090.dzn,Gecode: Sorted + M2,gecode,48,9,TIMEOUT(UNK),18.349,20.187,,,0,,,319200,159600,,,
+inst_094.dzn,Gecode: Sorted + M2,gecode,50,9,TIMEOUT(UNK),18.366,20.189,,,0,,,328400,164200,,,
+inst_098.dzn,Gecode: Sorted + M2,gecode,52,9,TIMEOUT(UNK),18.322,20.203,,,0,,,360400,180200,,,
+inst_002.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,4,2,OPTIMAL,0.318,0.872,13200.0,15500.0,3,13200.0,204.0,26400,13200,50.0,1.0,True
+inst_006.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,6,2,OPTIMAL,0.683,1.275,18200.0,25800.0,4,18200.0,409.0,40400,20200,54.95,1.11,True
+inst_010.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,8,2,OPTIMAL,3.006,3.616,24600.0,38700.0,6,24600.0,696.0,50800,25400,51.57,1.033,True
+inst_014.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,10,3,TIMEOUT(SAT),18.55,20.707,31400.0,52800.0,11,,1101.0,70000,35000,55.14,1.115,True
+inst_018.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,12,3,TIMEOUT(SAT),18.867,20.614,32200.0,53700.0,16,,1537.0,73200,36600,56.01,1.137,True
+inst_022.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,14,3,TIMEOUT(SAT),17.813,20.785,56200.0,66900.0,5,,2026.0,94000,47000,40.21,0.836,True
+inst_026.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,16,4,TIMEOUT(SAT),18.731,20.775,58300.0,76200.0,7,,2710.0,94400,47200,38.24,0.81,True
+inst_030.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,18,4,TIMEOUT(SAT),19.41,20.396,74500.0,100600.0,13,,3401.0,118800,59400,37.29,0.797,True
+inst_034.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,20,4,TIMEOUT(SAT),10.194,21.107,102700.0,104400.0,2,,4143.0,138000,69000,25.58,0.672,True
+inst_038.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,22,4,TIMEOUT(UNK),20.0,21.124,,,0,,,140000,70000,,,
+inst_042.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,24,5,TIMEOUT(SAT),18.501,21.107,92900.0,115300.0,7,,5944.0,155200,77600,40.14,0.835,True
+inst_046.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,26,5,TIMEOUT(UNK),20.0,21.107,,,0,,,186000,93000,,,
+inst_050.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,28,5,TIMEOUT(UNK),20.0,20.664,,,0,,,193600,96800,,,
+inst_054.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,30,6,TIMEOUT(UNK),20.0,20.243,,,0,,,190400,95200,,,
+inst_058.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,32,6,TIMEOUT(UNK),20.0,20.227,,,0,,,208800,104400,,,
+inst_062.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,34,6,TIMEOUT(UNK),20.0,20.237,,,0,,,214400,107200,,,
+inst_066.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,36,7,TIMEOUT(UNK),20.0,21.101,,,0,,,252800,126400,,,
+inst_070.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,38,7,TIMEOUT(UNK),20.0,21.103,,,0,,,252800,126400,,,
+inst_074.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,40,7,TIMEOUT(UNK),20.0,21.114,,,0,,,259600,129800,,,
+inst_078.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,42,8,TIMEOUT(UNK),20.0,21.136,,,0,,,279200,139600,,,
+inst_082.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,44,8,TIMEOUT(UNK),20.0,20.207,,,0,,,278400,139200,,,
+inst_086.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,46,8,TIMEOUT(UNK),20.0,20.35,,,0,,,308400,154200,,,
+inst_090.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,48,9,TIMEOUT(UNK),20.0,20.286,,,0,,,319200,159600,,,
+inst_094.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,50,9,TIMEOUT(UNK),20.0,20.22,,,0,,,328400,164200,,,
+inst_098.dzn,CP-SAT(1T): Unsorted + M0,cp-sat,52,9,TIMEOUT(UNK),20.0,20.256,,,0,,,360400,180200,,,
+inst_002.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,4,2,OPTIMAL,0.301,0.902,13200.0,23800.0,5,13200.0,308.0,26400,13200,50.0,1.0,True
+inst_006.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,6,2,OPTIMAL,0.722,1.406,18200.0,30000.0,4,18200.0,652.0,40400,20200,54.95,1.11,True
+inst_010.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,8,2,OPTIMAL,3.229,3.869,24600.0,32600.0,6,24600.0,1124.0,50800,25400,51.57,1.033,True
+inst_014.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,10,3,TIMEOUT(SAT),18.437,20.24,31400.0,45200.0,8,,1809.0,70000,35000,55.14,1.115,True
+inst_018.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,12,3,TIMEOUT(SAT),18.448,20.276,35200.0,53200.0,11,,2553.0,73200,36600,51.91,1.04,True
+inst_022.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,14,3,TIMEOUT(SAT),19.24,21.097,50700.0,68300.0,17,,3425.0,94000,47000,46.06,0.927,True
+inst_026.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,16,4,TIMEOUT(SAT),18.018,21.112,44900.0,75900.0,7,,4560.0,94400,47200,52.44,1.051,True
+inst_030.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,18,4,TIMEOUT(SAT),8.779,20.236,83200.0,86100.0,3,,5704.0,118800,59400,29.97,0.714,True
+inst_034.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,20,4,TIMEOUT(UNK),20.0,21.112,,,0,,,138000,69000,,,
+inst_038.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,22,4,TIMEOUT(SAT),16.248,20.342,102800.0,110600.0,5,,8376.0,140000,70000,26.57,0.681,True
+inst_042.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,24,5,TIMEOUT(UNK),20.0,20.282,,,0,,,155200,77600,,,
+inst_046.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,26,5,TIMEOUT(UNK),20.0,21.11,,,0,,,186000,93000,,,
+inst_050.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,28,5,TIMEOUT(UNK),20.0,20.218,,,0,,,193600,96800,,,
+inst_054.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,30,6,TIMEOUT(UNK),20.0,20.257,,,0,,,190400,95200,,,
+inst_058.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,32,6,TIMEOUT(UNK),20.0,20.236,,,0,,,208800,104400,,,
+inst_062.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,34,6,TIMEOUT(UNK),20.0,20.245,,,0,,,214400,107200,,,
+inst_066.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,36,7,TIMEOUT(UNK),20.0,21.115,,,0,,,252800,126400,,,
+inst_070.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,38,7,TIMEOUT(UNK),20.0,21.115,,,0,,,252800,126400,,,
+inst_074.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,40,7,TIMEOUT(UNK),20.0,21.129,,,0,,,259600,129800,,,
+inst_078.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,42,8,TIMEOUT(UNK),20.0,21.125,,,0,,,279200,139600,,,
+inst_082.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,44,8,TIMEOUT(UNK),20.0,20.231,,,0,,,278400,139200,,,
+inst_086.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,46,8,TIMEOUT(UNK),20.0,20.26,,,0,,,308400,154200,,,
+inst_090.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,48,9,TIMEOUT(UNK),20.0,20.224,,,0,,,319200,159600,,,
+inst_094.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,50,9,TIMEOUT(UNK),20.0,20.246,,,0,,,328400,164200,,,
+inst_098.dzn,CP-SAT(1T): Sorted + NoPrune,cp-sat,52,9,TIMEOUT(UNK),20.0,20.229,,,0,,,360400,180200,,,
+inst_002.dzn,CP-SAT(1T): Sorted + M0,cp-sat,4,2,OPTIMAL,0.348,1.073,13200.0,23800.0,5,13200.0,204.0,26400,13200,50.0,1.0,True
+inst_006.dzn,CP-SAT(1T): Sorted + M0,cp-sat,6,2,OPTIMAL,0.779,1.561,18200.0,30000.0,4,18200.0,409.0,40400,20200,54.95,1.11,True
+inst_010.dzn,CP-SAT(1T): Sorted + M0,cp-sat,8,2,OPTIMAL,3.157,3.978,24600.0,32600.0,6,24600.0,696.0,50800,25400,51.57,1.033,True
+inst_014.dzn,CP-SAT(1T): Sorted + M0,cp-sat,10,3,TIMEOUT(SAT),14.184,21.106,33200.0,48500.0,14,,1101.0,70000,35000,52.57,1.054,True
+inst_018.dzn,CP-SAT(1T): Sorted + M0,cp-sat,12,3,TIMEOUT(SAT),18.409,21.12,30100.0,52000.0,15,,1537.0,73200,36600,58.88,1.216,True
+inst_022.dzn,CP-SAT(1T): Sorted + M0,cp-sat,14,3,TIMEOUT(SAT),19.211,20.264,53000.0,80500.0,17,,2026.0,94000,47000,43.62,0.887,True
+inst_026.dzn,CP-SAT(1T): Sorted + M0,cp-sat,16,4,TIMEOUT(SAT),18.157,20.233,49900.0,81700.0,7,,2710.0,94400,47200,47.14,0.946,True
+inst_030.dzn,CP-SAT(1T): Sorted + M0,cp-sat,18,4,TIMEOUT(SAT),9.593,21.136,76300.0,86100.0,4,,3401.0,118800,59400,35.77,0.779,True
+inst_034.dzn,CP-SAT(1T): Sorted + M0,cp-sat,20,4,TIMEOUT(SAT),8.188,20.395,92200.0,96400.0,2,,4143.0,138000,69000,33.19,0.748,True
+inst_038.dzn,CP-SAT(1T): Sorted + M0,cp-sat,22,4,TIMEOUT(SAT),17.116,21.15,88100.0,113000.0,8,,4888.0,140000,70000,37.07,0.795,True
+inst_042.dzn,CP-SAT(1T): Sorted + M0,cp-sat,24,5,TIMEOUT(UNK),20.0,20.396,,,0,,,155200,77600,,,
+inst_046.dzn,CP-SAT(1T): Sorted + M0,cp-sat,26,5,TIMEOUT(UNK),20.0,20.466,,,0,,,186000,93000,,,
+inst_050.dzn,CP-SAT(1T): Sorted + M0,cp-sat,28,5,TIMEOUT(UNK),20.0,20.366,,,0,,,193600,96800,,,
+inst_054.dzn,CP-SAT(1T): Sorted + M0,cp-sat,30,6,TIMEOUT(UNK),20.0,20.241,,,0,,,190400,95200,,,
+inst_058.dzn,CP-SAT(1T): Sorted + M0,cp-sat,32,6,TIMEOUT(UNK),20.0,20.253,,,0,,,208800,104400,,,
+inst_062.dzn,CP-SAT(1T): Sorted + M0,cp-sat,34,6,TIMEOUT(UNK),20.0,21.12,,,0,,,214400,107200,,,
+inst_066.dzn,CP-SAT(1T): Sorted + M0,cp-sat,36,7,TIMEOUT(UNK),20.0,21.094,,,0,,,252800,126400,,,
+inst_070.dzn,CP-SAT(1T): Sorted + M0,cp-sat,38,7,TIMEOUT(UNK),20.0,21.098,,,0,,,252800,126400,,,
+inst_074.dzn,CP-SAT(1T): Sorted + M0,cp-sat,40,7,TIMEOUT(UNK),20.0,21.132,,,0,,,259600,129800,,,
+inst_078.dzn,CP-SAT(1T): Sorted + M0,cp-sat,42,8,TIMEOUT(UNK),20.0,21.121,,,0,,,279200,139600,,,
+inst_082.dzn,CP-SAT(1T): Sorted + M0,cp-sat,44,8,TIMEOUT(UNK),20.0,20.246,,,0,,,278400,139200,,,
+inst_086.dzn,CP-SAT(1T): Sorted + M0,cp-sat,46,8,TIMEOUT(UNK),20.0,20.227,,,0,,,308400,154200,,,
+inst_090.dzn,CP-SAT(1T): Sorted + M0,cp-sat,48,9,TIMEOUT(UNK),20.0,20.206,,,0,,,319200,159600,,,
+inst_094.dzn,CP-SAT(1T): Sorted + M0,cp-sat,50,9,TIMEOUT(UNK),20.0,20.225,,,0,,,328400,164200,,,
+inst_098.dzn,CP-SAT(1T): Sorted + M0,cp-sat,52,9,TIMEOUT(UNK),20.0,20.231,,,0,,,360400,180200,,,
+inst_002.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,4,2,OPTIMAL,0.173,0.883,13200.0,19000.0,5,13200.0,84.0,26400,13200,50.0,1.0,True
+inst_006.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,6,2,OPTIMAL,0.381,1.074,18200.0,33800.0,4,18200.0,166.0,40400,20200,54.95,1.11,True
+inst_010.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,8,2,OPTIMAL,0.714,1.432,24600.0,34800.0,6,24600.0,297.0,50800,25400,51.57,1.033,True
+inst_014.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,10,3,OPTIMAL,1.191,2.0,31400.0,38000.0,6,31400.0,429.0,70000,35000,55.14,1.115,True
+inst_018.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,12,3,TIMEOUT(SAT),5.406,20.337,30100.0,53100.0,10,,610.0,73200,36600,58.88,1.216,True
+inst_022.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,14,3,TIMEOUT(SAT),14.836,20.529,45100.0,54400.0,11,,785.0,94000,47000,52.02,1.042,True
+inst_026.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,16,4,TIMEOUT(SAT),16.258,20.307,41900.0,51000.0,10,,1035.0,94400,47200,55.61,1.126,True
+inst_030.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,18,4,TIMEOUT(SAT),18.148,21.14,52700.0,100200.0,18,,1357.0,118800,59400,55.64,1.127,True
+inst_034.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,20,4,TIMEOUT(SAT),18.0,21.14,59300.0,107500.0,14,,1667.0,138000,69000,57.03,1.164,True
+inst_038.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,22,4,TIMEOUT(SAT),18.878,20.466,80100.0,108500.0,13,,1891.0,140000,70000,42.79,0.874,True
+inst_042.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,24,5,TIMEOUT(SAT),18.643,20.505,86600.0,119400.0,12,,2308.0,155200,77600,44.2,0.896,True
+inst_046.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,26,5,TIMEOUT(SAT),17.987,21.156,103800.0,126600.0,11,,2654.0,186000,93000,44.19,0.896,True
+inst_050.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,28,5,TIMEOUT(SAT),18.936,21.155,122100.0,137700.0,7,,3008.0,193600,96800,36.93,0.793,True
+inst_054.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,30,6,TIMEOUT(SAT),18.879,20.204,119900.0,140200.0,9,,3631.0,190400,95200,37.03,0.794,True
+inst_058.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,32,6,TIMEOUT(SAT),13.179,20.201,138000.0,156800.0,5,,4059.0,208800,104400,33.91,0.757,True
+inst_062.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,34,6,TIMEOUT(UNK),20.0,20.204,,,0,,,214400,107200,,,
+inst_066.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,36,7,TIMEOUT(UNK),20.0,20.218,,,0,,,252800,126400,,,
+inst_070.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,38,7,TIMEOUT(UNK),20.0,21.097,,,0,,,252800,126400,,,
+inst_074.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,40,7,TIMEOUT(UNK),20.0,21.099,,,0,,,259600,129800,,,
+inst_078.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,42,8,TIMEOUT(UNK),20.0,21.107,,,0,,,279200,139600,,,
+inst_082.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,44,8,TIMEOUT(UNK),20.0,21.099,,,0,,,278400,139200,,,
+inst_086.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,46,8,TIMEOUT(UNK),20.0,20.198,,,0,,,308400,154200,,,
+inst_090.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,48,9,TIMEOUT(UNK),20.0,20.185,,,0,,,319200,159600,,,
+inst_094.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,50,9,TIMEOUT(UNK),20.0,20.191,,,0,,,328400,164200,,,
+inst_098.dzn,CP-SAT(1T): Sorted + M2 (NoSym),cp-sat,52,9,TIMEOUT(UNK),20.0,20.214,,,0,,,360400,180200,,,
+inst_002.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,4,2,OPTIMAL,0.083,0.691,13200.0,22500.0,6,13200.0,84.0,26400,13200,50.0,1.0,True
+inst_006.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,6,2,OPTIMAL,0.281,0.904,18200.0,33400.0,8,18200.0,166.0,40400,20200,54.95,1.11,True
+inst_010.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,8,2,OPTIMAL,1.431,2.102,24600.0,40700.0,15,24600.0,297.0,50800,25400,51.57,1.033,True
+inst_014.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,10,3,TIMEOUT(SAT),6.112,21.107,37300.0,49900.0,13,,429.0,70000,35000,46.71,0.938,True
+inst_018.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,12,3,TIMEOUT(SAT),17.436,20.482,38500.0,51700.0,15,,610.0,73200,36600,47.4,0.951,True
+inst_022.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,14,3,TIMEOUT(UNK),20.0,20.352,,,0,,,94000,47000,,,
+inst_026.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,16,4,TIMEOUT(UNK),20.0,20.383,,,0,,,94400,47200,,,
+inst_030.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,18,4,TIMEOUT(UNK),20.0,21.122,,,0,,,118800,59400,,,
+inst_034.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,20,4,TIMEOUT(UNK),20.0,20.313,,,0,,,138000,69000,,,
+inst_038.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,22,4,TIMEOUT(UNK),20.0,21.12,,,0,,,140000,70000,,,
+inst_042.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,24,5,TIMEOUT(UNK),20.0,20.258,,,0,,,155200,77600,,,
+inst_046.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,26,5,TIMEOUT(UNK),20.0,20.418,,,0,,,186000,93000,,,
+inst_050.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,28,5,TIMEOUT(UNK),20.0,21.119,,,0,,,193600,96800,,,
+inst_054.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,30,6,TIMEOUT(UNK),20.0,20.195,,,0,,,190400,95200,,,
+inst_058.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,32,6,TIMEOUT(UNK),20.0,20.189,,,0,,,208800,104400,,,
+inst_062.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,34,6,TIMEOUT(UNK),20.0,20.183,,,0,,,214400,107200,,,
+inst_066.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,36,7,TIMEOUT(UNK),20.0,21.093,,,0,,,252800,126400,,,
+inst_070.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,38,7,TIMEOUT(UNK),20.0,21.101,,,0,,,252800,126400,,,
+inst_074.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,40,7,TIMEOUT(UNK),20.0,21.098,,,0,,,259600,129800,,,
+inst_078.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,42,8,TIMEOUT(UNK),20.0,21.113,,,0,,,279200,139600,,,
+inst_082.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,44,8,TIMEOUT(UNK),20.0,20.164,,,0,,,278400,139200,,,
+inst_086.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,46,8,TIMEOUT(UNK),20.0,20.181,,,0,,,308400,154200,,,
+inst_090.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,48,9,TIMEOUT(UNK),20.0,20.162,,,0,,,319200,159600,,,
+inst_094.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,50,9,TIMEOUT(UNK),20.0,20.182,,,0,,,328400,164200,,,
+inst_098.dzn,CP-SAT(1T): Sorted + M2 (FixedSearch),cp-sat,52,9,TIMEOUT(UNK),20.0,20.181,,,0,,,360400,180200,,,
+inst_002.dzn,CP-SAT(1T): Sorted + M1,cp-sat,4,2,OPTIMAL,0.257,0.903,13200.0,13200.0,1,13200.0,196.0,26400,13200,50.0,1.0,True
+inst_006.dzn,CP-SAT(1T): Sorted + M1,cp-sat,6,2,OPTIMAL,0.447,1.084,18200.0,18200.0,1,18200.0,397.0,40400,20200,54.95,1.11,True
+inst_010.dzn,CP-SAT(1T): Sorted + M1,cp-sat,8,2,OPTIMAL,3.351,4.026,24600.0,42000.0,12,24600.0,680.0,50800,25400,51.57,1.033,True
+inst_014.dzn,CP-SAT(1T): Sorted + M1,cp-sat,10,3,TIMEOUT(SAT),2.75,21.101,31400.0,48800.0,8,,1081.0,70000,35000,55.14,1.115,True
+inst_018.dzn,CP-SAT(1T): Sorted + M1,cp-sat,12,3,TIMEOUT(SAT),16.944,21.099,31200.0,49200.0,8,,1513.0,73200,36600,57.38,1.173,True
+inst_022.dzn,CP-SAT(1T): Sorted + M1,cp-sat,14,3,TIMEOUT(SAT),18.309,21.098,50300.0,57300.0,7,,1998.0,94000,47000,46.49,0.934,True
+inst_026.dzn,CP-SAT(1T): Sorted + M1,cp-sat,16,4,TIMEOUT(SAT),19.297,21.099,47100.0,74900.0,13,,2679.0,94400,47200,50.11,1.002,True
+inst_030.dzn,CP-SAT(1T): Sorted + M1,cp-sat,18,4,TIMEOUT(SAT),9.888,20.402,88600.0,100900.0,4,,3365.0,118800,59400,25.42,0.67,True
+inst_034.dzn,CP-SAT(1T): Sorted + M1,cp-sat,20,4,TIMEOUT(SAT),12.217,20.282,93600.0,101700.0,4,,4103.0,138000,69000,32.17,0.737,True
+inst_038.dzn,CP-SAT(1T): Sorted + M1,cp-sat,22,4,TIMEOUT(UNK),20.0,20.507,,,0,,,140000,70000,,,
+inst_042.dzn,CP-SAT(1T): Sorted + M1,cp-sat,24,5,TIMEOUT(SAT),18.216,20.205,92800.0,106400.0,7,,5896.0,155200,77600,40.21,0.836,True
+inst_046.dzn,CP-SAT(1T): Sorted + M1,cp-sat,26,5,TIMEOUT(UNK),20.0,20.209,,,0,,,186000,93000,,,
+inst_050.dzn,CP-SAT(1T): Sorted + M1,cp-sat,28,5,TIMEOUT(UNK),20.0,20.456,,,0,,,193600,96800,,,
+inst_054.dzn,CP-SAT(1T): Sorted + M1,cp-sat,30,6,TIMEOUT(UNK),20.0,20.238,,,0,,,190400,95200,,,
+inst_058.dzn,CP-SAT(1T): Sorted + M1,cp-sat,32,6,TIMEOUT(UNK),20.0,20.236,,,0,,,208800,104400,,,
+inst_062.dzn,CP-SAT(1T): Sorted + M1,cp-sat,34,6,TIMEOUT(UNK),20.0,20.224,,,0,,,214400,107200,,,
+inst_066.dzn,CP-SAT(1T): Sorted + M1,cp-sat,36,7,TIMEOUT(UNK),20.0,21.122,,,0,,,252800,126400,,,
+inst_070.dzn,CP-SAT(1T): Sorted + M1,cp-sat,38,7,TIMEOUT(UNK),20.0,21.117,,,0,,,252800,126400,,,
+inst_074.dzn,CP-SAT(1T): Sorted + M1,cp-sat,40,7,TIMEOUT(UNK),20.0,21.109,,,0,,,259600,129800,,,
+inst_078.dzn,CP-SAT(1T): Sorted + M1,cp-sat,42,8,TIMEOUT(UNK),20.0,21.113,,,0,,,279200,139600,,,
+inst_082.dzn,CP-SAT(1T): Sorted + M1,cp-sat,44,8,TIMEOUT(UNK),20.0,20.215,,,0,,,278400,139200,,,
+inst_086.dzn,CP-SAT(1T): Sorted + M1,cp-sat,46,8,TIMEOUT(UNK),20.0,20.233,,,0,,,308400,154200,,,
+inst_090.dzn,CP-SAT(1T): Sorted + M1,cp-sat,48,9,TIMEOUT(UNK),20.0,20.223,,,0,,,319200,159600,,,
+inst_094.dzn,CP-SAT(1T): Sorted + M1,cp-sat,50,9,TIMEOUT(UNK),20.0,20.209,,,0,,,328400,164200,,,
+inst_098.dzn,CP-SAT(1T): Sorted + M1,cp-sat,52,9,TIMEOUT(UNK),20.0,20.227,,,0,,,360400,180200,,,
+inst_002.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,4,2,OPTIMAL,0.128,0.769,13200.0,23800.0,5,13200.0,84.0,26400,13200,50.0,1.0,True
+inst_006.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,6,2,OPTIMAL,0.311,0.945,18200.0,35700.0,6,18200.0,166.0,40400,20200,54.95,1.11,True
+inst_010.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,8,2,OPTIMAL,0.872,1.574,24600.0,41900.0,7,24600.0,297.0,50800,25400,51.57,1.033,True
+inst_014.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,10,3,OPTIMAL,1.174,1.931,31400.0,44700.0,7,31400.0,429.0,70000,35000,55.14,1.115,True
+inst_018.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,12,3,OPTIMAL,2.078,2.867,30100.0,35500.0,6,30100.0,610.0,73200,36600,58.88,1.216,True
+inst_022.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,14,3,TIMEOUT(SAT),4.664,20.411,44000.0,50400.0,6,,785.0,94000,47000,53.19,1.068,True
+inst_026.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,16,4,OPTIMAL,6.174,7.057,38300.0,41800.0,8,38300.0,1035.0,94400,47200,59.43,1.232,True
+inst_030.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,18,4,TIMEOUT(SAT),19.084,21.171,57200.0,101400.0,16,,1357.0,118800,59400,51.85,1.038,True
+inst_034.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,20,4,TIMEOUT(SAT),18.517,21.204,58500.0,102800.0,10,,1667.0,138000,69000,57.61,1.179,True
+inst_038.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,22,4,TIMEOUT(SAT),19.066,20.387,79800.0,116200.0,21,,1891.0,140000,70000,43.0,0.877,True
+inst_042.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,24,5,TIMEOUT(SAT),18.747,21.204,85400.0,120900.0,12,,2308.0,155200,77600,44.97,0.909,True
+inst_046.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,26,5,TIMEOUT(SAT),18.859,21.203,99300.0,129400.0,11,,2654.0,186000,93000,46.61,0.937,True
+inst_050.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,28,5,TIMEOUT(SAT),18.962,20.523,145600.0,156000.0,5,,3008.0,193600,96800,24.79,0.665,True
+inst_054.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,30,6,TIMEOUT(UNK),20.0,20.214,,,0,,,190400,95200,,,
+inst_058.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,32,6,TIMEOUT(UNK),20.0,20.211,,,0,,,208800,104400,,,
+inst_062.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,34,6,TIMEOUT(UNK),20.0,20.216,,,0,,,214400,107200,,,
+inst_066.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,36,7,TIMEOUT(UNK),20.0,20.227,,,0,,,252800,126400,,,
+inst_070.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,38,7,TIMEOUT(UNK),20.0,20.224,,,0,,,252800,126400,,,
+inst_074.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,40,7,TIMEOUT(UNK),20.0,21.125,,,0,,,259600,129800,,,
+inst_078.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,42,8,TIMEOUT(SAT),18.602,21.1,207100.0,207100.0,1,,7100.0,279200,139600,25.82,0.674,True
+inst_082.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,44,8,TIMEOUT(UNK),20.0,21.097,,,0,,,278400,139200,,,
+inst_086.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,46,8,TIMEOUT(UNK),20.0,21.12,,,0,,,308400,154200,,,
+inst_090.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,48,9,TIMEOUT(UNK),20.0,21.114,,,0,,,319200,159600,,,
+inst_094.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,50,9,TIMEOUT(UNK),20.0,20.208,,,0,,,328400,164200,,,
+inst_098.dzn,CP-SAT(1T): Sorted + M2 (Full),cp-sat,52,9,TIMEOUT(UNK),20.0,20.214,,,0,,,360400,180200,,,
