@@ -13,3 +13,5 @@ paper/*.log
 paper/*.out
 paper/*.synctex.gz
 paper/*.toc
+paper/relazione_italiano.*
+.licenses/

@@ -47,8 +47,8 @@ In the Parma urban scenario, a homogeneous fleet of $K$ four-seat autonomous veh
 | Gecode (FD-CP, $\mathcal{M}_1$, 1T, 30s) | 7 | 80 | 13 | 119.58 | 31.40% | 0.739 | 23.30% |
 | CP-SAT (Portfolio, $\mathcal{M}_2$, 1T, 30s) | 17 | 46 | 37 | 68.35 | 49.29% | 1.012 | 0.23% |
 | CP-SAT (Portfolio, $\mathcal{M}_2$, 4T, 30s) | **22** | 51 | 27 | 76.98 | 49.76% | 1.028 | **0.00%** |
-| ALNS-DARP (10-Seed Mean $\pm$ Std, 1T, 5s) | 0 | **100** | **0** | 67.12 $\pm$ 2.61 | 61.15% | 1.341 | 0.65% |
-| ALNS-DARP (10-Seed Best, 1T, 5s) | 0 | **100** | **0** | **63.43** | **62.61%** | **1.396** | 0.18% |
+| ALNS-DARP (10-Seed Mean $\pm$ Std, 1T, 5s) | 0 | **100** | **0** | 67.12 $\pm$ 2.61 | 61.15% | 1.335 | 0.65% |
+| ALNS-DARP (10-Seed Best, 1T, 5s) | 0 | **100** | **0** | **63.43** | **62.61%** | **1.404** | 0.18% |
 | **Hybrid CP-LNS ($\mathcal{M}_2$, 4T, 30s)** | **22** | **78** | **0** | 67.97 | 60.86% | 1.322 | **0.00%** |
 
 ### 2. External Validation on 12 Public Cordeau (2006) Benchmarks (`a2-16`..`a4-48`)
