@@ -6,6 +6,7 @@ type: software
 authors:
   - family-names: "Trogu"
     given-names: "Lorenzo"
+    orcid: "https://orcid.org/0009-0005-0591-1422"
     affiliation: "Department of Mathematical, Physical and Computer Sciences, University of Parma, Italy"
   - family-names: "Antonini"
     given-names: "Leonardo"
