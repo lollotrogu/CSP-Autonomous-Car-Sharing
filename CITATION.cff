@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this model, benchmark dataset, or code, please cite it as below."
 title: "Giant-Tour Constraint Programming, Shortest-Path Domain Filtering, and Hybrid CP-LNS for Autonomous Dial-a-Ride Routing"
+version: "2.0.2"
 type: software
 authors:
   - family-names: "Trogu"
@@ -12,7 +13,7 @@ authors:
   - family-names: "Spezia"
     given-names: "Giovanni"
     affiliation: "Department of Mathematical, Physical and Computer Sciences, University of Parma, Italy"
-date-released: "2026-02-11"
+date-released: "2026-12-27"
 license: MIT
 repository-code: "https://github.com/lollotrogu/CSP-Autonomous-Car-Sharing"
 keywords:
