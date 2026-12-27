@@ -14,6 +14,7 @@ authors:
     given-names: "Giovanni"
     affiliation: "Department of Mathematical, Physical and Computer Sciences, University of Parma, Italy"
 date-released: "2026-12-27"
+doi: "10.5281/zenodo.25685457"
 license: MIT
 repository-code: "https://github.com/lollotrogu/CSP-Autonomous-Car-Sharing"
 keywords:

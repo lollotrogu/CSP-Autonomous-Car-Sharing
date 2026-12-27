@@ -1,6 +1,7 @@
 # Giant-Tour Constraint Programming, Shortest-Path Domain Filtering, and Hybrid CP-LNS for Autonomous Dial-a-Ride Routing
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685457.svg)](https://doi.org/10.5281/zenodo.25685457)
 [![MiniZinc](https://img.shields.io/badge/MiniZinc-2.11.1-green.svg)](https://www.minizinc.org/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
@@ -149,6 +150,7 @@ If you use these models, datasets, or algorithms in your research, please cite:
   title        = {Giant-Tour Constraint Programming, Shortest-Path Domain Filtering, and Hybrid CP-LNS for Autonomous Dial-a-Ride Routing},
   year         = {2026},
   institution  = {Department of Mathematical, Physical and Computer Sciences, University of Parma},
+  doi          = {10.5281/zenodo.25685457},
   url          = {https://github.com/lollotrogu/CSP-Autonomous-Car-Sharing}
 }
 ```
