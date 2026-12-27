@@ -1,14 +1,16 @@
 # Giant-Tour Constraint Programming, Shortest-Path Domain Filtering, and Hybrid CP-LNS for Autonomous Dial-a-Ride Routing
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685457.svg)](https://doi.org/10.5281/zenodo.25685457)
+[![Preprint DOI](https://img.shields.io/badge/Preprint%20DOI-10.5281%2Fzenodo.25685588-blue.svg)](https://doi.org/10.5281/zenodo.25685588)
+[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25685457.svg)](https://doi.org/10.5281/zenodo.25685457)
 [![MiniZinc](https://img.shields.io/badge/MiniZinc-2.11.1-green.svg)](https://www.minizinc.org/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
 **Authors:** Lorenzo Trogu, Leonardo Antonini, and Giovanni Spezia  
 *Department of Mathematical, Physical and Computer Sciences, University of Parma, 43124 Parma, Italy*
 
-**Paper (10-page IEEE two-column PDF):** [`paper/main.pdf`](paper/main.pdf) (also mirrored at [`ProjectRelation.pdf`](ProjectRelation.pdf))
+**Preprint (10-page IEEE two-column PDF):** [`paper/main.pdf`](paper/main.pdf) (mirrored at [`ProjectRelation.pdf`](ProjectRelation.pdf)) — DOI: [`10.5281/zenodo.25685588`](https://doi.org/10.5281/zenodo.25685588)  
+**Code & Benchmark Archive (`v2.0.2`):** DOI: [`10.5281/zenodo.25685458`](https://doi.org/10.5281/zenodo.25685458) (all versions: [`10.5281/zenodo.25685457`](https://doi.org/10.5281/zenodo.25685457))
 
 ---
 
